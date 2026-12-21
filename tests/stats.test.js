@@ -159,6 +159,38 @@ describe('awards', () => {
     expect(w.player).toBe('kevinpaldano');
     expect(w.figure).toBe('28 points lost');
   });
+
+  const places = (k) => get(k).podium.map((step) => step.entries.map((e) => e.song?.track ?? e.player));
+
+  it('puts the biggest wipeouts on a podium, sharing tied places', () => {
+    expect(places('wipeout')).toEqual([['Wrestling'], ['Spooky'], ['Mr. Blue Sky', '368']]);
+  });
+
+  it('puts the chattiest voters on a podium', () => {
+    expect(places('chattiest')).toEqual([['Alex'], ['bewm2'], ['Georgia MH']]);
+  });
+
+  it('awards most podiums, top three', () => {
+    expect(places('most-podiums')).toEqual([['bewm2'], ['jonnyleslie89', 'coultoncm'], ['kevinpaldano']]);
+    expect(get('most-podiums').podium[0].entries[0].figure).toBe('25 podiums');
+  });
+
+  it('awards The Distant Second, top three', () => {
+    expect(get('distant-second').title).toBe('The Distant Second');
+    expect(places('distant-second')).toEqual([['coultoncm'], ['bewm2'], ['James Spizer']]);
+  });
+
+  it('keeps every tied winner, with the overflow in extra', () => {
+    expect(get('crowd-pleaser').entries).toHaveLength(3);
+    expect(get('crowd-pleaser').extra).toHaveLength(13);
+    expect(get('closest-round').extra).toHaveLength(7);
+  });
+
+  it('lists the songs behind repeated maximum votes', () => {
+    const e = get('biggest-vote').entries[0];
+    expect(e.showSongs).toBe(true);
+    expect(e.songs.map((s) => s.track)).toHaveLength(3);
+  });
 });
 
 describe('archive', () => {

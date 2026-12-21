@@ -21,8 +21,16 @@ export function renderAwards(model) {
     const card = el('article', { class: 'award', 'aria-labelledby': `award-${a.key}` },
       el('h3', { class: 'award__title', id: `award-${a.key}` }, a.title),
       el('p', { class: 'award__def' }, a.definition));
-    for (const e of a.entries) card.append(entry(model, e));
-    if (a.more) card.append(el('p', { class: 'award__more' }, `…and ${a.more} more tied.`));
+    if (a.podium) {
+      card.append(podium(model, a));
+    } else {
+      for (const e of a.entries) card.append(entry(model, e));
+      if (a.extra.length) {
+        card.append(el('details', { class: 'award__extra' },
+          el('summary', null, `Show ${a.extra.length} more tied`),
+          a.extra.map((e) => entry(model, e))));
+      }
+    }
     grid.append(card);
   }
   body.append(grid);
@@ -39,9 +47,38 @@ function entry(model, e) {
       el('br'), el('a', { href: `#rounds/${e.song.round}`, class: 'muted', style: 'font-size:13px' }, `Round ${e.song.round}: ${e.song.theme}`))
     : null;
   const artist = e.artist ? el('p', { class: 'award__who' }, e.artist) : null;
+  const songs = e.showSongs && e.songs?.length
+    ? el('ul', { class: 'award__songs' }, e.songs.map((sg) => el('li', null,
+      el('strong', null, sg.track), ' — ', sg.artist, ' ', spotifyLink(sg.spotifyLink),
+      el('span', { class: 'meta' },
+        `by ${model.displayName(sg.submitter)} · `,
+        el('a', { href: `#rounds/${sg.round}` }, `Round ${sg.round}: ${sg.theme}`)))))
+    : null;
   const round = !e.song && e.round ? el('p', { class: 'award__detail' }, el('a', { href: `#rounds/${e.round}` }, `Round ${e.round}: ${e.theme}`)) : null;
   return el('div', { class: 'award__entry' },
     el('p', { class: 'award__figure' }, e.figure),
     artist, who, song, round,
-    e.detail ? el('p', { class: 'award__detail' }, e.detail) : null);
+    e.detail ? el('p', { class: 'award__detail' }, e.detail) : null,
+    songs);
+}
+
+const PLACE = ['1st', '2nd', '3rd'];
+
+/** Top three on a podium. The list stays in 1-2-3 order for screen readers; CSS puts 1st in the middle. */
+function podium(model, a) {
+  const list = el('ol', { class: `podium podium--${a.podium.length}`, 'aria-label': `${a.title}: top three` });
+  for (const step of a.podium) {
+    const joint = step.entries.length > 1;
+    list.append(el('li', { class: `podium__step podium__step--${step.place}` },
+      el('div', { class: 'podium__names' }, step.entries.map((e) => el('div', { class: 'podium__entry' },
+        e.song
+          ? el('p', { class: 'podium__song' }, el('strong', null, e.song.track), ' ', spotifyLink(e.song.spotifyLink))
+          : null,
+        e.player ? el('p', { class: 'podium__who' }, playerTag(model, e.player)) : null,
+        e.song ? el('p', { class: 'podium__meta' }, el('a', { href: `#rounds/${e.song.round}` }, `Round ${e.song.round}`)) : null))),
+      el('p', { class: 'podium__figure' }, step.entries[0].figure),
+      el('div', { class: 'podium__block', 'aria-hidden': 'true' }, `${joint ? '=' : ''}${step.place}`),
+      el('span', { class: 'visually-hidden' }, `${joint ? 'Joint ' : ''}${PLACE[step.place - 1]} place`)));
+  }
+  return list;
 }

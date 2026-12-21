@@ -13,9 +13,30 @@ function winners(items, value, { lowest = false, tiebreak } = {}) {
   return { top, value: best };
 }
 
+/** A shared-winner award: the first few ties are `entries`, the rest go in `extra` (shown on demand). */
 function award(key, title, definition, top, toEntry) {
-  const entries = top.slice(0, MAX_SHOWN).map(toEntry);
-  return { key, title, definition, entries, more: Math.max(0, top.length - MAX_SHOWN) };
+  const all = top.map(toEntry);
+  return {
+    key, title, definition,
+    entries: all.slice(0, MAX_SHOWN),
+    extra: all.slice(MAX_SHOWN),
+    more: Math.max(0, all.length - MAX_SHOWN),
+  };
+}
+
+/**
+ * A top-three award. Places use the three best distinct values, so ties share a step
+ * (e.g. 25, 18, 18, 16 → gold, two silvers, bronze). `entries` holds the winners.
+ */
+function podiumAward(key, title, definition, items, value, toEntry, { minValue = -Infinity } = {}) {
+  const valid = items.filter((d) => Number.isFinite(value(d)) && value(d) > minValue);
+  const values = [...new Set(valid.map(value))].sort((a, b) => b - a).slice(0, 3);
+  const podium = values.map((v, i) => ({
+    place: i + 1,
+    value: v,
+    entries: valid.filter((d) => value(d) === v).map((d) => toEntry(d, v)),
+  }));
+  return { key, title, definition, podium, entries: podium[0]?.entries || [], extra: [], more: 0 };
 }
 
 const songRef = (s) => ({
@@ -57,10 +78,11 @@ export function computeAwards(model) {
       player: vs[0].voter,
       song: vs.length === 1 ? songRef(model.subById.get(vs[0].id) || vs[0]) : null,
       songs: vs.map((v) => songRef(model.subById.get(v.id) || v)),
+      showSongs: vs.length > 1,
       figure: vs.length === 1 ? n(value, 'point') : `${n(value, 'point')}, ${vs.length} times`,
       detail: vs.length === 1
         ? `from ${model.displayName(vs[0].voter)} to ${model.displayName(vs[0].submitter)}`
-        : `from ${model.displayName(vs[0].voter)} to ${vs.map((v) => model.displayName(v.submitter)).join(', ')}`,
+        : `all ${value} of their points on one song, ${vs.length} times`,
     })));
   }
 
@@ -93,13 +115,10 @@ export function computeAwards(model) {
     })));
   }
 
-  // 7. Chattiest voter
-  {
-    const { top, value } = winners(profiles, (p) => p.commentsGiven);
-    out.push(award('chattiest', 'Letters to the Editor', 'Wrote the most comments on other people’s songs.', top, (p) => ({
-      player: p.player, figure: n(value, 'comment'), detail: `over ${n(p.roundsPlayed, 'round')} played`,
-    })));
-  }
+  // 7. Chattiest voter (top three)
+  out.push(podiumAward('chattiest', 'Letters to the Editor', 'Wrote the most comments on other people’s songs.', profiles, (p) => p.commentsGiven, (p, v) => ({
+    player: p.player, figure: n(v, 'comment'), detail: `over ${n(p.roundsPlayed, 'round')} played`,
+  }), { minValue: 0 }));
 
   // 8. Most repeated artist
   {
@@ -148,13 +167,12 @@ export function computeAwards(model) {
     })));
   }
 
-  // 11. Biggest wipeout: most points lost to a no-vote penalty
+  // 11. Biggest wipeout: most points lost to a no-vote penalty (top three)
   {
     const penalised = subs.filter((s) => s.didNotVote && s.pointsBeforePenalty > s.points);
     if (penalised.length) {
-      const { top, value } = winners(penalised, (s) => s.pointsBeforePenalty - s.points);
-      out.push(award('wipeout', 'Biggest Wipeout', 'Most points lost because the submitter didn’t vote that round.', top, (s) => ({
-        song: songRef(s), player: s.submitter, figure: `${n(value, 'point')} lost`,
+      out.push(podiumAward('wipeout', 'Biggest Wipeout', 'Most points lost because the submitter didn’t vote that round.', penalised, (s) => s.pointsBeforePenalty - s.points, (s, v) => ({
+        song: songRef(s), player: s.submitter, figure: `${n(v, 'point')} lost`,
         detail: `earned ${s.pointsBeforePenalty} from ${n(s.voters, 'voter')}, scored 0`,
       })));
     }
@@ -167,6 +185,16 @@ export function computeAwards(model) {
       player: p.player, figure: n(value, 'win'), detail: `${n(p.podiums.length, 'podium')} in ${n(p.roundsPlayed, 'round')}`,
     })));
   }
+
+  // 12b. Most podiums (top three)
+  out.push(podiumAward('most-podiums', 'Regular on the Rostrum', 'Most top-three finishes in a round.', profiles, (p) => p.podiums.length, (p, v) => ({
+    player: p.player, figure: n(v, 'podium'), detail: `in ${n(p.roundsPlayed, 'round')}`,
+  }), { minValue: 0 }));
+
+  // 12c. Most second places (top three)
+  out.push(podiumAward('distant-second', 'The Distant Second', 'Most runner-up finishes. So close, so often.', profiles, (p) => p.songs.filter((s) => s.rank === 2).length, (p, v) => ({
+    player: p.player, figure: v === 1 ? '1 second place' : `${v} second places`, detail: `and ${n(p.wins.length, 'win')}`,
+  }), { minValue: 0 }));
 
   // 13. Most consistent (votes earned, so penalties don't count), among regulars
   {
