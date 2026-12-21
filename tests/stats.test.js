@@ -5,7 +5,7 @@ import {
   summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows, uniqueLinks,
 } from '../src/data/stats.js';
 import { computeAwards } from '../src/data/awards.js';
-import { parseCsv } from '../src/data/parse.js';
+import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
 import { titleWords, initials, cleanTitle, firstChar, zerosGiven } from '../src/data/trivia.js';
 
 const model = loadRealModel();
@@ -277,5 +277,26 @@ describe('the statistician’s lair', () => {
     expect(z.find((d) => d.player === 'bewm2')).toMatchObject({ zeros: 11, rounds: 49 });
     // Sean submitted 37 times but voted in only 32 of those rounds.
     expect(z.find((d) => d.player === 'Sean').rounds).toBe(32);
+  });
+});
+
+describe('season playlist', () => {
+  it('reads the playlist id from share links, embed links and URIs', () => {
+    const id = '2P4L30ruzC4vxRjtoxBuon';
+    expect(spotifyPlaylistId(`https://open.spotify.com/playlist/${id}?si=3e7d8e8951f546ea`)).toBe(id);
+    expect(spotifyPlaylistId(`https://open.spotify.com/embed/playlist/${id}?utm_source=generator`)).toBe(id);
+    expect(spotifyPlaylistId(`spotify:playlist:${id}`)).toBe(id);
+    expect(spotifyPlaylistId('https://open.spotify.com/track/5FVd6KXrgO9B3JPmC8OPst')).toBeNull();
+    expect(spotifyPlaylistId('')).toBeNull();
+  });
+
+  it('comes from data/season.csv', () => {
+    const model = loadRealModel();
+    expect(model.seasonPlaylist.embed).toBe('https://open.spotify.com/embed/playlist/2P4L30ruzC4vxRjtoxBuon');
+  });
+
+  it('is simply absent without season.csv', () => {
+    const model = modelFromTexts({ rounds: 'ID,Created,Name,Description,Playlist URL\n', submissions: '', votes: '', standings: '' });
+    expect(model.seasonPlaylist).toBeNull();
   });
 });

@@ -36,6 +36,8 @@ export function renderArchive(model) {
   let dir = 'descending';
   let limit = PAGE;
 
+  if (model.seasonPlaylist) body.append(seasonPlayer(model.seasonPlaylist));
+
   const search = el('input', { type: 'search', id: 'archive-search', placeholder: 'Search songs, artists, players, themes…', 'aria-label': 'Search the archive', autocomplete: 'off' });
   const count = el('p', { class: 'archive-count', 'aria-live': 'polite' });
   body.append(el('div', { class: 'archive-tools' }, search, count));
@@ -43,7 +45,9 @@ export function renderArchive(model) {
   // Copy every Spotify link currently shown, in round order, each track once.
   let shown = rows;
   const copyBtn = el('button', { type: 'button', class: 'btn btn--solid' });
-  const COPY_HINT = 'Paste them into a new playlist in the Spotify desktop app to hear them all.';
+  const COPY_HINT = model.seasonPlaylist
+    ? 'To build your own playlist (or one from a search), paste them into a new playlist in the Spotify desktop app.'
+    : 'Paste them into a new playlist in the Spotify desktop app to hear them all.';
   const copyStatus = el('span', { class: 'copy-links__status', role: 'status' }, COPY_HINT);
   copyBtn.addEventListener('click', async () => {
     const links = uniqueLinks(shown);
@@ -130,6 +134,21 @@ export function renderArchive(model) {
 
   draw();
   return { node };
+}
+
+/** The whole season as an embedded Spotify player. Spotify serves the iframe; nothing loads until it's near the screen. */
+function seasonPlayer(playlist) {
+  return el('figure', { class: 'season-player' },
+    el('figcaption', { class: 'season-player__head' },
+      el('h3', null, 'The whole season in one playlist'),
+      el('a', { href: playlist.url, target: '_blank', rel: 'noopener' }, 'Open in Spotify ↗')),
+    el('iframe', {
+      src: playlist.embed,
+      title: 'Spotify player: the whole season playlist',
+      loading: 'lazy',
+      allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
+      allowfullscreen: '',
+    }));
 }
 
 async function copyText(text) {

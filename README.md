@@ -56,6 +56,7 @@ All files are in `data/`, UTF-8 with a header row.
 | `standings.csv` | yes | League table after every completed round |
 | `players.csv` | no | Friendly display names (see below) |
 | `round-notes.csv` | no | Extra notes shown on a round's page (`Round,Note`) |
+| `season.csv` | no | Season settings as `Setting,Value`. `Season playlist` takes a Spotify playlist link, shown as a player at the top of the Archive |
 
 Scoring always uses the `Points` column in `submissions.csv`, which is already zero when the submitter didn't vote.
 
@@ -69,7 +70,7 @@ Scoring always uses the `Points` column in `submissions.csv`, which is already z
 For a **new season**, also:
 
 - update or delete `tests/expected-totals.json`. It holds the checked round-49 totals for MMXXVI. The test skips itself when the players don't match, but it's tidier to remove it.
-- clear out `data/round-notes.csv`.
+- clear out `data/round-notes.csv`, and put the new season's playlist link in `data/season.csv` (or delete the file).
 - edit the "Est." date and section copy in `index.html` if you like.
 
 The consistency checks in `src/data/validate.js` run both in the tests and every time the page loads. If the files disagree (for example, standings totals that don't match the songs' points), the page shows a "Corrections" notice listing the problems.

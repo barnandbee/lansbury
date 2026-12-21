@@ -1,13 +1,14 @@
 // Joins the four CSVs into one indexed model. Pure: give it CSV text, get data back.
 import {
   parseCsv, typeRounds, typeSubmissions, typeVotes, typeStandings, typePlayers, typeNotes,
+  typeSeason, spotifyPlaylistId,
 } from './parse.js';
 
 const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 
 /**
  * Build the model from CSV text.
- * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string}} texts
+ * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string, season?:string}} texts
  */
 export function modelFromTexts(texts) {
   return buildModel({
@@ -17,10 +18,11 @@ export function modelFromTexts(texts) {
     standings: typeStandings(parseCsv(texts.standings)),
     players: typePlayers(parseCsv(texts.players || '')),
     notes: typeNotes(parseCsv(texts.notes || '')),
+    season: typeSeason(parseCsv(texts.season || '')),
   });
 }
 
-export function buildModel({ rounds, submissions, votes, standings, players = [], notes = [] }) {
+export function buildModel({ rounds, submissions, votes, standings, players = [], notes = [], season = {} }) {
   // Every username seen anywhere, in a stable (alphabetical) order. Colours key off this order.
   const names = new Set();
   for (const s of standings) names.add(s.player);
@@ -114,6 +116,11 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
     pointsGiven,
     submittedIn,
     notes: noteMap,
+    // The whole-season Spotify playlist, if data/season.csv names one.
+    seasonPlaylist: (() => {
+      const id = spotifyPlaylistId(season['season playlist']);
+      return id ? { id, url: `https://open.spotify.com/playlist/${id}`, embed: `https://open.spotify.com/embed/playlist/${id}` } : null;
+    })(),
     didVote: (round, player) => voted.get(round)?.has(player) ?? false,
     didSubmit: (round, player) => submittedIn.get(round)?.has(player) ?? false,
   };

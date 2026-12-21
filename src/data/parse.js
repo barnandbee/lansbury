@@ -103,3 +103,22 @@ export function typeNotes(rows) {
     .map((r) => ({ round: int(r['Round']), note: str(r['Note']) }))
     .filter((n) => n.round > 0 && n.note);
 }
+
+/** season.csv: free-form `Setting,Value` rows, keyed by lower-cased setting name. */
+export function typeSeason(rows) {
+  const out = {};
+  for (const r of rows) {
+    const key = str(r['Setting']).toLowerCase();
+    if (key) out[key] = str(r['Value']);
+  }
+  return out;
+}
+
+/**
+ * The Spotify playlist id in a share link, embed link or URI, or null.
+ * open.spotify.com/playlist/ID?si=…, open.spotify.com/embed/playlist/ID, spotify:playlist:ID
+ */
+export function spotifyPlaylistId(link) {
+  const m = String(link ?? '').match(/(?:playlist[/:])([A-Za-z0-9]{10,40})/);
+  return m ? m[1] : null;
+}
