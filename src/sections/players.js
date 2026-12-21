@@ -18,7 +18,8 @@ export function renderPlayers(model) {
     title: 'The players',
     standfirst: 'Everyone’s season in numbers. Averages only count the rounds each person actually played.',
   });
-  const profiles = allProfiles(model);
+  // Players listed alphabetically by display name.
+  const profiles = allProfiles(model).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
   if (!profiles.length) {
     body.append(el('p', { class: 'muted' }, 'No players yet.'));
     return { node };

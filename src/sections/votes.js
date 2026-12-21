@@ -1,7 +1,7 @@
 // Section C: who votes for whom. A real <table> of buttons, so it works with keyboard and screen readers.
 import { el, clear } from '../util/dom.js';
 import { num, one, plural } from '../util/format.js';
-import { voteMatrix, summary } from '../data/stats.js';
+import { voteMatrix } from '../data/stats.js';
 import { colourVar } from '../theme/colours.js';
 import { sectionShell, playerTag, spotifyLink } from './common.js';
 
@@ -17,9 +17,8 @@ export function renderVotes(model) {
     body.append(el('p', { class: 'muted' }, 'No votes yet.'));
     return { node };
   }
-  // Order rows and columns by league position.
-  const order = summary(model).table.map((r) => r.player).filter((p) => m.players.includes(p));
-  for (const p of m.players) if (!order.includes(p)) order.push(p);
+  // Rows and columns in alphabetical order of display name.
+  const order = [...m.players].sort((a, b) => model.displayName(a).localeCompare(model.displayName(b), 'en', { sensitivity: 'base' }));
 
   let mode = 'total';
   let selected = null;
