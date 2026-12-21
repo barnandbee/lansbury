@@ -2,11 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { loadRealModel } from './helpers.js';
 import { modelFromTexts } from '../src/data/model.js';
 import {
-  summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows,
+  summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows, uniqueLinks,
 } from '../src/data/stats.js';
 import { computeAwards } from '../src/data/awards.js';
 import { parseCsv } from '../src/data/parse.js';
-import { titleWords, initials, cleanTitle, firstChar } from '../src/data/trivia.js';
+import { titleWords, initials, cleanTitle, firstChar, zerosGiven } from '../src/data/trivia.js';
 
 const model = loadRealModel();
 
@@ -208,6 +208,12 @@ describe('archive', () => {
   it('has a row per submission', () => {
     expect(archiveRows(model)).toHaveLength(476);
   });
+
+  it('gives one Spotify link per track, in round order', () => {
+    const links = uniqueLinks(archiveRows(model));
+    expect(links).toHaveLength(473); // three songs were submitted twice
+    expect(links[0]).toBe(model.subsByRound.get(1)[0].spotifyLink);
+  });
 });
 
 describe('empty and partial data', () => {
@@ -263,5 +269,13 @@ describe('the statistician’s lair', () => {
     expect(i.artists.most).toEqual([{ letter: 'B', count: 38 }]);
     expect(i.artists.theCount).toBe(53);
     expect(i.artists.tWithThe).toBe(74);
+  });
+
+  it('counts zeros only in rounds each player voted in', () => {
+    const z = zerosGiven(model);
+    expect(z[0]).toMatchObject({ player: 'James Spizer', zeros: 90, eligible: 412, rounds: 47 });
+    expect(z.find((d) => d.player === 'bewm2')).toMatchObject({ zeros: 11, rounds: 49 });
+    // Sean submitted 37 times but voted in only 32 of those rounds.
+    expect(z.find((d) => d.player === 'Sean').rounds).toBe(32);
   });
 });

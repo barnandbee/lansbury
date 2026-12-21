@@ -105,3 +105,30 @@ export function initials(model) {
     },
   };
 }
+
+/**
+ * Zeros handed out: in each round a player voted in, the other players' songs they gave no points to.
+ * Rounds where they didn't vote are left out, so missed deadlines don't count as zeros.
+ */
+export function zerosGiven(model) {
+  const pointed = new Map(); // `${round}|${voter}` -> Set(submission id)
+  for (const v of model.votes) {
+    if (v.points <= 0) continue;
+    const k = `${v.round}|${v.voter}`;
+    if (!pointed.has(k)) pointed.set(k, new Set());
+    pointed.get(k).add(v.id);
+  }
+  const byPlayer = new Map();
+  for (const [k, ids] of pointed) {
+    const [round, voter] = [Number(k.slice(0, k.indexOf('|'))), k.slice(k.indexOf('|') + 1)];
+    const eligible = (model.subsByRound.get(round) || []).filter((s) => s.submitter !== voter).length;
+    const d = byPlayer.get(voter) || { player: voter, zeros: 0, eligible: 0, rounds: 0 };
+    d.zeros += Math.max(0, eligible - ids.size);
+    d.eligible += eligible;
+    d.rounds += 1;
+    byPlayer.set(voter, d);
+  }
+  return [...byPlayer.values()]
+    .map((d) => ({ ...d, share: d.eligible ? d.zeros / d.eligible : 0 }))
+    .sort((a, b) => b.zeros - a.zeros || b.share - a.share || a.player.localeCompare(b.player));
+}

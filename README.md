@@ -11,7 +11,8 @@ It's a static site (Vite + plain JavaScript + a few d3 modules) that reads the l
 - **Who votes for whom**: a voter × submitter heatmap, as totals or per shared round
 - **Players**: a profile for each player
 - **Awards**: end-of-season awards worked out from the data
-- **Archive**: all submissions, searchable and sortable
+- **Archive**: all submissions, searchable and sortable, with a button that copies every Spotify link (or just the ones matching a search) to paste into a playlist
+- **The Statistician's Lair**: relatively useless stats: common title words, zeros handed out, first letters of songs and artists
 
 Nothing is hard-coded: replace the CSVs and the site updates.
 

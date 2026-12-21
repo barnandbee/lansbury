@@ -258,3 +258,16 @@ export function archiveRows(model) {
     commentCount: (model.votesBySub.get(s.id) || []).filter((v) => v.comment).length,
   }));
 }
+
+/** Spotify links in round order (then finishing order), each track once. */
+export function uniqueLinks(list) {
+  const seen = new Set();
+  const out = [];
+  for (const r of [...list].sort((a, b) => a.round - b.round || a.rank - b.rank)) {
+    const key = r.spotifyId || r.spotifyLink;
+    if (!r.spotifyLink || seen.has(key)) continue;
+    seen.add(key);
+    out.push(r.spotifyLink);
+  }
+  return out;
+}

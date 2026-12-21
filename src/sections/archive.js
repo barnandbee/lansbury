@@ -1,7 +1,7 @@
 // Section F: the song archive. Searchable, sortable, keyboard-friendly.
 import { el, clear } from '../util/dom.js';
 import { num } from '../util/format.js';
-import { archiveRows } from '../data/stats.js';
+import { archiveRows, uniqueLinks } from '../data/stats.js';
 import { sectionShell, playerTag, spotifyLink } from './common.js';
 
 const PAGE = 100;
@@ -39,6 +39,22 @@ export function renderArchive(model) {
   const search = el('input', { type: 'search', id: 'archive-search', placeholder: 'Search songs, artists, players, themes…', 'aria-label': 'Search the archive', autocomplete: 'off' });
   const count = el('p', { class: 'archive-count', 'aria-live': 'polite' });
   body.append(el('div', { class: 'archive-tools' }, search, count));
+
+  // Copy every Spotify link currently shown, in round order, each track once.
+  let shown = rows;
+  const copyBtn = el('button', { type: 'button', class: 'btn btn--solid' });
+  const COPY_HINT = 'Paste them into a new playlist in the Spotify desktop app to hear them all.';
+  const copyStatus = el('span', { class: 'copy-links__status', role: 'status' }, COPY_HINT);
+  copyBtn.addEventListener('click', async () => {
+    const links = uniqueLinks(shown);
+    if (!links.length) return;
+    const ok = await copyText(links.join('\n'));
+    copyStatus.classList.toggle('is-done', ok);
+    copyStatus.textContent = ok
+      ? `Copied ${num(links.length)} links. In the Spotify desktop app, open a new playlist, click its track list and paste.`
+      : 'Couldn’t reach the clipboard. Try again, or use a different browser.';
+  });
+  body.append(el('div', { class: 'copy-links' }, copyBtn, copyStatus));
 
   const thead = el('thead');
   const tbody = el('tbody');
@@ -79,6 +95,16 @@ export function renderArchive(model) {
     const col = COLUMNS.find((c) => c.key === sortKey);
     filtered.sort((a, b) => (dir === 'ascending' ? 1 : -1) * col.sort(a, b));
     count.textContent = terms.length ? `${num(filtered.length)} of ${num(rows.length)} songs` : `${num(rows.length)} songs`;
+    shown = filtered;
+    const n = uniqueLinks(filtered).length;
+    const label = terms.length ? `Copy ${num(n)} Spotify ${n === 1 ? 'link' : 'links'}` : `Copy all ${num(n)} Spotify links`;
+    if (label !== copyBtn.textContent) {
+      // The search changed which songs are shown, so an earlier "Copied" message no longer applies.
+      copyBtn.textContent = label;
+      copyStatus.textContent = COPY_HINT;
+      copyStatus.classList.remove('is-done');
+    }
+    copyBtn.disabled = n === 0;
 
     clear(tbody);
     for (const r of filtered.slice(0, limit)) {
@@ -104,4 +130,24 @@ export function renderArchive(model) {
 
   draw();
   return { node };
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    // Fallback for browsers without the async clipboard API.
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.append(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch { ok = false; }
+    ta.remove();
+    return ok;
+  }
 }

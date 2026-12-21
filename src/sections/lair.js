@@ -1,8 +1,9 @@
 // Section G: The Statistician's Lair. Relatively useless statistics.
 import { el } from '../util/dom.js';
 import { num, plural } from '../util/format.js';
-import { titleWords, initials, ALPHABET } from '../data/trivia.js';
-import { sectionShell } from './common.js';
+import { titleWords, initials, zerosGiven, ALPHABET } from '../data/trivia.js';
+import { colourVar } from '../theme/colours.js';
+import { sectionShell, playerTag } from './common.js';
 
 const list = (items) => items.map((d) => `${d.letter} (${num(d.count)})`).join(', ');
 const joinAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -57,7 +58,20 @@ export function renderLair(model) {
     ].join(''),
   });
 
-  body.append(el('div', { class: 'lair' }, wordsCard, songsCard, artistsCard));
+  const zeros = zerosGiven(model);
+  const maxZeros = Math.max(1, ...zeros.map((d) => d.zeros));
+  const zerosCard = el('div', { class: 'lair-card' },
+    el('h3', null, 'Most zeros handed out'),
+    el('ol', { class: 'word-list word-list--players' }, zeros.map((d, i) => el('li', null,
+      el('span', { class: 'word-list__rank' }, String(i + 1)),
+      el('span', { class: 'word-list__word' }, playerTag(model, d.player)),
+      el('span', { class: 'word-list__bar', style: `color:${colourVar(model, d.player)}`, 'aria-hidden': 'true' },
+        el('span', { style: `width:${(d.zeros / maxZeros) * 100}%;background:currentColor` })),
+      el('span', { class: 'word-list__count' }, `${num(d.zeros)} · ${Math.round(d.share * 100)}%`)))),
+    el('p', { class: 'lair-foot' },
+      'Songs a player could have given points to but gave nothing, counted only in rounds they voted in, so missed deadlines don’t count. The percentage is the share of songs they voted on that got nothing.'));
+
+  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard));
   return { node };
 }
 
