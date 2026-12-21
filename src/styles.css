@@ -264,8 +264,14 @@ select.select {
 .round-head__brief { white-space: pre-line; margin: 0 0 10px; }
 .round-head__meta { font-family: var(--sans); font-size: 13px; color: var(--ink-2); display: grid; gap: 6px; align-content: start; }
 .round-head__meta p { margin: 0; }
-.commentary { margin: 0 0 16px; padding: 12px 0 12px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
-.commentary__head { margin: 0 0 6px; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.commentary { margin: 0 0 16px; padding: 8px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.commentary__head { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.commentary__head::-webkit-details-marker { display: none; }
+.commentary__head::after { content: 'Show ▾'; margin-left: auto; letter-spacing: .06em; font-weight: 600; }
+.commentary[open] > .commentary__head::after { content: 'Hide ▴'; }
+.commentary__head:hover { color: var(--ink); }
+.commentary__head:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.commentary[open] > .commentary__head { margin-bottom: 6px; }
 .commentary__text { margin: 0; font-style: italic; font-size: 1.05rem; line-height: 1.55; max-width: 68ch; }
 .commentary__credit { margin: 6px 0 0; font-family: var(--sans); font-size: 12px; color: var(--ink-2); }
 .callout { border-left: 3px solid var(--ink); padding: 8px 12px; margin: 0 0 14px; background: var(--paper-2); font-size: 15px; }

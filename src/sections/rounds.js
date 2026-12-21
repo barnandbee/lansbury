@@ -5,6 +5,11 @@ import { roundDetail } from '../data/stats.js';
 import { colourVar } from '../theme/colours.js';
 import { sectionShell, playerTag, spotifyLink, setHash } from './common.js';
 
+const COMMENTARY_KEY = 'lansbury-commentary';
+function commentaryOpen() {
+  try { return localStorage.getItem(COMMENTARY_KEY) !== 'closed'; } catch { return true; }
+}
+
 export function renderRounds(model) {
   const { node, body } = sectionShell({
     id: 'rounds',
@@ -106,10 +111,15 @@ export function renderRounds(model) {
     const text = d.commentary
       || (!d.hasData && !d.completed ? 'Commentary to follow at the final whistle.' : null);
     if (!text) return null;
-    return el('aside', { class: 'commentary', 'aria-label': 'Round commentary' },
-      el('h4', { class: 'commentary__head' }, '🎙️ Chat JohnPT Motson’s Commentary'),
+    // A collapsible panel. Open or closed carries over between rounds and visits.
+    const box = el('details', { class: 'commentary', open: commentaryOpen() },
+      el('summary', { class: 'commentary__head' }, '🎙️ Chat JohnPT Motson’s Commentary'),
       el('p', { class: 'commentary__text' }, text),
       d.commentary ? el('p', { class: 'commentary__credit' }, 'Written by AI from the round’s results and comments.') : null);
+    box.addEventListener('toggle', () => {
+      try { localStorage.setItem(COMMENTARY_KEY, box.open ? 'open' : 'closed'); } catch { /* storage blocked */ }
+    });
+    return box;
   }
 
   function songItem(s, d) {
