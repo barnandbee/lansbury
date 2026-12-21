@@ -285,5 +285,29 @@ export function computeAwards(model) {
     }
   }
 
+  // 15b. Rounds with no song submitted, for everyone, drawn as a strip of rounds
+  {
+    const rounds = model.scoredRounds;
+    const rows = model.players.map((player) => {
+      const missed = rounds.filter((r) => model.standingsByRound.get(r).get(player)?.submitted === false
+        || !model.standingsByRound.get(r).has(player));
+      return { player, missed, value: missed.length };
+    }).sort((a, b) => b.value - a.value || model.displayName(a.player).localeCompare(model.displayName(b.player), 'en', { sensitivity: 'base' }));
+    if (rows.some((d) => d.value > 0)) {
+      out.push({
+        key: 'no-show', title: 'Dog Ate My Entire Music League App',
+        definition: 'Rounds without a song submitted. Each square is a round; the filled ones got away.',
+        absences: {
+          rounds,
+          rows: rows.map((d) => ({
+            ...d,
+            figure: d.value ? `${d.value} ${d.value === 1 ? 'week' : 'weeks'} missed` : 'Never missed',
+          })),
+        },
+        entries: [], extra: [], more: 0,
+      });
+    }
+  }
+
   return out;
 }

@@ -446,6 +446,17 @@ details.all-songs summary { cursor: pointer; font-family: var(--sans); font-weig
 .podium--medals .podium__step--1 .podium__block { background: linear-gradient(#e6c65c, #b48c1c); }
 .podium--medals .podium__step--2 .podium__block { background: linear-gradient(#dcdee2, #9a9ea6); }
 .podium--medals .podium__step--3 .podium__block { background: linear-gradient(#d9a06a, #9a6130); }
+.absences { list-style: none; margin: 4px 0 0; padding: 0; }
+.absences li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'who fig' 'strip strip';
+  gap: 3px 10px; align-items: center; padding: 6px 0; border-bottom: 1px dotted var(--hair);
+}
+.absences__who { grid-area: who; font-family: var(--sans); font-size: 13.5px; font-weight: 600; min-width: 0; }
+.absences__fig { grid-area: fig; font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.absences__strip { grid-area: strip; display: grid; gap: 1px; height: 14px; }
+.absences__strip span { background: var(--grid); border-radius: 1px; }
+.absences__strip span.is-missed { background: currentColor; }
+.absences__axis { display: flex; justify-content: space-between; font-family: var(--sans); font-size: 11px; color: var(--ink-2); padding-top: 4px; }
 .ranking { list-style: none; margin: 4px 0 0; padding: 0; }
 .ranking li {
   display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) auto; gap: 2px 8px; align-items: center;

@@ -26,6 +26,8 @@ export function renderAwards(model) {
       card.append(podium(model, a));
     } else if (a.ranking) {
       card.append(ranking(model, a));
+    } else if (a.absences) {
+      card.append(absenceStrips(model, a));
     } else {
       for (const e of a.entries) card.append(entry(model, e));
       if (a.extra.length) {
@@ -74,6 +76,25 @@ function ranking(model, a) {
       el('span', { style: `width:${(d.value / max) * 100}%` })),
     el('span', { class: 'ranking__fig' }, d.figure),
     el('span', { class: 'ranking__detail' }, d.detail))));
+}
+
+/** One strip per player, one square per round; filled squares are rounds with no song. */
+function absenceStrips(model, a) {
+  const { rounds, rows } = a.absences;
+  const list = el('ol', { class: 'absences', 'aria-label': a.title }, rows.map((d) => {
+    const missed = new Set(d.missed);
+    return el('li', null,
+      el('span', { class: 'absences__who' }, playerTag(model, d.player)),
+      el('span', { class: 'absences__fig' }, d.figure),
+      el('span', {
+        class: 'absences__strip', style: `color:${colourVar(model, d.player)};grid-template-columns:repeat(${rounds.length}, minmax(0, 1fr))`,
+        role: 'img',
+        'aria-label': d.value ? `Missed rounds ${d.missed.join(', ')}` : `Submitted in all ${rounds.length} rounds`,
+      }, rounds.map((r) => el('span', { class: missed.has(r) ? 'is-missed' : '', title: `Round ${r}${missed.has(r) ? ': no song' : ''}` }))));
+  }));
+  const axis = el('div', { class: 'absences__axis', 'aria-hidden': 'true' },
+    el('span', null, `Round ${rounds[0]}`), el('span', null, `Round ${rounds[rounds.length - 1]}`));
+  return el('div', null, list, axis);
 }
 
 const PLACE = ['1st', '2nd', '3rd'];

@@ -361,3 +361,20 @@ describe('varied fareed and dog ate my ballot', () => {
     ]);
   });
 });
+
+describe('dog ate my entire music league app', () => {
+  const a = computeAwards(loadRealModel()).find((x) => x.key === 'no-show');
+  it('tallies rounds without a song, most first', () => {
+    expect(a.absences.rows[0]).toMatchObject({ player: 'Olivia', value: 39 });
+    expect(a.absences.rows.find((d) => d.player === 'Sean').value).toBe(12);
+    expect(a.absences.rounds).toHaveLength(49);
+  });
+  it('lists every player, including the ever-present', () => {
+    expect(a.absences.rows).toHaveLength(11);
+    expect(a.absences.rows.filter((d) => d.value === 0).map((d) => d.figure)).toContain('Never missed');
+  });
+  it('sits right after Dog Ate My Ballot', () => {
+    const keys = computeAwards(loadRealModel()).map((x) => x.key);
+    expect(keys.indexOf('no-show')).toBe(keys.indexOf('forgetful') + 1);
+  });
+});
