@@ -42,7 +42,7 @@ export function renderPlayers(model) {
     chips.append(b);
     return b;
   });
-  const view = el('div', { 'aria-live': 'polite' });
+  const view = el('div', { class: 'profile', 'aria-live': 'polite' });
   body.append(chips, view);
 
   function show(player, { updateHash = false } = {}) {
@@ -105,7 +105,7 @@ export function renderPlayers(model) {
 
     // Season strip
     const strip = el('div');
-    view.append(el('div', null, el('h4', null, 'Round by round'), strip,
+    view.append(el('div', { class: 'profile__strip' }, el('h4', null, 'Round by round'), strip,
       el('p', { class: 'muted', style: 'font-size:13px;margin:4px 0 0' }, 'Bar height is points scored that round. ⚠ marks a no-vote penalty (points earned shown hollow); a gap means no song submitted.')));
     onResize(strip, (w) => drawStrip(strip, w, p, colour));
 

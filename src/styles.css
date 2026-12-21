@@ -363,6 +363,7 @@ table.heatmap { border-collapse: separate; border-spacing: 2px; font-family: var
 .chip:hover { border-color: var(--ink); }
 .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .profile { display: grid; gap: 24px; }
+.profile__strip { padding-bottom: 20px; border-bottom: 1px solid var(--hair); }
 .profile__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; border-bottom: 1px solid var(--hair); padding-bottom: 10px; }
 .profile__name { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 7vw, 3rem); line-height: 1; margin: 0; display: flex; align-items: center; gap: 12px; }
 .profile__name .swatch { width: 16px; height: 16px; }
