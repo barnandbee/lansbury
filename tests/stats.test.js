@@ -411,8 +411,9 @@ describe('archetypes', () => {
     const name = (p) => types.get(p).name;
     expect(name('jonnyleslie89')).toBe('The Headliner');
     expect(name('James Spizer')).toBe('The Kingmaker');
-    expect(name('bewm2')).toBe('The Liner-Notes Writer');
     expect(name('Alex')).toBe('The Metronome');
+    expect(name('bewm2')).toBe('The Mainstay');
+    expect(types.get('Daniel Anselm').reason).toBe('Each round, about 2 songs got no points at all from them: 19% of the songs they could vote for.');
     expect(name('coultoncm')).toBe('The Understudy');
     expect(name('Olivia')).toBe('The Guest Star');
   });

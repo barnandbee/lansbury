@@ -67,7 +67,7 @@ function lineUp(model) {
       el('div', null,
         el('p', { class: 'lineup__name' }, 'How they’re picked'),
         el('p', { class: 'lineup__reason' },
-          'Each archetype measures one thing, such as wins, second places or comments written. '
+          'Each archetype measures one thing about how they play, such as wins, second places or points given to the eventual winner. '
           + 'Everyone is compared with the rest of the league and gets the one they stand out for most. '
           + 'Players with under half the rounds have their own.')))));
 }

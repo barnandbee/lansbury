@@ -27,12 +27,8 @@ export const CATALOGUE = [
   { key: 'kingmaker', name: 'The Kingmaker', icon: '👑', field: 'Politics',
     tagline: 'Doesn’t need to win. Decides who does.',
     value: (f) => f.toWinner, reason: (f) => `${pct(f.toWinner)} of their points went to the song that won the round.` },
-  { key: 'liner-notes', name: 'The Liner-Notes Writer', icon: '📝', field: 'Music',
-    tagline: 'Every vote comes with an essay.',
-    value: (f) => f.words, ok: (f) => f.comments >= 20,
-    reason: (f) => `${f.comments.toLocaleString('en-GB')} comments, about ${f.wordsPerComment} words each.` },
   { key: 'mainstay', name: 'The Mainstay', icon: '🏛️', field: 'Architecture',
-    tagline: 'Rarely missing from the team photo.',
+    tagline: 'Rarely missing from the podium photo.',
     value: (f) => f.podiums / f.played, reason: (f) => `${f.podiums} top-three finishes in ${f.played} rounds.` },
   { key: 'metronome', name: 'The Metronome', icon: '🎼', field: 'Music',
     tagline: 'Never rushes, never drags.',
@@ -56,8 +52,9 @@ export const CATALOGUE = [
     value: (f) => f.secondHalf - f.firstHalf, ok: (f) => f.secondHalf > f.firstHalf,
     reason: (f) => `${one(f.firstHalf)} points a round in the first half of the season, ${one(f.secondHalf)} in the second.` },
   { key: 'curator', name: 'The Curator', icon: '🖼️', field: 'Art',
-    tagline: 'Exacting standards. Not everything makes the wall.',
-    value: (f) => f.zeroShare, reason: (f) => `${pct(f.zeroShare)} of the songs they voted on got nothing.` },
+    tagline: 'Picky with points. Like a gallery, not every song makes the wall.',
+    value: (f) => f.zeroShare,
+    reason: (f) => `Each round, about ${Math.round(f.zerosPerRound)} songs got no points at all from them: ${pct(f.zeroShare)} of the songs they could vote for.` },
   { key: 'unreliable', name: 'The Unreliable Narrator', icon: '📖', field: 'Literature',
     tagline: 'Brilliant company, but don’t count on the ballot.',
     value: (f) => f.penalties, ok: (f) => f.penalties >= 2, reason: (f) => `${plural(f.penalties, 'missed vote')} across the season.` },
@@ -106,8 +103,6 @@ export function archetypeFeatures(model) {
     const givenPoints = given.reduce((t, v) => t + v.points, 0);
     const toWinner = given.filter((v) => model.subById.get(v.id)?.rank === 1).reduce((t, v) => t + v.points, 0);
     const backedRank = givenPoints ? given.reduce((t, v) => t + v.points * (model.subById.get(v.id)?.rank ?? 0), 0) / givenPoints : 0;
-    const comments = model.votes.filter((v) => v.voter === p.player && v.comment && scored.has(v.round));
-    const words = comments.reduce((t, v) => t + v.comment.trim().split(/\s+/).length, 0);
     const lastRank = (r) => Math.max(...(model.subsByRound.get(r) || []).map((s) => s.rank));
     const first = subs.filter((s) => s.round <= half);
     const second = subs.filter((s) => s.round > half);
@@ -129,10 +124,8 @@ export function archetypeFeatures(model) {
       pointsPerVoter: mean(withVoters, (s) => s.pointsBeforePenalty / s.voters) ?? 0,
       toWinner: givenPoints ? toWinner / givenPoints : 0,
       backedRank,
-      comments: comments.length,
-      words,
-      wordsPerComment: comments.length ? Math.round(words / comments.length) : 0,
       zeroShare: zeros.get(p.player)?.share ?? 0,
+      zerosPerRound: zeros.get(p.player)?.rounds ? zeros.get(p.player).zeros / zeros.get(p.player).rounds : 0,
       penalties: p.penalties.length,
       topShare: p.style?.topShare ?? 0,
       songsPerRound: p.style?.songsPerRound ?? 0,
