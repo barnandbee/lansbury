@@ -1,5 +1,7 @@
 # The Lansbury Gazette
 
+**Live site: https://barnandbee.github.io/lansbury/**
+
 An interactive look back at **Lansbury League MMXXVI**, a [Music League](https://musicleague.com) played through 2026 in honour of Dame Angela Lansbury.
 
 It's a static site (Vite + plain JavaScript + a few d3 modules) that reads the league's CSV exports in the browser and draws:
