@@ -1,4 +1,5 @@
 // Relatively useless statistics, for The Statistician's Lair. Pure functions over the model.
+import { voteMatrix } from './stats.js';
 
 /** Common English filler words, left out of the title word count. */
 export const FILLER = new Set(`
@@ -184,5 +185,71 @@ export function withoutPenalties(model) {
   }));
   rows.sort((a, b) => b.total - a.total || a.actualPlace - b.actualPlace);
   for (const r of rows) r.place = 1 + rows.filter((o) => o.total > r.total).length;
+  const full = fullAttendance(model);
+  for (const r of rows) {
+    r.full = full.get(r.player) ?? r.total;
+  }
+  for (const r of rows) r.fullPlace = 1 + rows.filter((o) => Math.round(o.full) > Math.round(r.full)).length;
   return rows;
+}
+
+/**
+ * Estimated final totals for a season in which every player entered and voted in every scored round.
+ *
+ * Each voter's taste is their average points per shared round to each other player (Section C's
+ * "per shared round" figure). Round by round:
+ * - a player who missed the vote, or the whole round, hands out that round's usual budget
+ *   (20 points) across everyone else in proportion to their taste;
+ * - every real voter keeps their actual ballot, but gives a share of it to the songs that were
+ *   missing, again in proportion to their taste, and the rest of their ballot shrinks to match;
+ * - nobody loses points for not voting.
+ * Every ballot still adds up to the round's budget, so the league's total points are what a full
+ * round would have produced.
+ * @returns {Map<string, number>} player → estimated total (unrounded)
+ */
+export function fullAttendance(model) {
+  const players = model.players;
+  const m = voteMatrix(model);
+  // Taste weights, with a fallback to the voter's average for pairs who never shared a round.
+  const taste = new Map();
+  for (const v of players) {
+    const known = players.filter((q) => q !== v && m.get(v, q).sharedRounds > 0).map((q) => m.get(v, q).perRound);
+    const fallback = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 1;
+    const w = new Map(players.filter((q) => q !== v).map((q) => {
+      const c = m.get(v, q);
+      return [q, c.sharedRounds ? c.perRound : fallback];
+    }));
+    let sum = [...w.values()].reduce((a, b) => a + b, 0);
+    if (!(sum > 0)) { for (const q of w.keys()) w.set(q, 1); sum = w.size; }
+    taste.set(v, { w, sum });
+  }
+  const share = (v, q) => { const t = taste.get(v); return t.w.get(q) / t.sum; };
+
+  const total = new Map(players.map((p) => [p, 0]));
+  const add = (p, x) => total.set(p, total.get(p) + x);
+  for (const r of model.scoredRounds) {
+    const voters = model.voted.get(r) || new Set();
+    const ballots = new Map();
+    for (const v of model.votesByRound.get(r) || []) {
+      if (!ballots.has(v.voter)) ballots.set(v.voter, new Map());
+      const b = ballots.get(v.voter);
+      b.set(v.submitter, (b.get(v.submitter) || 0) + v.points);
+    }
+    const spent = [...ballots.values()].map((b) => [...b.values()].reduce((a, x) => a + x, 0));
+    const budget = spent.length ? spent.reduce((a, b) => a + b, 0) / spent.length : 20;
+    const missingSongs = players.filter((p) => !model.didSubmit(r, p));
+    for (const p of players) {
+      if (voters.has(p)) {
+        const b = ballots.get(p) || new Map();
+        const toMissing = missingSongs.filter((x) => x !== p).reduce((a, x) => a + share(p, x), 0);
+        const owned = [...b.values()].reduce((a, x) => a + x, 0);
+        const keep = owned * (1 - toMissing);
+        for (const [q, pts] of b) add(q, owned ? (pts / owned) * keep : 0);
+        for (const x of missingSongs) if (x !== p) add(x, budget * share(p, x));
+      } else {
+        for (const q of players) if (q !== p) add(q, budget * share(p, q));
+      }
+    }
+  }
+  return total;
 }

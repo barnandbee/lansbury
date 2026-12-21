@@ -7,7 +7,7 @@ import {
 import { computeAwards } from '../src/data/awards.js';
 import { archetypes } from '../src/data/archetypes.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
-import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties } from '../src/data/trivia.js';
+import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance } from '../src/data/trivia.js';
 
 const model = loadRealModel();
 
@@ -346,6 +346,16 @@ describe('totals without no-vote penalties', () => {
   });
   it('leaves the top two alone', () => {
     expect(rows.slice(0, 2).map((r) => [r.player, r.place])).toEqual([['jonnyleslie89', 1], ['bewm2', 2]]);
+  });  it('estimates a full-attendance season without creating points', () => {
+    const model = loadRealModel();
+    const full = fullAttendance(model);
+    const sum = [...full.values()].reduce((t, x) => t + x, 0);
+    expect(sum).toBeCloseTo(20 * model.players.length * model.scoredRounds.length, 6);
+    // Ever-present players still move, because absent voters and absent songs are filled in.
+    expect(rows.map((r) => [r.player, Math.round(r.full), r.fullPlace]).sort((a, b) => a[2] - b[2]).slice(0, 3))
+      .toEqual([['bewm2', 1061, 1], ['coultoncm', 1054, 2], ['jonnyleslie89', 1044, 3]]);
+    const olivia = rows.find((r) => r.player === 'Olivia');
+    expect(olivia.full).toBeGreaterThan(800);
   });
 });
 

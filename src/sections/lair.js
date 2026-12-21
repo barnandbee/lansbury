@@ -93,29 +93,40 @@ export function renderLair(model) {
   const moved = (d) => d.actualPlace - d.place;
   const whatIfCard = el('div', { class: 'lair-card' },
     el('h3', null, 'If Nobody Had Missed a Vote'),
-    el('p', { class: 'lair-sub' }, 'Final totals with every no-vote penalty handed back.'),
+    el('p', { class: 'lair-sub' }, 'Final totals with every no-vote penalty handed back, then an estimate for a season where everyone entered and voted every round.'),
     el('div', { class: 'table-scroll' }, el('table', { class: 'whatif' },
       el('caption', { class: 'visually-hidden' }, `Totals after round ${model.lastScoredRound} without no-vote penalties`),
-      el('thead', null, el('tr', null,
+      el('thead', null,
+        el('tr', { class: 'whatif__groups' },
+          el('td', { colspan: 2 }),
+          el('th', { scope: 'colgroup', colspan: 4 }, 'Penalties handed back'),
+          el('th', { scope: 'colgroup', colspan: 2, class: 'whatif__full' }, 'Full season (est.)')),
+        el('tr', null,
         el('th', { scope: 'col', class: 'num' }, 'Pos'),
         el('th', { scope: 'col' }, 'Player'),
         el('th', { scope: 'col', class: 'num' }, 'Real'),
-        el('th', { scope: 'col', class: 'num' }, 'Lost'),
+        el('th', { scope: 'col', class: 'num whatif__lost' }, 'Lost'),
         el('th', { scope: 'col', class: 'num' }, 'Total'),
-        el('th', { scope: 'col', class: 'num' }, 'Move'))),
+        el('th', { scope: 'col', class: 'num' }, 'Move'),
+        el('th', { scope: 'col', class: 'num whatif__full', title: 'Estimated total if everyone had played and voted every round' }, 'Full'),
+        el('th', { scope: 'col', class: 'num', title: 'Estimated position if everyone had played and voted every round' }, 'Pos'))),
       el('tbody', null, wp.map((d) => el('tr', null,
         el('td', { class: 'num whatif__pos' }, String(d.place)),
         el('th', { scope: 'row' }, playerTag(model, d.player)),
-        el('td', { class: 'num whatif__muted' }, `${num(d.actual)} (${d.actualPlace})`),
-        el('td', { class: 'num whatif__muted' }, d.lost ? `+${num(d.lost)}` : '–'),
+        el('td', { class: 'num whatif__muted' }, num(d.actual), el('span', { class: 'whatif__realpos' }, ` (${d.actualPlace})`)),
+        el('td', { class: 'num whatif__muted whatif__lost' }, d.lost ? `+${num(d.lost)}` : '–'),
         el('td', { class: 'num whatif__total' }, num(d.total)),
         el('td', { class: 'num' }, moved(d) > 0
           ? el('span', { class: 'whatif__up', 'aria-label': `up ${moved(d)}` }, `▲${moved(d)}`)
           : moved(d) < 0
             ? el('span', { class: 'whatif__down', 'aria-label': `down ${-moved(d)}` }, `▼${-moved(d)}`)
-            : el('span', { class: 'whatif__muted', 'aria-label': 'no change' }, '–'))))))),
+            : el('span', { class: 'whatif__muted', 'aria-label': 'no change' }, '–')),
+        el('td', { class: 'num whatif__total whatif__full' }, num(Math.round(d.full))),
+        el('td', { class: 'num whatif__pos' }, String(d.fullPlace))))))),
     el('p', { class: 'lair-foot' },
-      'Real is the actual total, with the real league position in brackets. A big caveat: to keep those points, each player would have had to vote, and their votes would have added points to everyone else’s totals too. So this is a rough guide rather than an alternative table.'));
+      'Real is the actual total. On wider screens it shows the real league position in brackets, and Lost shows the no-vote penalties. Total hands those penalties back and changes nothing else.'),
+    el('p', { class: 'lair-foot' },
+      'Full and its Pos are an estimate. Every missed round is filled in: the absent player’s song gets points from each voter at that voter’s usual rate for them (Section C, per shared round), and the rest of each ballot shrinks to make room. Every missed vote is cast too, sharing 20 points in line with that player’s usual taste. Every ballot still adds up to 20, so the extra points for one player come partly out of everyone else’s. It’s a guess at what might have been, not a recount.'));
 
   body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard));
   return { node };
