@@ -374,8 +374,9 @@ table.heatmap { border-collapse: separate; border-spacing: 2px; font-family: var
 .archetype__tagline { font-style: italic; }
 .archetype__reason { font-family: var(--sans); font-size: 13px; color: var(--ink-2); margin-top: 2px !important; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--rule); }
-@media (min-width: 640px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .stats .stat:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 960px) { .stats { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.stats .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (min-width: 960px) { .stats .stat:last-child:nth-child(odd) { grid-column: auto; } }
 .stat { padding: 10px 10px 12px 0; border-bottom: 1px solid var(--hair); }
 .stat__label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
 .stat__value { font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1.15; margin: 2px 0 0; }

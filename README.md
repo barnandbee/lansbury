@@ -57,6 +57,7 @@ All files are in `data/`, UTF-8 with a header row.
 | `players.csv` | no | Friendly display names (see below) |
 | `round-notes.csv` | no | Extra notes shown on a round's page (`Round,Note`) |
 | `round-commentary.csv` | no | A short commentary per round (`Round,Commentary`), shown above the round's songs. The current text was written by AI from `node scripts/round-facts.mjs`, which prints each round's facts |
+| `wipeouts.csv` | no | Players wiped out in a wipeout round (`Round,Player`). Any round listed counts as a wipeout round; profiles show wiped out / wipeout rounds played |
 | `season.csv` | no | Season settings as `Setting,Value`. `Season playlist` takes a Spotify playlist link, shown as a player at the top of the Archive |
 
 Scoring always uses the `Points` column in `submissions.csv`, which is already zero when the submitter didn't vote.

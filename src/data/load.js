@@ -2,7 +2,7 @@
 import { modelFromTexts } from './model.js';
 
 const REQUIRED = ['rounds', 'submissions', 'votes', 'standings'];
-const OPTIONAL = { players: 'players', notes: 'round-notes', season: 'season', commentary: 'round-commentary' };
+const OPTIONAL = { players: 'players', notes: 'round-notes', season: 'season', commentary: 'round-commentary', wipeouts: 'wipeouts' };
 
 async function fetchText(url, optional) {
   const res = await fetch(url, { cache: 'no-cache' });

@@ -111,6 +111,13 @@ export function typeCommentary(rows) {
     .filter((c) => c.round > 0 && c.text);
 }
 
+/** Optional wipeouts.csv: Round,Player. Each row is a player wiped out in a wipeout round. */
+export function typeWipeouts(rows) {
+  return rows
+    .map((r) => ({ round: int(r['Round']), player: str(r['Player']) }))
+    .filter((w) => w.round > 0 && w.player);
+}
+
 /** season.csv: free-form `Setting,Value` rows, keyed by lower-cased setting name. */
 export function typeSeason(rows) {
   const out = {};

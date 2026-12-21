@@ -1,14 +1,14 @@
 // Joins the four CSVs into one indexed model. Pure: give it CSV text, get data back.
 import {
   parseCsv, typeRounds, typeSubmissions, typeVotes, typeStandings, typePlayers, typeNotes,
-  typeSeason, spotifyPlaylistId, typeCommentary,
+  typeSeason, spotifyPlaylistId, typeCommentary, typeWipeouts,
 } from './parse.js';
 
 const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 
 /**
  * Build the model from CSV text.
- * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string, season?:string, commentary?:string}} texts
+ * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string, season?:string, commentary?:string, wipeouts?:string}} texts
  */
 export function modelFromTexts(texts) {
   return buildModel({
@@ -20,10 +20,11 @@ export function modelFromTexts(texts) {
     notes: typeNotes(parseCsv(texts.notes || '')),
     season: typeSeason(parseCsv(texts.season || '')),
     commentary: typeCommentary(parseCsv(texts.commentary || '')),
+    wipeouts: typeWipeouts(parseCsv(texts.wipeouts || '')),
   });
 }
 
-export function buildModel({ rounds, submissions, votes, standings, players = [], notes = [], season = {}, commentary = [] }) {
+export function buildModel({ rounds, submissions, votes, standings, players = [], notes = [], season = {}, commentary = [], wipeouts = [] }) {
   // Every username seen anywhere, in a stable (alphabetical) order. Colours key off this order.
   const names = new Set();
   for (const s of standings) names.add(s.player);
@@ -118,6 +119,11 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
     submittedIn,
     notes: noteMap,
     commentary: new Map(commentary.map((c) => [c.round, c.text])),
+    // Wipeout rounds (any round named in wipeouts.csv) and who was wiped out in each.
+    wipeouts: {
+      rounds: [...new Set(wipeouts.map((w) => w.round))].sort((a, b) => a - b),
+      players: new Set(wipeouts.map((w) => `${w.round}|${w.player}`)),
+    },
     // The whole-season Spotify playlist, if data/season.csv names one.
     seasonPlaylist: (() => {
       const id = spotifyPlaylistId(season['season playlist']);

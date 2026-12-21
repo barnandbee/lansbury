@@ -435,3 +435,15 @@ describe('points when they voted', () => {
     expect(alex.averagePointsVoted).toBeCloseTo(alex.averagePoints, 9);
   });
 });
+
+describe('wipeouts', () => {
+  const profiles = new Map(allProfiles(loadRealModel()).map((p) => [p.player, p]));
+  const score = (p) => `${profiles.get(p).wipedOut.length}/${profiles.get(p).wipeoutRounds.length}`;
+  it('scores 1/1 for the three wiped out in round 49', () => {
+    for (const p of ['kevinpaldano', 'Georgia MH', 'bewm2']) expect(score(p)).toBe('1/1');
+  });
+  it('scores 0/1 for everyone else who played it, and 0/0 for those who sat it out', () => {
+    for (const p of ['jonnyleslie89', 'Alex', 'coultoncm', 'bheaton10', 'Sean', 'James Spizer']) expect(score(p)).toBe('0/1');
+    for (const p of ['Daniel Anselm', 'Olivia']) expect(score(p)).toBe('0/0');
+  });
+});

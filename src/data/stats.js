@@ -221,6 +221,9 @@ export function playerProfile(model, player, matrix = voteMatrix(model)) {
     averageVotesEarned: played ? mean(subs, (s) => s.pointsBeforePenalty) : null,
     // Rounds with a song and a vote: no-vote rounds left out entirely, not counted as zero.
     roundsVoted: subs.filter((s) => !s.didNotVote).length,
+    // Wipeout rounds they had a song in, and how many of those they were wiped out of.
+    wipeoutRounds: model.wipeouts.rounds.filter((r) => subs.some((s) => s.round === r)),
+    wipedOut: model.wipeouts.rounds.filter((r) => model.wipeouts.players.has(`${r}|${player}`)),
     averagePointsVoted: subs.some((s) => !s.didNotVote) ? mean(subs.filter((s) => !s.didNotVote), (s) => s.points) : null,
     consistency: played > 2 ? deviation(subs, (s) => s.pointsBeforePenalty) : null,
     bestSongs: subs.filter((s) => s.points === best),

@@ -54,6 +54,15 @@ export function renderPlayers(model) {
     renderProfile(p);
   }
 
+  function wipeoutNote(p) {
+    const rounds = model.wipeouts.rounds;
+    if (!rounds.length) return 'no wipeout rounds yet';
+    const which = rounds.length === 1 ? `round ${rounds[0]}` : 'wipeout rounds';
+    if (!p.wipeoutRounds.length) return `didn’t play ${which}`;
+    if (p.wipedOut.length) return `wiped out in round${p.wipedOut.length > 1 ? 's' : ''} ${p.wipedOut.join(', ')}`;
+    return `survived ${which}`;
+  }
+
   function renderProfile(p) {
     clear(view);
     const colour = colourVar(model, p.player);
@@ -83,7 +92,7 @@ export function renderPlayers(model) {
       el('p', { class: 'stat__label' }, label), el('p', { class: 'stat__value' }, value), noteText ? el('p', { class: 'stat__note' }, noteText) : null);
     view.append(el('div', { class: 'stats' },
       stat('Rounds played', `${p.roundsPlayed}`, `of ${p.roundsAvailable}${p.missedRounds.length ? ` · missed ${p.missedRounds.length}` : ''}`),
-      stat('Round wins', `${p.wins.length}`, p.wins.length ? `rounds ${p.wins.map((s) => s.round).join(', ')}` : 'not yet'),
+      stat('Round wins', `${p.wins.length}`, p.wins.length ? `round${p.wins.length > 1 ? 's' : ''} ${p.wins.map((s) => s.round).join(', ')}` : 'not yet'),
       stat('Podiums', `${p.podiums.length}`, 'top-three finishes'),
       stat('Average finish', one(p.averageFinish), p.averageField ? `in fields of ~${Math.round(p.averageField)}` : ''),
       stat('Points per round', one(p.averagePoints), `${one(p.averageVotesEarned)} earned from votes`),
@@ -91,6 +100,7 @@ export function renderPlayers(model) {
         p.roundsVoted === p.roundsPlayed ? `points a round · voted every round` : `points a round, over the ${p.roundsVoted} rounds they also voted in`),
       stat('No-vote penalties', `${p.penalties.length}`, p.penalties.length ? `${plural(p.penaltyPointsLost, 'point')} wiped (rounds ${p.penalties.join(', ')})` : 'always voted'),
       stat('Comments received', num(p.commentsReceived), `and ${num(p.commentsGiven)} written`),
+      stat('Wipeouts', `${p.wipedOut.length}/${p.wipeoutRounds.length}`, wipeoutNote(p)),
       stat('Voting style', p.style ? STYLE_TEXT[p.style.label] : '–', p.style ? `${one(p.style.songsPerRound)} songs a round` : '')));
 
     // Season strip
