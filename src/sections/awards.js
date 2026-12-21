@@ -1,6 +1,7 @@
 // Section E: end-of-season awards, all computed from the data.
 import { el, svg } from '../util/dom.js';
 import { computeAwards } from '../data/awards.js';
+import { archetypes } from '../data/archetypes.js';
 import { sectionShell, playerTag, spotifyLink } from './common.js';
 import { colourVar } from '../theme/colours.js';
 
@@ -41,7 +42,34 @@ export function renderAwards(model) {
     grid.append(card);
   }
   body.append(grid);
+  body.append(lineUp(model));
   return { node };
+}
+
+/** Every player's archetype, in alphabetical order. Sits under the awards grid, full width. */
+function lineUp(model) {
+  const types = archetypes(model);
+  const players = [...types.keys()].sort((a, b) => model.displayName(a).localeCompare(model.displayName(b), 'en', { sensitivity: 'base' }));
+  return el('section', { class: 'lineup', 'aria-labelledby': 'lineup-title' },
+    el('h3', { class: 'lineup__title', id: 'lineup-title' }, 'The Line-Up'),
+    el('p', { class: 'award__def' }, 'Everyone gets an archetype, borrowed from music, sport, art and literature. No two players share one.'),
+    el('ul', { class: 'lineup__grid' }, players.map((p) => {
+      const t = types.get(p);
+      return el('li', { class: 'lineup__card', style: `--who:${colourVar(model, p)}` },
+        el('span', { class: 'lineup__icon', 'aria-hidden': 'true' }, t.icon),
+        el('div', null,
+          el('p', { class: 'lineup__who' }, el('a', { href: `#players/${encodeURIComponent(p)}` }, playerTag(model, p))),
+          el('p', { class: 'lineup__name' }, t.name),
+          el('p', { class: 'lineup__tagline' }, t.tagline),
+          el('p', { class: 'lineup__reason' }, t.reason)));
+    }), el('li', { class: 'lineup__card lineup__card--key' },
+      el('span', { class: 'lineup__icon', 'aria-hidden': 'true' }, '🔬'),
+      el('div', null,
+        el('p', { class: 'lineup__name' }, 'How they’re picked'),
+        el('p', { class: 'lineup__reason' },
+          'Each archetype measures one thing, such as wins, second places or comments written. '
+          + 'Everyone is compared with the rest of the league and gets the one they stand out for most. '
+          + 'Players with under half the rounds have their own.')))));
 }
 
 function entry(model, e) {

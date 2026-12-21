@@ -2,6 +2,7 @@
 import { el, svg, clear, onResize } from '../util/dom.js';
 import { num, one, plural, pct, ordinal } from '../util/format.js';
 import { allProfiles } from '../data/stats.js';
+import { archetypes } from '../data/archetypes.js';
 import { colourVar } from '../theme/colours.js';
 import { sectionShell, playerTag, songRef, setHash } from './common.js';
 
@@ -25,6 +26,7 @@ export function renderPlayers(model) {
     return { node };
   }
   const byPlayer = new Map(profiles.map((p) => [p.player, p]));
+  const types = archetypes(model);
   // League-average ballot shape, for comparison.
   const styled = profiles.filter((p) => p.style);
   const width = Math.max(0, ...styled.map((p) => p.style.shape.length));
@@ -66,6 +68,17 @@ export function renderPlayers(model) {
       el('h3', { class: 'profile__name' }, el('span', { class: 'swatch', style: `color:${colour}`, 'aria-hidden': 'true' }), p.name),
       el('p', { class: 'profile__sub' }, sub)));
 
+    const type = types.get(p.player);
+    if (type) {
+      view.append(el('div', { class: 'archetype', style: `--who:${colour}` },
+        el('span', { class: 'archetype__icon', 'aria-hidden': 'true' }, type.icon),
+        el('div', null,
+          el('p', { class: 'archetype__label' }, 'Archetype'),
+          el('p', { class: 'archetype__name' }, type.name),
+          el('p', { class: 'archetype__tagline' }, type.tagline),
+          el('p', { class: 'archetype__reason' }, type.reason))));
+    }
+
     const stat = (label, value, noteText) => el('div', { class: 'stat' },
       el('p', { class: 'stat__label' }, label), el('p', { class: 'stat__value' }, value), noteText ? el('p', { class: 'stat__note' }, noteText) : null);
     view.append(el('div', { class: 'stats' },
@@ -74,6 +87,8 @@ export function renderPlayers(model) {
       stat('Podiums', `${p.podiums.length}`, 'top-three finishes'),
       stat('Average finish', one(p.averageFinish), p.averageField ? `in fields of ~${Math.round(p.averageField)}` : ''),
       stat('Points per round', one(p.averagePoints), `${one(p.averageVotesEarned)} earned from votes`),
+      stat('When they voted', p.averagePointsVoted === null ? '–' : one(p.averagePointsVoted),
+        p.roundsVoted === p.roundsPlayed ? `points a round · voted every round` : `points a round, over the ${p.roundsVoted} rounds they also voted in`),
       stat('No-vote penalties', `${p.penalties.length}`, p.penalties.length ? `${plural(p.penaltyPointsLost, 'point')} wiped (rounds ${p.penalties.join(', ')})` : 'always voted'),
       stat('Comments received', num(p.commentsReceived), `and ${num(p.commentsGiven)} written`),
       stat('Voting style', p.style ? STYLE_TEXT[p.style.label] : '–', p.style ? `${one(p.style.songsPerRound)} songs a round` : '')));

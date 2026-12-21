@@ -5,6 +5,7 @@ import {
   summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows, uniqueLinks,
 } from '../src/data/stats.js';
 import { computeAwards } from '../src/data/awards.js';
+import { archetypes } from '../src/data/archetypes.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
 import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties } from '../src/data/trivia.js';
 
@@ -395,5 +396,41 @@ describe('serial winner podium', () => {
     expect(a.podium.map((p) => [p.value, p.entries.map((e) => e.player).sort()])).toEqual([
       [9, ['jonnyleslie89']], [7, ['Sean']], [6, ['Georgia MH', 'bewm2']],
     ]);
+  });
+});
+
+describe('archetypes', () => {
+  const model = loadRealModel();
+  const types = archetypes(model);
+  it('gives every player a different archetype', () => {
+    expect(types.size).toBe(model.players.length);
+    const keys = [...types.values()].map((t) => t.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  it('matches players to what their numbers stand out for', () => {
+    const name = (p) => types.get(p).name;
+    expect(name('jonnyleslie89')).toBe('The Headliner');
+    expect(name('James Spizer')).toBe('The Kingmaker');
+    expect(name('bewm2')).toBe('The Liner-Notes Writer');
+    expect(name('Alex')).toBe('The Metronome');
+    expect(name('coultoncm')).toBe('The Understudy');
+    expect(name('Olivia')).toBe('The Guest Star');
+  });
+  it('builds reasons from real numbers', () => {
+    expect(types.get('jonnyleslie89').reason).toBe('9 round wins in 49 rounds.');
+    expect(types.get('coultoncm').reason).toBe('10 second places, against 4 wins.');
+  });
+});
+
+describe('points when they voted', () => {
+  const profiles = new Map(allProfiles(loadRealModel()).map((p) => [p.player, p]));
+  it('leaves no-vote rounds out rather than counting them as zero', () => {
+    const sean = profiles.get('Sean');
+    expect(sean.roundsVoted).toBe(32);
+    expect(sean.averagePointsVoted).toBeGreaterThan(sean.averagePoints);
+  });
+  it('matches the plain average for players who always voted', () => {
+    const alex = profiles.get('Alex');
+    expect(alex.averagePointsVoted).toBeCloseTo(alex.averagePoints, 9);
   });
 });
