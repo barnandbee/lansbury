@@ -1,0 +1,116 @@
+import '@fontsource-variable/source-serif-4/opsz.css';
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
+import '@fontsource/playfair-display/700.css';
+import '@fontsource/playfair-display/900.css';
+import '@fontsource-variable/libre-franklin';
+import './styles.css';
+
+import { loadModel } from './data/load.js';
+import { checkConsistency } from './data/validate.js';
+import { summary } from './data/stats.js';
+import { applyPlayerColours } from './theme/colours.js';
+import { initThemeToggle } from './theme/theme.js';
+import { el, clear } from './util/dom.js';
+import { roman } from './util/format.js';
+import { renderFront } from './sections/front.js';
+import { renderRace } from './sections/race.js';
+import { renderRounds } from './sections/rounds.js';
+import { renderVotes } from './sections/votes.js';
+import { renderPlayers } from './sections/players.js';
+import { renderAwards } from './sections/awards.js';
+import { renderArchive } from './sections/archive.js';
+
+initThemeToggle(document.getElementById('theme-toggle'));
+
+async function start() {
+  const main = document.getElementById('main');
+  let model;
+  try {
+    model = await loadModel();
+  } catch (err) {
+    clear(main).append(el('div', { class: 'error', role: 'alert' },
+      el('h2', { class: 'section__title' }, 'Stop the presses'),
+      el('p', null, 'The league data couldn’t be loaded. Check that the CSV files are in the data/ folder.'),
+      el('pre', null, String(err?.message || err))));
+    return;
+  }
+
+  applyPlayerColours(model);
+  const s = summary(model);
+  const year = model.rounds[0]?.date?.getUTCFullYear?.() || new Date().getFullYear();
+  document.getElementById('dateline').textContent = [
+    `Lansbury League ${roman(year)}`,
+    s.lastScoredRound ? `Standings after round ${s.lastScoredRound} of ${s.totalRounds}` : 'Season about to begin',
+  ].join(' · ');
+
+  clear(main);
+
+  // Startup check: the files should agree with each other. Show (don't hide) any problems.
+  const check = checkConsistency(model);
+  if (!check.ok) {
+    main.append(el('div', { class: 'notice', role: 'status' },
+      el('strong', null, '⚠ Corrections: the data files disagree with each other.'),
+      el('ul', null, check.issues.slice(0, 5).map((t) => el('li', null, t))),
+      check.issues.length > 5 ? el('p', null, `…and ${check.issues.length - 5} more.`) : null));
+    console.warn('Data consistency issues:', check.issues);
+  }
+
+  const sections = {};
+  main.append(renderFront(model, s));
+  const build = [
+    ['race', renderRace], ['rounds', renderRounds], ['votes', renderVotes],
+    ['players', renderPlayers], ['awards', renderAwards], ['archive', renderArchive],
+  ];
+  for (const [id, fn] of build) {
+    try {
+      sections[id] = fn(model);
+    } catch (err) {
+      console.error(`Section ${id} failed`, err);
+      sections[id] = { node: el('section', { class: 'section', id }, el('p', { class: 'error' }, `This section couldn’t be printed: ${err.message}`)) };
+    }
+    main.append(sections[id].node);
+  }
+
+  setupRouting(sections);
+  setupNavHighlight();
+}
+
+function parseHash() {
+  const raw = decodeURIComponent(location.hash.replace(/^#/, ''));
+  const [section, ...rest] = raw.split('/');
+  return { section, arg: rest.join('/') };
+}
+
+function setupRouting(sections) {
+  const go = (scroll) => {
+    const { section, arg } = parseHash();
+    const target = sections[section];
+    if (!target) return;
+    if (arg && target.show) target.show(arg);
+    if (scroll) target.node.scrollIntoView({ block: 'start' });
+  };
+  window.addEventListener('hashchange', () => go(true));
+  if (location.hash) requestAnimationFrame(() => go(true));
+}
+
+function setupNavHighlight() {
+  const links = [...document.querySelectorAll('.sitenav__list a')];
+  const byId = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+  const visible = new Map();
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+    let best = null;
+    let bestRatio = 0;
+    for (const [id, r] of visible) if (r > bestRatio) { best = id; bestRatio = r; }
+    for (const [id, a] of byId) {
+      if (id === best) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-60px 0px -40% 0px', threshold: [0, 0.1, 0.3, 0.6] });
+  for (const id of byId.keys()) {
+    const node = document.getElementById(id);
+    if (node) io.observe(node);
+  }
+}
+
+start();

@@ -1,0 +1,116 @@
+# The Lansbury Gazette
+
+An interactive look back at **Lansbury League MMXXVI**, a [Music League](https://musicleague.com) played through 2026 in honour of Dame Angela Lansbury.
+
+It's a static site (Vite + plain JavaScript + a few d3 modules) that reads the league's CSV exports in the browser and draws:
+
+- **The race**: running totals, gap to the leader, or league position, round by round, with play/step controls
+- **Rounds**: every round's brief, playlist and songs, with each vote and comment
+- **Who votes for whom**: a voter × submitter heatmap, as totals or per shared round
+- **Players**: a profile for each player
+- **Awards**: end-of-season awards worked out from the data
+- **Archive**: all submissions, searchable and sortable
+
+Nothing is hard-coded: replace the CSVs and the site updates.
+
+## Run it locally
+
+You need Node 20 or later.
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Then open the address it prints (usually http://localhost:5173).
+
+Other commands:
+
+```bash
+npm test          # data validation and stats tests
+```
+
+```bash
+npm run build     # production build into dist/
+```
+
+```bash
+npm run preview   # serve the production build
+```
+
+## The data
+
+All files are in `data/`, UTF-8 with a header row.
+
+| File | Required | What it is |
+|---|---|---|
+| `rounds.csv` | yes | One row per round: theme, description, status, date, playlist |
+| `submissions.csv` | yes | One row per song submitted |
+| `votes.csv` | yes | One row per voter → song (0-point rows are comment-only) |
+| `standings.csv` | yes | League table after every completed round |
+| `players.csv` | no | Friendly display names (see below) |
+| `round-notes.csv` | no | Extra notes shown on a round's page (`Round,Note`) |
+
+Scoring always uses the `Points` column in `submissions.csv`, which is already zero when the submitter didn't vote.
+
+### Updating after round 50 (or for next year's league)
+
+1. Export the four CSVs from Music League again, with the same file names and columns.
+2. Replace the files in `data/`.
+3. Run `npm test` to check the files agree with each other.
+4. Commit and push to `main`. The site rebuilds and redeploys automatically.
+
+For a **new season**, also:
+
+- update or delete `tests/expected-totals.json`. It holds the checked round-49 totals for MMXXVI. The test skips itself when the players don't match, but it's tidier to remove it.
+- clear out `data/round-notes.csv`.
+- edit the "Est." date and section copy in `index.html` if you like.
+
+The consistency checks in `src/data/validate.js` run both in the tests and every time the page loads. If the files disagree (for example, standings totals that don't match the songs' points), the page shows a "Corrections" notice listing the problems.
+
+### Display names (`players.csv`)
+
+Some players appear under their Music League username. To show a friendlier name, create `data/players.csv`:
+
+```csv
+Player,Display name,Colour
+bewm2,Their Name,
+jonnyleslie89,Another Name,
+```
+
+- `Player` must match the username in the other files exactly.
+- `Display name` is shown everywhere instead of the username. Leave it blank to keep the username.
+- `Colour` is optional: a hex colour such as `#1f6fd1` used in both light and dark mode. Leave it blank to keep the default palette.
+
+Anyone not listed keeps their username.
+
+### Player colours
+
+Each player keeps one colour on every chart. Colours are assigned from an 11-colour palette in alphabetical order of username (`src/theme/colours.js`), so they don't change when the standings do. Light and dark mode each have their own step of every hue. The palette order was checked with a colour-blindness simulator: neighbouring colours stay distinct and every colour has at least 3:1 contrast on the page. No 11-colour palette can keep *every* pair distinct for colour-blind readers, so charts never rely on colour alone. Lines are labelled by name, the race has a table beside it, and tapping a name highlights that player.
+
+## Deploying to GitHub Pages
+
+The workflow in `.github/workflows/pages.yml` runs the tests, builds the site and publishes it on every push to `main`. To switch it on:
+
+1. Push this repository to GitHub.
+2. In the repository, go to **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. Push to `main` (or run the workflow from the **Actions** tab).
+
+The site will be at `https://<your-username>.github.io/<repo-name>/`. It uses relative paths, so it works under any repository name or a custom domain without config changes. Deep links such as `#rounds/23` and `#players/bewm2` can be shared in the group chat.
+
+## Project layout
+
+```
+data/                 CSVs (read at runtime, copied into the build)
+src/data/             parsing, model, validation, stats and awards: no DOM, tested in Node
+src/charts/           race chart
+src/sections/         one module per page section
+src/theme/            player colours and light/dark toggle
+src/styles.css        the broadsheet look
+tests/                validation and stats tests (Vitest)
+vite.config.js        serves/copies data/ and sets a relative base path
+```

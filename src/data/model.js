@@ -1,0 +1,120 @@
+// Joins the four CSVs into one indexed model. Pure: give it CSV text, get data back.
+import {
+  parseCsv, typeRounds, typeSubmissions, typeVotes, typeStandings, typePlayers, typeNotes,
+} from './parse.js';
+
+const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+
+/**
+ * Build the model from CSV text.
+ * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string}} texts
+ */
+export function modelFromTexts(texts) {
+  return buildModel({
+    rounds: typeRounds(parseCsv(texts.rounds)),
+    submissions: typeSubmissions(parseCsv(texts.submissions)),
+    votes: typeVotes(parseCsv(texts.votes)),
+    standings: typeStandings(parseCsv(texts.standings)),
+    players: typePlayers(parseCsv(texts.players || '')),
+    notes: typeNotes(parseCsv(texts.notes || '')),
+  });
+}
+
+export function buildModel({ rounds, submissions, votes, standings, players = [], notes = [] }) {
+  // Every username seen anywhere, in a stable (alphabetical) order. Colours key off this order.
+  const names = new Set();
+  for (const s of standings) names.add(s.player);
+  for (const s of submissions) names.add(s.submitter);
+  for (const v of votes) { names.add(v.voter); names.add(v.submitter); }
+  const playerList = [...names].filter(Boolean).sort(byName);
+
+  const playerMeta = new Map(players.map((p) => [p.player, p]));
+  const displayName = (p) => playerMeta.get(p)?.displayName || p;
+
+  // Rounds: rounds.csv is the master list. Fall back to rounds seen in other files.
+  const roundMap = new Map(rounds.map((r) => [r.round, r]));
+  for (const s of submissions) {
+    if (!roundMap.has(s.round)) {
+      roundMap.set(s.round, {
+        round: s.round, theme: s.theme, description: '', status: 'Completed', completed: true,
+        date: null, submissionCount: 0, playlist: '',
+      });
+    }
+  }
+  const roundList = [...roundMap.values()].sort((a, b) => a.round - b.round);
+
+  const subsByRound = new Map(roundList.map((r) => [r.round, []]));
+  const subById = new Map();
+  for (const s of submissions) {
+    subsByRound.get(s.round)?.push(s);
+    subById.set(s.id, s);
+  }
+  for (const list of subsByRound.values()) {
+    list.sort((a, b) => a.rank - b.rank || b.points - a.points || byName(a.submitter, b.submitter));
+  }
+
+  const votesBySub = new Map();
+  const votesByRound = new Map();
+  for (const v of votes) {
+    if (!votesBySub.has(v.id)) votesBySub.set(v.id, []);
+    votesBySub.get(v.id).push(v);
+    if (!votesByRound.has(v.round)) votesByRound.set(v.round, []);
+    votesByRound.get(v.round).push(v);
+  }
+  for (const list of votesBySub.values()) {
+    list.sort((a, b) => b.points - a.points || byName(a.voter, b.voter));
+  }
+
+  // Standings: rounds with a full standings table are the "scored" rounds.
+  const standingsByRound = new Map();
+  for (const s of standings) {
+    if (!standingsByRound.has(s.round)) standingsByRound.set(s.round, new Map());
+    standingsByRound.get(s.round).set(s.player, s);
+  }
+  const scoredRounds = [...standingsByRound.keys()].sort((a, b) => a - b);
+  const lastScoredRound = scoredRounds.length ? scoredRounds[scoredRounds.length - 1] : 0;
+
+  // Who voted (gave >0 points) and who submitted, per round.
+  const voted = new Map(); // round -> Set(player)
+  const pointsGiven = new Map(); // `${round}|${player}` -> total points given
+  for (const v of votes) {
+    if (v.points <= 0) continue;
+    if (!voted.has(v.round)) voted.set(v.round, new Set());
+    voted.get(v.round).add(v.voter);
+    const k = `${v.round}|${v.voter}`;
+    pointsGiven.set(k, (pointsGiven.get(k) || 0) + v.points);
+  }
+  const submittedIn = new Map(); // round -> Set(player)
+  for (const s of submissions) {
+    if (!submittedIn.has(s.round)) submittedIn.set(s.round, new Set());
+    submittedIn.get(s.round).add(s.submitter);
+  }
+
+  const noteMap = new Map();
+  for (const n of notes) noteMap.set(n.round, [...(noteMap.get(n.round) || []), n.note]);
+
+  return {
+    rounds: roundList,
+    roundByNumber: roundMap,
+    submissions,
+    votes,
+    standings,
+    players: playerList,
+    playerMeta,
+    displayName,
+    subsByRound,
+    subById,
+    votesBySub,
+    votesByRound,
+    standingsByRound,
+    scoredRounds,
+    lastScoredRound,
+    totalRounds: roundList.length,
+    voted,
+    pointsGiven,
+    submittedIn,
+    notes: noteMap,
+    didVote: (round, player) => voted.get(round)?.has(player) ?? false,
+    didSubmit: (round, player) => submittedIn.get(round)?.has(player) ?? false,
+  };
+}

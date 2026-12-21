@@ -1,0 +1,27 @@
+{
+  "name": "lansbury-league",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Lansbury League MMXXVI: an interactive look back at a year of Music League",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "check": "vitest run && vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/libre-franklin": "^5.3.1",
+    "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@fontsource/playfair-display": "^5.3.1",
+    "d3-array": "^3.2.5",
+    "d3-dsv": "^3.0.2",
+    "d3-scale": "^4.0.3",
+    "d3-shape": "^3.2.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

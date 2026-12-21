@@ -1,0 +1,192 @@
+import { describe, it, expect } from 'vitest';
+import { loadRealModel } from './helpers.js';
+import { modelFromTexts } from '../src/data/model.js';
+import {
+  summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows,
+} from '../src/data/stats.js';
+import { computeAwards } from '../src/data/awards.js';
+import { parseCsv } from '../src/data/parse.js';
+
+const model = loadRealModel();
+
+describe('parsing', () => {
+  it('copes with quoted commas, curly quotes, emoji and line breaks', () => {
+    const rows = parseCsv('\uFEFFA,B\n"x, y","line one\nline two 🎶 “quoted”"\n');
+    expect(rows).toEqual([{ A: 'x, y', B: 'line one\nline two 🎶 “quoted”' }]);
+  });
+
+  it('reads every row of every file', () => {
+    expect(model.rounds.length).toBe(50);
+    expect(model.submissions.length).toBe(476);
+    expect(model.votes.length).toBe(3726);
+    expect(model.standings.length).toBe(539);
+    expect(model.players.length).toBe(11);
+  });
+
+  it('keeps multi-line round descriptions intact', () => {
+    expect(model.roundByNumber.get(13).description).toContain('65 pence');
+    expect(model.roundByNumber.get(13).description).toContain('\n');
+  });
+});
+
+describe('summary and race', () => {
+  it('knows where the season stands', () => {
+    const s = summary(model);
+    expect(s.lastScoredRound).toBe(49);
+    expect(s.totalRounds).toBe(50);
+    expect(s.leaders.map((r) => r.player)).toEqual(['jonnyleslie89']);
+    expect(s.gap).toBe(12);
+    expect(s.inProgress.map((r) => r.round)).toEqual([50]);
+  });
+
+  it('builds one 49-point series per player with gaps to the leader', () => {
+    const series = raceSeries(model);
+    expect(series).toHaveLength(11);
+    for (const s of series) expect(s.values).toHaveLength(49);
+    const jonny = series.find((s) => s.player === 'jonnyleslie89');
+    expect(jonny.values.at(-1)).toMatchObject({ total: 1011, position: 1, gap: 0 });
+    const bewm2 = series.find((s) => s.player === 'bewm2');
+    expect(bewm2.values.at(-1).gap).toBe(12);
+  });
+});
+
+describe('rounds', () => {
+  it('handles the in-progress round with no songs', () => {
+    const r = roundDetail(model, 50);
+    expect(r.hasData).toBe(false);
+    expect(r.songs).toEqual([]);
+    expect(r.margin).toBeNull();
+    expect(r.completed).toBe(false);
+  });
+
+  it('flags no-vote penalties in round 49', () => {
+    const r = roundDetail(model, 49);
+    expect(r.penalties.map((s) => s.submitter).sort()).toEqual(['James Spizer', 'Sean']);
+    const sean = r.songs.find((s) => s.submitter === 'Sean');
+    expect(sean.penalty).toBe(24);
+    expect(r.notes.length).toBeGreaterThan(0);
+  });
+
+  it('returns null for a round that does not exist', () => {
+    expect(roundDetail(model, 99)).toBeNull();
+  });
+});
+
+describe('who votes for whom', () => {
+  const m = voteMatrix(model);
+
+  it('has an empty diagonal', () => {
+    for (const p of model.players) expect(m.get(p, p)).toBeNull();
+  });
+
+  it('adds up to every point handed out', () => {
+    const total = m.cells.reduce((t, c) => t + c.points, 0);
+    const votes = model.votes.reduce((t, v) => t + v.points, 0);
+    expect(total).toBe(votes);
+  });
+
+  it('counts shared rounds only where the voter voted and the submitter submitted', () => {
+    const c = m.get('Olivia', 'jonnyleslie89');
+    const oliviaVoted = model.rounds.filter((r) => model.didVote(r.round, 'Olivia')).length;
+    expect(c.sharedRounds).toBeLessThanOrEqual(oliviaVoted);
+    expect(c.sharedRounds).toBeGreaterThan(0);
+    expect(c.perRound).toBeCloseTo(c.points / c.sharedRounds);
+  });
+});
+
+describe('player profiles', () => {
+  const profiles = allProfiles(model);
+  const get = (p) => profiles.find((x) => x.player === p);
+
+  it('counts rounds played from submissions, not from the calendar', () => {
+    expect(get('Sean').roundsPlayed).toBe(37);
+    // Olivia submitted in rounds 1, 3–8 and 11–13, then left.
+    expect(get('Olivia').roundsPlayed).toBe(10);
+    expect(get('Olivia').lastRound).toBe(13);
+  });
+
+  it('matches final totals and positions', () => {
+    expect(get('jonnyleslie89')).toMatchObject({ total: 1011, position: 1 });
+    expect(get('Olivia')).toMatchObject({ total: 141, position: 11 });
+  });
+
+  it('averages over rounds played only', () => {
+    const o = get('Olivia');
+    expect(o.averagePoints).toBeCloseTo(141 / 10);
+  });
+
+  it('records no-vote penalties', () => {
+    expect(get('Sean').penalties).toContain(49);
+    expect(get('Sean').penaltyPointsLost).toBeGreaterThanOrEqual(24);
+  });
+
+  it('labels voting style relative to the league', () => {
+    const labels = new Set(profiles.filter((p) => p.style).map((p) => p.style.label));
+    expect(labels).toEqual(new Set(['spreader', 'balanced', 'piler']));
+  });
+
+  it('sorts profiles by league position', () => {
+    expect(profiles.map((p) => p.position)).toEqual([...profiles.map((p) => p.position)].sort((a, b) => a - b));
+  });
+});
+
+describe('awards', () => {
+  const awards = computeAwards(model);
+  const get = (k) => awards.find((a) => a.key === k);
+
+  it('produces the core awards with figures', () => {
+    for (const k of ['song-of-the-year', 'crowd-pleaser', 'biggest-vote', 'spreader', 'most-discussed', 'repeat-artist', 'closest-round', 'wipeout']) {
+      expect(get(k), k).toBeTruthy();
+      expect(get(k).entries.length, k).toBeGreaterThan(0);
+      for (const e of get(k).entries) expect(e.figure, k).toBeTruthy();
+    }
+  });
+
+  it('names the highest-scoring song', () => {
+    const max = Math.max(...model.submissions.map((s) => s.points));
+    expect(get('song-of-the-year').entries[0].figure).toBe(`${max} points`);
+  });
+
+  it('reports ties for most repeated artist', () => {
+    const artists = get('repeat-artist').entries.map((e) => e.artist).sort();
+    expect(artists).toEqual(['David Bowie', 'Queen', 'The Beatles']);
+    expect(get('repeat-artist').more).toBe(0);
+  });
+
+  it('finds the biggest wipeout', () => {
+    const w = get('wipeout').entries[0];
+    // kevinpaldano's "Wrestling" earned 28 in round 20 but scored 0.
+    expect(w.player).toBe('kevinpaldano');
+    expect(w.figure).toBe('28 points lost');
+  });
+});
+
+describe('archive', () => {
+  it('has a row per submission', () => {
+    expect(archiveRows(model)).toHaveLength(476);
+  });
+});
+
+describe('empty and partial data', () => {
+  it('does not break with only a rounds file', () => {
+    const m = modelFromTexts({
+      rounds: 'Round,Theme,Description,Status,Date (UTC),Submissions,Playlist\n1,Test,,In progress,,0,\n',
+      submissions: '', votes: '', standings: '',
+    });
+    expect(summary(m).lastScoredRound).toBe(0);
+    expect(raceSeries(m)).toEqual([]);
+    expect(roundDetail(m, 1).hasData).toBe(false);
+    expect(computeAwards(m)).toEqual([]);
+    expect(allProfiles(m)).toEqual([]);
+  });
+
+  it('uses display names from players.csv when present', () => {
+    const m = modelFromTexts({
+      rounds: '', submissions: '', votes: '',
+      standings: 'After round,Player,Submitted,Did not vote,Round points,Total points,Position\n1,bewm2,Yes,No,5,5,1\n',
+      players: 'Player,Display name\nbewm2,Ben\n',
+    });
+    expect(m.displayName('bewm2')).toBe('Ben');
+    expect(m.displayName('someone-else')).toBe('someone-else');
+  });
+});

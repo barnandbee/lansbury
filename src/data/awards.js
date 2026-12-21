@@ -1,0 +1,214 @@
+// End-of-season awards, computed from the data. Each award lists every tied winner.
+import { voteMatrix, allProfiles } from './stats.js';
+
+const MAX_SHOWN = 3;
+
+/** Pick every item sharing the best value. `better(a, b)` > 0 means a beats b. */
+function winners(items, value, { lowest = false, tiebreak } = {}) {
+  const valid = items.filter((d) => Number.isFinite(value(d)));
+  if (!valid.length) return { top: [], value: null };
+  const best = lowest ? Math.min(...valid.map(value)) : Math.max(...valid.map(value));
+  const top = valid.filter((d) => Math.abs(value(d) - best) < 1e-9);
+  if (tiebreak) top.sort(tiebreak);
+  return { top, value: best };
+}
+
+function award(key, title, definition, top, toEntry) {
+  const entries = top.slice(0, MAX_SHOWN).map(toEntry);
+  return { key, title, definition, entries, more: Math.max(0, top.length - MAX_SHOWN) };
+}
+
+const songRef = (s) => ({
+  round: s.round, theme: s.theme, track: s.track, artist: s.artist, submitter: s.submitter, spotifyLink: s.spotifyLink, id: s.id,
+});
+
+export function computeAwards(model) {
+  const out = [];
+  const subs = model.submissions;
+  if (!subs.length) return out;
+  const n = (x, unit) => `${x} ${unit}${x === 1 ? '' : 's'}`;
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const one = (x) => (Math.round(x * 10) / 10).toFixed(1);
+
+  // 1. Song of the year
+  {
+    const { top, value } = winners(subs, (s) => s.points);
+    out.push(award('song-of-the-year', 'Song of the Year', 'Most points scored by a single song.', top, (s) => ({
+      song: songRef(s), player: s.submitter, figure: n(value, 'point'), detail: `${n(s.voters, 'voter')}, round ${s.round}`,
+    })));
+  }
+
+  // 2. Crowd pleaser
+  {
+    const { top, value } = winners(subs, (s) => s.voters, { tiebreak: (a, b) => b.points - a.points || a.round - b.round });
+    out.push(award('crowd-pleaser', 'The Crowd Pleaser', 'Most people giving points to one song.', top, (s) => ({
+      song: songRef(s), player: s.submitter, figure: n(value, 'voter'), detail: `${n(s.points, 'point')}`,
+    })));
+  }
+
+  // 3. Biggest single vote (grouped by voter when one person did it more than once)
+  {
+    const votes = model.votes.filter((v) => v.points > 0);
+    const { top, value } = winners(votes, (v) => v.points);
+    const byVoter = new Map();
+    for (const v of top) byVoter.set(v.voter, [...(byVoter.get(v.voter) || []), v]);
+    const groups = [...byVoter.values()].sort((a, b) => b.length - a.length);
+    out.push(award('biggest-vote', 'All Eggs in One Basket', 'The biggest single vote of the season.', groups, (vs) => ({
+      player: vs[0].voter,
+      song: vs.length === 1 ? songRef(model.subById.get(vs[0].id) || vs[0]) : null,
+      songs: vs.map((v) => songRef(model.subById.get(v.id) || v)),
+      figure: vs.length === 1 ? n(value, 'point') : `${n(value, 'point')}, ${vs.length} times`,
+      detail: vs.length === 1
+        ? `from ${model.displayName(vs[0].voter)} to ${model.displayName(vs[0].submitter)}`
+        : `from ${model.displayName(vs[0].voter)} to ${vs.map((v) => model.displayName(v.submitter)).join(', ')}`,
+    })));
+  }
+
+  const profiles = allProfiles(model);
+  // Voting-style awards only count regular voters, so early leavers don't skew them.
+  const voters = profiles.filter((p) => p.style && p.style.ballots >= model.scoredRounds.length / 2);
+
+  // 4. Most generous voter: spreads points over the most songs
+  {
+    const { top, value } = winners(voters, (p) => p.style.songsPerRound);
+    out.push(award('spreader', 'The Philanthropist', 'Shares their points across the most songs per round, on average.', top, (p) => ({
+      player: p.player, figure: `${one(value)} songs a round`, detail: `top pick gets ${pct(p.style.topShare)} of their points`,
+    })));
+  }
+
+  // 5. Most concentrated voter
+  {
+    const { top, value } = winners(voters, (p) => p.style.topShare);
+    out.push(award('piler', 'Picks a Favourite', 'Gives the biggest share of their points to their top song each round.', top, (p) => ({
+      player: p.player, figure: `${pct(value)} to their top pick`, detail: `${one(p.style.songsPerRound)} songs a round`,
+    })));
+  }
+
+  // 6. Most comments received (song)
+  {
+    const withCounts = subs.map((s) => ({ s, c: (model.votesBySub.get(s.id) || []).filter((v) => v.comment).length }));
+    const { top, value } = winners(withCounts, (d) => d.c);
+    out.push(award('most-discussed', 'Most Talked About', 'Song with the most comments from other players.', top, ({ s }) => ({
+      song: songRef(s), player: s.submitter, figure: n(value, 'comment'), detail: `${n(s.points, 'point')}`,
+    })));
+  }
+
+  // 7. Chattiest voter
+  {
+    const { top, value } = winners(profiles, (p) => p.commentsGiven);
+    out.push(award('chattiest', 'Letters to the Editor', 'Wrote the most comments on other people’s songs.', top, (p) => ({
+      player: p.player, figure: n(value, 'comment'), detail: `over ${n(p.roundsPlayed, 'round')} played`,
+    })));
+  }
+
+  // 8. Most repeated artist
+  {
+    const counts = new Map();
+    for (const s of subs) {
+      const k = s.artist.toLowerCase();
+      if (!counts.has(k)) counts.set(k, { artist: s.artist, songs: [] });
+      counts.get(k).songs.push(s);
+    }
+    const list = [...counts.values()];
+    const { top, value } = winners(list, (d) => d.songs.length);
+    out.push(award('repeat-artist', 'Back by Popular Demand', 'Artist submitted most often across the league.', top, (d) => ({
+      artist: d.artist, figure: n(value, 'song'),
+      detail: `by ${[...new Set(d.songs.map((s) => model.displayName(s.submitter)))].join(', ')}`,
+      songs: d.songs.map(songRef),
+    })));
+  }
+
+  // Round-level awards
+  const roundStats = model.rounds
+    .map((r) => {
+      const list = [...(model.subsByRound.get(r.round) || [])].sort((a, b) => b.points - a.points);
+      if (list.length < 2) return null;
+      return { round: r, first: list[0], second: list[1], margin: list[0].points - list[1].points };
+    })
+    .filter(Boolean);
+
+  // 9. Closest round
+  {
+    const { top, value } = winners(roundStats, (d) => d.margin, { lowest: true, tiebreak: (a, b) => a.round.round - b.round.round });
+    out.push(award('closest-round', 'Photo Finish', 'Smallest gap between the winner and the runner-up.', top, (d) => ({
+      round: d.round.round, theme: d.round.theme, song: songRef(d.first), player: d.first.submitter,
+      figure: value === 0 ? 'dead heat' : `won by ${n(value, 'point')}`,
+      detail: value === 0
+        ? `level on ${d.first.points} with “${d.second.track}”, first on Music League’s tiebreak`
+        : `${d.first.points}–${d.second.points} over “${d.second.track}”`,
+    })));
+  }
+
+  // 10. Landslide
+  {
+    const { top, value } = winners(roundStats, (d) => d.margin);
+    out.push(award('landslide', 'Landslide Victory', 'Biggest winning margin in a round.', top, (d) => ({
+      round: d.round.round, theme: d.round.theme, song: songRef(d.first), player: d.first.submitter,
+      figure: `won by ${n(value, 'point')}`, detail: `${d.first.points}–${d.second.points}`,
+    })));
+  }
+
+  // 11. Biggest wipeout: most points lost to a no-vote penalty
+  {
+    const penalised = subs.filter((s) => s.didNotVote && s.pointsBeforePenalty > s.points);
+    if (penalised.length) {
+      const { top, value } = winners(penalised, (s) => s.pointsBeforePenalty - s.points);
+      out.push(award('wipeout', 'Biggest Wipeout', 'Most points lost because the submitter didn’t vote that round.', top, (s) => ({
+        song: songRef(s), player: s.submitter, figure: `${n(value, 'point')} lost`,
+        detail: `earned ${s.pointsBeforePenalty} from ${n(s.voters, 'voter')}, scored 0`,
+      })));
+    }
+  }
+
+  // 12. Most round wins
+  {
+    const { top, value } = winners(profiles, (p) => p.wins.length);
+    out.push(award('most-wins', 'Serial Winner', 'Most rounds won.', top, (p) => ({
+      player: p.player, figure: n(value, 'win'), detail: `${n(p.podiums.length, 'podium')} in ${n(p.roundsPlayed, 'round')}`,
+    })));
+  }
+
+  // 13. Most consistent (votes earned, so penalties don't count), among regulars
+  {
+    const regulars = profiles.filter((p) => p.consistency !== null && p.roundsPlayed >= model.scoredRounds.length / 2);
+    const { top, value } = winners(regulars, (p) => p.consistency, { lowest: true });
+    out.push(award('steady', 'Steady Eddie', 'Least variation in points earned from votes, among players with at least half the rounds played.', top, (p) => ({
+      player: p.player, figure: `±${one(value)} points`, detail: `averaging ${one(p.averageVotesEarned)} a round`,
+    })));
+  }
+
+  // 14. Mutual appreciation society: highest points per shared round in both directions
+  {
+    const m = voteMatrix(model);
+    const pairs = [];
+    const minShared = Math.max(3, Math.floor(model.scoredRounds.length / 4));
+    for (let i = 0; i < m.players.length; i++) {
+      for (let j = i + 1; j < m.players.length; j++) {
+        const a = m.get(m.players[i], m.players[j]);
+        const b = m.get(m.players[j], m.players[i]);
+        if (!a || !b || a.sharedRounds < minShared || b.sharedRounds < minShared) continue;
+        pairs.push({ a, b, score: (a.perRound + b.perRound) / 2 });
+      }
+    }
+    const { top } = winners(pairs, (d) => d.score);
+    out.push(award('mutual', 'Mutual Appreciation Society', `The two players who reward each other most, in points per round both took part (minimum ${minShared} rounds).`, top, (d) => ({
+      players: [d.a.voter, d.a.submitter],
+      figure: `${one(d.a.perRound)} and ${one(d.b.perRound)} a round`,
+      detail: `${model.displayName(d.a.voter)} → ${model.displayName(d.a.submitter)}: ${d.a.points} pts · ${model.displayName(d.b.voter)} → ${model.displayName(d.b.submitter)}: ${d.b.points} pts`,
+    })));
+  }
+
+  // 15. Most no-vote penalties
+  {
+    const offenders = profiles.filter((p) => p.penalties.length > 0);
+    if (offenders.length) {
+      const { top, value } = winners(offenders, (p) => p.penalties.length);
+      out.push(award('forgetful', 'Dog Ate My Ballot', 'Most rounds submitted without voting (and so scoring zero).', top, (p) => ({
+        player: p.player, figure: value === 1 ? '1 penalty' : `${value} penalties`,
+        detail: `${n(p.penaltyPointsLost, 'point')} wiped`,
+      })));
+    }
+  }
+
+  return out;
+}

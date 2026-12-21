@@ -1,0 +1,47 @@
+// Front page: headline and season summary tiles.
+import { el } from '../util/dom.js';
+import { num, plural } from '../util/format.js';
+
+export function renderFront(model, s) {
+  const name = (p) => model.displayName(p);
+  const leaders = s.leaders.map((r) => name(r.player));
+  const remaining = s.remainingRounds;
+
+  let headline;
+  let standfirst;
+  if (!s.lastScoredRound) {
+    headline = 'The season is about to begin';
+    standfirst = 'No results yet. Check back after the first round.';
+  } else if (remaining === 0) {
+    headline = leaders.length > 1 ? `${leaders.join(' and ')} share the title` : `${leaders[0]} wins the Lansbury League`;
+    standfirst = s.second ? `${num(s.leaders[0].total)} points, ${plural(s.gap, 'point')} clear of ${name(s.second.player)} after ${s.totalRounds} rounds.` : '';
+  } else {
+    headline = leaders.length > 1
+      ? `${leaders.join(' and ')} level at the top with ${plural(remaining, 'round')} to go`
+      : `${leaders[0]} leads by ${plural(s.gap, 'point')} with ${plural(remaining, 'round')} to go`;
+    const live = s.inProgress[0];
+    standfirst = [
+      s.second ? `${name(s.second.player)} is the closest challenger.` : '',
+      live ? `Round ${live.round}, “${live.theme}”, is being voted on now.` : '',
+    ].filter(Boolean).join(' ');
+  }
+
+  const tile = (label, value, note, isName = false) => el('div', { class: 'tile' },
+    el('p', { class: 'tile__label' }, label),
+    el('p', { class: `tile__value${isName ? ' tile__value--name' : ''}` }, value),
+    note ? el('p', { class: 'tile__note' }, note) : null);
+
+  const tiles = el('div', { class: 'tiles', role: 'list' },
+    tile('Leader', leaders.join(' & ') || '–', s.leaders[0] ? `${num(s.leaders[0].total)} points` : '', leaders.join(' & ').length > 9),
+    tile('Margin', s.second ? `${num(s.gap)} pts` : '–', s.second ? `over ${name(s.second.player)}` : ''),
+    tile('Rounds', `${s.lastScoredRound} of ${s.totalRounds}`, remaining ? `${plural(remaining, 'round')} left` : 'season complete'),
+    tile('Songs', num(s.songs), `by ${plural(s.players, 'player')}, ${num(s.artists)} artists`),
+    tile('Points handed out', num(s.pointsAwarded), `across ${num(s.votes)} votes`),
+    tile('Comments', num(s.comments), `plus ${num(s.ownComments)} notes on own songs`));
+  for (const t of tiles.children) t.setAttribute('role', 'listitem');
+
+  return el('section', { class: 'front', 'aria-labelledby': 'front-title' },
+    el('h2', { class: 'front__headline', id: 'front-title' }, headline),
+    standfirst ? el('p', { class: 'front__standfirst' }, standfirst) : null,
+    tiles);
+}

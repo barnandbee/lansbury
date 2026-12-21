@@ -1,0 +1,105 @@
+// Turns raw CSV text into typed records. No DOM, no fetch: safe to run in Node.
+import { csvParse } from 'd3-dsv';
+
+/** Parse CSV text (with a header row) into plain objects. Handles quotes, commas and line breaks. */
+export function parseCsv(text) {
+  if (!text) return [];
+  const clean = text.replace(/^\uFEFF/, '');
+  return csvParse(clean).map((row) => {
+    const out = {};
+    for (const [k, v] of Object.entries(row)) out[k.trim()] = v ?? '';
+    return out;
+  });
+}
+
+const int = (v) => {
+  const n = Number.parseInt(String(v ?? '').trim(), 10);
+  return Number.isFinite(n) ? n : 0;
+};
+const yes = (v) => String(v ?? '').trim().toLowerCase() === 'yes';
+const str = (v) => String(v ?? '').trim();
+
+export function typeRounds(rows) {
+  return rows
+    .map((r) => ({
+      round: int(r['Round']),
+      theme: str(r['Theme']),
+      description: str(r['Description']),
+      status: str(r['Status']),
+      completed: str(r['Status']).toLowerCase() === 'completed',
+      date: str(r['Date (UTC)']) ? new Date(str(r['Date (UTC)'])) : null,
+      submissionCount: int(r['Submissions']),
+      playlist: str(r['Playlist']),
+    }))
+    .filter((r) => r.round > 0)
+    .sort((a, b) => a.round - b.round);
+}
+
+export function typeSubmissions(rows) {
+  return rows
+    .map((r) => ({
+      id: str(r['Submission ID']),
+      round: int(r['Round']),
+      theme: str(r['Theme']),
+      rank: int(r['Rank']),
+      submitter: str(r['Submitter']),
+      track: str(r['Track']),
+      artist: str(r['Artist']),
+      album: str(r['Album']),
+      points: int(r['Points']),
+      pointsBeforePenalty: int(r['Points before penalty']),
+      voters: int(r['Voters']),
+      didNotVote: yes(r['Submitter did not vote']),
+      spotifyId: str(r['Spotify ID']),
+      spotifyLink: str(r['Spotify link']),
+      comment: str(r['Submitter comment']),
+    }))
+    .filter((s) => s.id && s.round > 0);
+}
+
+export function typeVotes(rows) {
+  return rows
+    .map((r) => ({
+      id: str(r['Submission ID']),
+      round: int(r['Round']),
+      voter: str(r['Voter']),
+      submitter: str(r['Submitter']),
+      track: str(r['Track']),
+      artist: str(r['Artist']),
+      points: int(r['Points']),
+      comment: str(r['Comment']),
+    }))
+    .filter((v) => v.id && v.voter);
+}
+
+export function typeStandings(rows) {
+  return rows
+    .map((r) => ({
+      round: int(r['After round']),
+      player: str(r['Player']),
+      submitted: yes(r['Submitted']),
+      didNotVote: yes(r['Did not vote']),
+      roundPoints: int(r['Round points']),
+      total: int(r['Total points']),
+      position: int(r['Position']),
+    }))
+    .filter((s) => s.round > 0 && s.player);
+}
+
+/** Optional players.csv: Player,Display name[,Colour] */
+export function typePlayers(rows) {
+  return rows
+    .map((r) => ({
+      player: str(r['Player']),
+      displayName: str(r['Display name']),
+      colour: str(r['Colour'] ?? r['Color']),
+    }))
+    .filter((p) => p.player);
+}
+
+/** Optional round-notes.csv: Round,Note */
+export function typeNotes(rows) {
+  return rows
+    .map((r) => ({ round: int(r['Round']), note: str(r['Note']) }))
+    .filter((n) => n.round > 0 && n.note);
+}
