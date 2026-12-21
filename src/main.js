@@ -19,6 +19,7 @@ import { renderVotes } from './sections/votes.js';
 import { renderPlayers } from './sections/players.js';
 import { renderAwards } from './sections/awards.js';
 import { renderArchive } from './sections/archive.js';
+import { renderLair } from './sections/lair.js';
 
 initThemeToggle(document.getElementById('theme-toggle'));
 
@@ -60,6 +61,7 @@ async function start() {
   const build = [
     ['race', renderRace], ['rounds', renderRounds], ['votes', renderVotes],
     ['players', renderPlayers], ['awards', renderAwards], ['archive', renderArchive],
+    ['lair', renderLair],
   ];
   for (const [id, fn] of build) {
     try {

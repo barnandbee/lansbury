@@ -6,6 +6,7 @@ import {
 } from '../src/data/stats.js';
 import { computeAwards } from '../src/data/awards.js';
 import { parseCsv } from '../src/data/parse.js';
+import { titleWords, initials, cleanTitle, firstChar } from '../src/data/trivia.js';
 
 const model = loadRealModel();
 
@@ -230,5 +231,37 @@ describe('empty and partial data', () => {
     });
     expect(m.displayName('bewm2')).toBe('Ben');
     expect(m.displayName('someone-else')).toBe('someone-else');
+  });
+});
+
+describe('the statistician’s lair', () => {
+  it('cleans version tags and featured credits from titles', () => {
+    expect(cleanTitle('Tie Your Mother Down - Remastered 2011')).toBe('Tie Your Mother Down');
+    expect(cleanTitle('Crazy In Love (feat. JAY-Z)')).toBe('Crazy In Love');
+    expect(cleanTitle("I'm Gonna Be (500 Miles)")).toBe("I'm Gonna Be (500 Miles)");
+  });
+
+  it('finds first letters, ignoring accents and punctuation', () => {
+    expect(firstChar('À tout à l’heure')).toBe('A');
+    expect(firstChar('"Heroes"')).toBe('H');
+    expect(firstChar('2000 Miles')).toBe('#');
+  });
+
+  it('ranks title words without filler', () => {
+    const w = titleWords(model);
+    expect(w.top).toHaveLength(10);
+    expect(w.top[0]).toEqual({ word: 'love', count: 16 });
+    expect(w.top.map((d) => d.word)).not.toContain('the');
+    expect(w.filler[0]).toEqual({ word: 'the', count: 60 });
+  });
+
+  it('counts first letters of songs and artists', () => {
+    const i = initials(model);
+    expect(i.songs.most).toEqual([{ letter: 'S', count: 59 }]);
+    expect(i.songs.least).toEqual([{ letter: 'Z', count: 1 }]);
+    expect(i.songs.never).toEqual(['X']);
+    expect(i.artists.most).toEqual([{ letter: 'B', count: 38 }]);
+    expect(i.artists.theCount).toBe(53);
+    expect(i.artists.tWithThe).toBe(74);
   });
 });

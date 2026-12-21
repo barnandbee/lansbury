@@ -1,0 +1,107 @@
+// Relatively useless statistics, for The Statistician's Lair. Pure functions over the model.
+
+/** Common English filler words, left out of the title word count. */
+export const FILLER = new Set(`
+a an the and or but nor so yet if then than as of to in on at by for from with without into onto upon over under
+about after before up down out off is am are was were be been being do does did done have has had having
+i me my mine myself you your yours yourself we us our ours he him his she her hers it its they them their theirs
+this that these those there here what which who whom whose when where why how all any both each more most some such
+no not only own same too very can will just should now don't i'm it's you're i'll i've i'd we're they're can't won't
+ain't that's there's let's isn't didn't doesn't wasn't aren't o oh
+`.trim().split(/\s+/));
+
+export const ALPHABET = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#'];
+
+/** Drop Spotify version tags (" - Remastered 2011", " - Radio Edit") and featured-artist credits. */
+export function cleanTitle(title) {
+  return String(title)
+    .split(/\s+-\s+/)[0]
+    .replace(/[([](?:feat|ft|featuring|with)\.?\s[^)\]]*[)\]]/gi, '')
+    .trim();
+}
+
+const normalise = (s) => s.normalize('NFD').replace(/\p{M}/gu, '');
+
+/** First letter (A–Z, accents removed), '#' for a digit, null if there's neither. */
+export function firstChar(text) {
+  for (const ch of normalise(String(text))) {
+    if (/\p{L}/u.test(ch)) {
+      const up = ch.toUpperCase();
+      return /[A-Z]/.test(up) ? up : null;
+    }
+    if (/\p{N}/u.test(ch)) return '#';
+  }
+  return null;
+}
+
+const words = (title) => (normalise(cleanTitle(title)).toLowerCase().replace(/[’‘]/g, "'")
+  .match(/[\p{L}\p{N}]+(?:'[\p{L}]+)*/gu) || []);
+
+/** Most common words in song titles, each counted once per title, filler words left out. */
+export function titleWords(model, limit = 10) {
+  const counts = new Map();
+  const filler = new Map();
+  for (const s of model.submissions) {
+    for (const w of new Set(words(s.track))) {
+      const target = FILLER.has(w) ? filler : counts;
+      target.set(w, (target.get(w) || 0) + 1);
+    }
+  }
+  const sort = (m) => [...m.entries()].map(([word, count]) => ({ word, count }))
+    .sort((a, b) => b.count - a.count || a.word.localeCompare(b.word));
+  const ranked = sort(counts);
+  const top = ranked.slice(0, limit);
+  const cutoff = top[top.length - 1]?.count;
+  const alsoTied = cutoff ? ranked.slice(limit).filter((d) => d.count === cutoff) : [];
+  return { top, alsoTied, filler: sort(filler).slice(0, 3), titles: model.submissions.length };
+}
+
+function letterStats(names) {
+  const counts = new Map(ALPHABET.map((l) => [l, 0]));
+  let counted = 0;
+  for (const n of names) {
+    const c = firstChar(n);
+    if (!c) continue;
+    counts.set(c, counts.get(c) + 1);
+    counted += 1;
+  }
+  const letters = ALPHABET.filter((l) => l !== '#');
+  const used = letters.filter((l) => counts.get(l) > 0);
+  const max = Math.max(0, ...used.map((l) => counts.get(l)));
+  const min = used.length ? Math.min(...used.map((l) => counts.get(l))) : 0;
+  return {
+    counts,
+    counted,
+    most: used.filter((l) => counts.get(l) === max).map((letter) => ({ letter, count: max })),
+    least: used.filter((l) => counts.get(l) === min).map((letter) => ({ letter, count: min })),
+    never: letters.filter((l) => counts.get(l) === 0),
+  };
+}
+
+/**
+ * First letters of song titles (every submission) and of artists (each artist once,
+ * with a leading "The" skipped, so The Beatles count under B).
+ */
+export function initials(model) {
+  const songs = letterStats(model.submissions.map((s) => cleanTitle(s.track)));
+
+  const artistNames = [...new Map(model.submissions.map((s) => [s.artist.toLowerCase(), s.artist])).values()];
+  const withThe = artistNames.filter((a) => /^the\s+/i.test(a));
+  const artists = letterStats(artistNames.map((a) => a.replace(/^the\s+/i, '')));
+
+  // What T would look like if "The" counted.
+  const tWithThe = artists.counts.get('T') + withThe.length;
+  const asIs = letterStats(artistNames);
+  const rankWithThe = 1 + ALPHABET.filter((l) => l !== 'T' && l !== '#' && asIs.counts.get(l) > tWithThe).length;
+
+  return {
+    songs,
+    artists: {
+      ...artists,
+      totalArtists: artistNames.length,
+      theCount: withThe.length,
+      tWithThe,
+      tRankWithThe: rankWithThe,
+    },
+  };
+}

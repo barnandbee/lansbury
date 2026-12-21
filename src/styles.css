@@ -471,6 +471,40 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .archive-count { color: var(--ink-2); margin: 0; }
 .archive-more { margin: 14px 0 0; text-align: center; }
 
+/* ------------------------------------------------------- statistician's lair */
+#lair .standfirst::before { content: '🔎 '; font-style: normal; }
+.lair { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+@media (min-width: 900px) { .lair { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lair-card { padding: 16px 0 18px; border-bottom: 1px solid var(--hair); min-width: 0; }
+@media (min-width: 900px) {
+  .lair-card { padding: 16px 16px 18px; border-bottom: 0; border-left: 1px solid var(--hair); }
+  .lair-card:first-child { padding-left: 0; border-left: 0; }
+  .lair-card:last-child { padding-right: 0; }
+}
+.lair-note { font-size: 14px; margin: 8px 0 0; }
+.lair-foot { font-size: 13px; font-style: italic; color: var(--ink-2); margin: 12px 0 0; }
+.word-list { list-style: none; margin: 0; padding: 0; }
+.word-list li {
+  display: grid; grid-template-columns: 1.6em minmax(0, 6.5em) minmax(0, 1fr) auto; gap: 8px; align-items: center;
+  padding: 5px 0; border-bottom: 1px dotted var(--hair);
+}
+.word-list__rank { font-family: var(--display); font-weight: 700; text-align: right; color: var(--ink-2); }
+.word-list__word { font-weight: 600; overflow-wrap: anywhere; }
+.word-list__bar span { display: block; height: 8px; background: var(--ink); border-radius: 0 4px 4px 0; min-width: 3px; }
+.word-list__count { font-family: var(--sans); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.lair-facts { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 4px 22px; margin: 0 0 14px; }
+.lair-facts dt { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.lair-facts dd { margin: 2px 0 0; font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.15; font-variant-numeric: lining-nums; }
+.letter-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(27, minmax(0, 1fr)); gap: 2px; align-items: end; }
+.letter-strip__item { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.letter-strip__bar { height: 84px; display: flex; align-items: flex-end; }
+.letter-strip__bar span { display: block; width: 100%; background: var(--ink-3); border-radius: 2px 2px 0 0; min-height: 1px; }
+.letter-strip__item.is-most .letter-strip__bar span { background: var(--ink); }
+.letter-strip__item.is-least .letter-strip__bar span { background: var(--accent); min-height: 3px; }
+.letter-strip__label { font-family: var(--sans); font-size: 10.5px; font-weight: 600; text-align: center; padding-top: 3px; }
+.letter-strip__item.is-most .letter-strip__label, .letter-strip__item.is-least .letter-strip__label { font-weight: 800; }
+.letter-strip__item.is-none .letter-strip__label { color: var(--ink-3); text-decoration: line-through; }
+
 /* -------------------------------------------------------------- spark bars */
 .spark { display: block; width: 100%; height: 72px; }
 .spark text { font-family: var(--sans); font-size: 10px; fill: var(--ink-2); }
