@@ -645,3 +645,6 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .whatif thead th { letter-spacing: .02em; }
   .whatif .whatif__full { padding-left: 5px; }
 }
+
+/* Section D sub-headers share the section-label face */
+#players .stat__label, #players h4, #players .archetype__label { font-family: var(--label); font-weight: 500; font-size: 13.5px; letter-spacing: 0.05em; line-height: 1.3; }
