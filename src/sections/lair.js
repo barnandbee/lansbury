@@ -1,7 +1,7 @@
 // Section G: The Statistician's Lair. Relatively useless statistics.
 import { el } from '../util/dom.js';
 import { num, plural } from '../util/format.js';
-import { titleWords, initials, zerosGiven, ALPHABET } from '../data/trivia.js';
+import { titleWords, initials, zerosGiven, winGaps, withoutPenalties, ALPHABET } from '../data/trivia.js';
 import { colourVar } from '../theme/colours.js';
 import { sectionShell, playerTag } from './common.js';
 
@@ -71,7 +71,53 @@ export function renderLair(model) {
     el('p', { class: 'lair-foot' },
       'Songs a player could have given points to but gave nothing, counted only in rounds they voted in, so missed deadlines don’t count. The percentage is the share of songs they voted on that got nothing.'));
 
-  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard));
+  const g = winGaps(model);
+  const maxGap = Math.max(1, ...g.gaps.map((d) => d.gap));
+  const gapsCard = el('div', { class: 'lair-card' },
+    el('h3', null, 'Waiting for a Number Two'),
+    el('p', { class: 'lair-sub' }, 'The longest wait between one round win and the next.'),
+    el('ol', { class: 'word-list word-list--players' }, g.gaps.map((d, i) => el('li', null,
+      el('span', { class: 'word-list__rank' }, String(i + 1)),
+      el('span', { class: 'word-list__word' }, playerTag(model, d.player)),
+      el('span', { class: 'word-list__bar', style: `color:${colourVar(model, d.player)}`, 'aria-hidden': 'true' },
+        el('span', { style: `width:${(d.gap / maxGap) * 100}%;background:currentColor` })),
+      el('span', { class: 'word-list__count' }, `${plural(d.gap, 'round')} · R${d.from}→${d.to}`)))),
+    g.waiting.length
+      ? el('p', { class: 'lair-note' }, 'Still waiting for a number two: ',
+        g.waiting.map((d, i) => [i ? '; ' : '', el('strong', null, model.displayName(d.player)),
+          `, one win (round ${d.since}), ${plural(d.rounds, 'round')} ago`]), '.')
+      : null,
+    el('p', { class: 'lair-foot' }, 'Counted in rounds: a win in round 9 and the next in round 44 is a 35-round wait.'));
+
+  const wp = withoutPenalties(model);
+  const moved = (d) => d.actualPlace - d.place;
+  const whatIfCard = el('div', { class: 'lair-card' },
+    el('h3', null, 'If Nobody Had Missed a Vote'),
+    el('p', { class: 'lair-sub' }, 'Final totals with every no-vote penalty handed back.'),
+    el('div', { class: 'table-scroll' }, el('table', { class: 'whatif' },
+      el('caption', { class: 'visually-hidden' }, `Totals after round ${model.lastScoredRound} without no-vote penalties`),
+      el('thead', null, el('tr', null,
+        el('th', { scope: 'col', class: 'num' }, 'Pos'),
+        el('th', { scope: 'col' }, 'Player'),
+        el('th', { scope: 'col', class: 'num' }, 'Real'),
+        el('th', { scope: 'col', class: 'num' }, 'Lost'),
+        el('th', { scope: 'col', class: 'num' }, 'Total'),
+        el('th', { scope: 'col', class: 'num' }, 'Move'))),
+      el('tbody', null, wp.map((d) => el('tr', null,
+        el('td', { class: 'num whatif__pos' }, String(d.place)),
+        el('th', { scope: 'row' }, playerTag(model, d.player)),
+        el('td', { class: 'num whatif__muted' }, `${num(d.actual)} (${d.actualPlace})`),
+        el('td', { class: 'num whatif__muted' }, d.lost ? `+${num(d.lost)}` : '–'),
+        el('td', { class: 'num whatif__total' }, num(d.total)),
+        el('td', { class: 'num' }, moved(d) > 0
+          ? el('span', { class: 'whatif__up', 'aria-label': `up ${moved(d)}` }, `▲${moved(d)}`)
+          : moved(d) < 0
+            ? el('span', { class: 'whatif__down', 'aria-label': `down ${-moved(d)}` }, `▼${-moved(d)}`)
+            : el('span', { class: 'whatif__muted', 'aria-label': 'no change' }, '–'))))))),
+    el('p', { class: 'lair-foot' },
+      'Real is the actual total, with the real league position in brackets. A big caveat: to keep those points, each player would have had to vote, and their votes would have added points to everyone else’s totals too. So this is a rough guide rather than an alternative table.'));
+
+  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard));
   return { node };
 }
 

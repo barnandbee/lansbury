@@ -240,6 +240,17 @@ export function computeAwards(model) {
     out.push(award('steady', 'Steady Eddie', 'Least variation in points earned from votes, among players with at least half the rounds played.', top, (p) => ({
       player: p.player, figure: `±${one(value)} points`, detail: `averaging ${one(p.averageVotesEarned)} a round`,
     })));
+
+    // 13b. The opposite: most variation, same players and measure
+    const spread = (player) => {
+      const pts = subs.filter((s) => s.submitter === player && model.standingsByRound.has(s.round)).map((s) => s.pointsBeforePenalty);
+      return { lo: Math.min(...pts), hi: Math.max(...pts) };
+    };
+    const most = winners(regulars, (p) => p.consistency);
+    out.push(award('varied', 'Varied Fareed', 'Most variation in points earned from votes, among players with at least half the rounds played.', most.top, (p) => {
+      const { lo, hi } = spread(p.player);
+      return { player: p.player, figure: `±${one(most.value)} points`, detail: `anywhere from ${lo} to ${hi} a round` };
+    }));
   }
 
   // 14. Mutual appreciation society: highest points per shared round in both directions
@@ -267,9 +278,8 @@ export function computeAwards(model) {
   {
     const offenders = profiles.filter((p) => p.penalties.length > 0);
     if (offenders.length) {
-      const { top, value } = winners(offenders, (p) => p.penalties.length);
-      out.push(award('forgetful', 'Dog Ate My Ballot', 'Most rounds submitted without voting (and so scoring zero).', top, (p) => ({
-        player: p.player, figure: value === 1 ? '1 penalty' : `${value} penalties`,
+      out.push(podiumAward('forgetful', 'Dog Ate My Ballot', 'Most rounds submitted without voting (and so scoring zero).', offenders, (p) => p.penalties.length, (p, v) => ({
+        player: p.player, figure: v === 1 ? '1 penalty' : `${v} penalties`,
         detail: `${n(p.penaltyPointsLost, 'point')} wiped`,
       })));
     }

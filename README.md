@@ -12,7 +12,7 @@ It's a static site (Vite + plain JavaScript + a few d3 modules) that reads the l
 - **Players**: a profile for each player
 - **Awards**: end-of-season awards worked out from the data
 - **Archive**: all submissions, searchable and sortable, with a button that copies every Spotify link (or just the ones matching a search) to paste into a playlist
-- **The Statistician's Lair**: relatively useless stats: common title words, zeros handed out, first letters of songs and artists
+- **The Statistician's Lair**: relatively useless stats: common title words, zeros handed out, first letters of songs and artists, the longest wait between wins, and the table if nobody had missed a vote
 
 Nothing is hard-coded: replace the CSVs and the site updates.
 

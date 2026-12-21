@@ -6,7 +6,7 @@ import {
 } from '../src/data/stats.js';
 import { computeAwards } from '../src/data/awards.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
-import { titleWords, initials, cleanTitle, firstChar, zerosGiven } from '../src/data/trivia.js';
+import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties } from '../src/data/trivia.js';
 
 const model = loadRealModel();
 
@@ -320,6 +320,44 @@ describe('song of the year podium', () => {
       [42, ['Bye Bye Bye']],
       [36, ["C'est la Vie"]],
       [35, ['Lights Burn Dimmer', 'Yes - Full Version']],
+    ]);
+  });
+});
+
+describe('waiting for a number two', () => {
+  const g = winGaps(loadRealModel());
+  it('finds the longest gap between wins', () => {
+    expect(g.gaps.slice(0, 3).map((d) => [d.player, d.gap, d.from, d.to])).toEqual([
+      ['Alex', 35, 9, 44], ['James Spizer', 34, 2, 36], ['bheaton10', 22, 5, 27],
+    ]);
+  });
+  it('lists one-win players as still waiting', () => {
+    expect(g.waiting).toEqual([{ player: 'Daniel Anselm', since: 17, rounds: 32 }]);
+  });
+});
+
+describe('totals without no-vote penalties', () => {
+  const rows = withoutPenalties(loadRealModel());
+  it('hands the lost points back', () => {
+    const c = rows.find((r) => r.player === 'coultoncm');
+    expect([c.actual, c.lost, c.total, c.actualPlace, c.place]).toEqual([863, 81, 944, 7, 3]);
+    expect(rows.reduce((t, r) => t + r.lost, 0)).toBe(352);
+  });
+  it('leaves the top two alone', () => {
+    expect(rows.slice(0, 2).map((r) => [r.player, r.place])).toEqual([['jonnyleslie89', 1], ['bewm2', 2]]);
+  });
+});
+
+describe('varied fareed and dog ate my ballot', () => {
+  const awards = computeAwards(loadRealModel());
+  const get = (k) => awards.find((a) => a.key === k);
+  it('names the most variable scorer', () => {
+    expect(get('varied').entries.map((e) => e.player)).toEqual(['Sean']);
+    expect(get('steady').entries.map((e) => e.player)).toEqual(['Alex']);
+  });
+  it('puts the forgetful on a podium', () => {
+    expect(get('forgetful').podium.map((p) => [p.value, p.entries.map((e) => e.player).sort()])).toEqual([
+      [5, ['Sean']], [4, ['coultoncm']], [3, ['Daniel Anselm', 'Olivia']],
     ]);
   });
 });

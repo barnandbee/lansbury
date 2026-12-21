@@ -13,6 +13,7 @@
   --grid: #e6e2d8;
   --axis: #b9b4a8;
   --accent: #a3221b;          /* penalties, alerts: always with an icon + label */
+  --good: #1a6e34;
   --accent-soft: #f6e3e0;
   --focus: #1f6fd1;
   --seq-lo: #ece8df;          /* heatmap: zero */
@@ -41,6 +42,7 @@
     --grid: #2a2927;
     --axis: #4a4843;
     --accent: #ff8a7e;
+    --good: #6fd08c;
     --accent-soft: #3a1f1c;
     --focus: #6aabf1;
     --seq-lo: #1f2329;
@@ -60,6 +62,7 @@
   --grid: #2a2927;
   --axis: #4a4843;
   --accent: #ff8a7e;
+  --good: #6fd08c;
   --accent-soft: #3a1f1c;
   --focus: #6aabf1;
   --seq-lo: #1f2329;
@@ -504,6 +507,25 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .lair-card:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--hair); }
 }
 .lair-note { font-size: 14px; margin: 8px 0 0; }
+.lair-sub { font-size: 14px; font-style: italic; color: var(--ink-2); margin: -4px 0 10px; }
+.table-scroll { overflow-x: auto; }
+.whatif { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 13.5px; }
+.whatif th, .whatif td { padding: 5px 6px; border-bottom: 1px dotted var(--hair); text-align: left; }
+.whatif thead th { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1px solid var(--ink); }
+.whatif tbody th { font-weight: 600; }
+.whatif .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.whatif th:first-child, .whatif td:first-child { padding-left: 0; }
+.whatif th:last-child, .whatif td:last-child { padding-right: 0; }
+@media (max-width: 520px) {
+  .whatif { font-size: 12.5px; }
+  .whatif th, .whatif td { padding: 5px 3px; }
+  .whatif td:last-child, .whatif th:last-child { padding-right: 2px; }
+}
+.whatif__pos { font-family: var(--display); font-weight: 700; color: var(--ink-2); }
+.whatif__total { font-weight: 800; }
+.whatif__muted { color: var(--ink-2); }
+.whatif__up { color: var(--good); font-weight: 700; }
+.whatif__down { color: var(--accent); font-weight: 700; }
 .lair-foot { font-size: 13px; font-style: italic; color: var(--ink-2); margin: 12px 0 0; }
 .word-list { list-style: none; margin: 0; padding: 0; }
 .word-list li {

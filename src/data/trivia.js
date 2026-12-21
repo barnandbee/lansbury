@@ -132,3 +132,57 @@ export function zerosGiven(model) {
     .map((d) => ({ ...d, share: d.eligible ? d.zeros / d.eligible : 0 }))
     .sort((a, b) => b.zeros - a.zeros || b.share - a.share || a.player.localeCompare(b.player));
 }
+
+/**
+ * Waiting for a Number Two: each player's longest run of rounds between one round win and the next.
+ * Players with a single win are still waiting; players with none are left out.
+ */
+export function winGaps(model) {
+  const winsBy = new Map();
+  for (const s of model.submissions) {
+    if (s.rank !== 1 || !model.standingsByRound.has(s.round)) continue;
+    winsBy.set(s.submitter, [...(winsBy.get(s.submitter) || []), s.round]);
+  }
+  const gaps = [];
+  const waiting = [];
+  for (const [player, rounds] of winsBy) {
+    rounds.sort((a, b) => a - b);
+    if (rounds.length === 1) {
+      waiting.push({ player, since: rounds[0], rounds: model.lastScoredRound - rounds[0] });
+      continue;
+    }
+    let best = { gap: -1 };
+    for (let i = 1; i < rounds.length; i++) {
+      const gap = rounds[i] - rounds[i - 1];
+      if (gap > best.gap) best = { gap, from: rounds[i - 1], to: rounds[i] };
+    }
+    gaps.push({ player, wins: rounds.length, ...best });
+  }
+  gaps.sort((a, b) => b.gap - a.gap || a.player.localeCompare(b.player));
+  waiting.sort((a, b) => b.rounds - a.rounds);
+  return { gaps, waiting };
+}
+
+/**
+ * What if nobody had missed a vote? Each player's total with their no-vote penalties given back.
+ * Places use standard competition ranking (1, 2, 2, 4).
+ */
+export function withoutPenalties(model) {
+  const last = model.standingsByRound.get(model.lastScoredRound);
+  if (!last) return [];
+  const lost = new Map();
+  for (const s of model.submissions) {
+    if (!s.didNotVote || !model.standingsByRound.has(s.round)) continue;
+    lost.set(s.submitter, (lost.get(s.submitter) || 0) + (s.pointsBeforePenalty - s.points));
+  }
+  const rows = [...last.values()].map((r) => ({
+    player: r.player,
+    actual: r.total,
+    actualPlace: r.position,
+    lost: lost.get(r.player) || 0,
+    total: r.total + (lost.get(r.player) || 0),
+  }));
+  rows.sort((a, b) => b.total - a.total || a.actualPlace - b.actualPlace);
+  for (const r of rows) r.place = 1 + rows.filter((o) => o.total > r.total).length;
+  return rows;
+}
