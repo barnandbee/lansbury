@@ -1,5 +1,6 @@
 // Section C: who votes for whom. A real <table> of buttons, so it works with keyboard and screen readers.
-import { el, clear } from '../util/dom.js';
+import { el, clear, onResize } from '../util/dom.js';
+import { createNetwork } from '../charts/network.js';
 import { num, one, plural } from '../util/format.js';
 import { voteMatrix } from '../data/stats.js';
 import { colourVar } from '../theme/colours.js';
@@ -10,7 +11,7 @@ export function renderVotes(model) {
     id: 'votes',
     kicker: 'Section C · Who Votes for Whom',
     title: 'Friends, rivals and the points between them',
-    standfirst: 'Each row is a voter and each column a submitter. Darker means more points. Switch to “per round” to allow for people who left early or missed weeks. Tap a square to see the songs behind it.',
+    standfirst: 'Each row is a voter and each column a submitter. Darker means more points. Switch to “per round” to allow for people who left early or missed weeks, or to the network to see the points as cables running between players. Tap a square or a cable to see the songs behind it.',
   });
   const m = voteMatrix(model);
   if (!m.cells.length) {
@@ -21,14 +22,24 @@ export function renderVotes(model) {
   const order = [...m.players].sort((a, b) => model.displayName(a).localeCompare(model.displayName(b), 'en', { sensitivity: 'base' }));
 
   let mode = 'total';
+  let view = 'grid';
   let selected = null;
+  let net = null;
+  const netHost = el('div', { class: 'net-host' });
+
+  const viewBtns = [
+    ['grid', 'Grid'],
+    ['network', 'Network'],
+  ].map(([key, label]) => el('button', { type: 'button', 'aria-pressed': String(key === view), onclick: () => { view = key; draw(); } }, label));
 
   const modeBtns = [
     ['total', 'Total points'],
     ['perRound', 'Per shared round'],
   ].map(([key, label]) => el('button', { type: 'button', 'aria-pressed': String(key === mode), onclick: () => { mode = key; draw(); } }, label));
   const note = el('p', { class: 'muted', style: 'font-family:var(--sans);font-size:13px;margin:0' });
-  body.append(el('div', { class: 'controls' }, el('div', { class: 'segmented', role: 'group', 'aria-label': 'Heatmap values' }, modeBtns), note));
+  body.append(el('div', { class: 'controls' },
+    el('div', { class: 'segmented', role: 'group', 'aria-label': 'Show as' }, viewBtns),
+    el('div', { class: 'segmented', role: 'group', 'aria-label': 'Values' }, modeBtns), note));
 
   const wrap = el('div', { class: 'heatmap-wrap' });
   const legend = el('div', { class: 'legend-ramp', 'aria-hidden': 'true' });
@@ -42,9 +53,11 @@ export function renderVotes(model) {
 
   function draw() {
     modeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'total' : 'perRound') === mode)));
+    viewBtns.forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'grid' : 'network') === view)));
     note.textContent = mode === 'total'
       ? 'Total points given across the season.'
       : 'Average points per round where the voter voted and the submitter had a song in.';
+    if (view === 'network') return drawNetwork();
     const max = mode === 'total' ? m.maxPoints : m.maxPerRound;
     const value = (c) => (mode === 'total' ? c.points : c.perRound);
     const label = (c) => (mode === 'total' ? String(c.points) : (c.sharedRounds ? one(c.perRound) : '–'));
@@ -89,10 +102,47 @@ export function renderVotes(model) {
     table.append(tbody);
     clear(wrap).append(table);
 
+    legend.setAttribute('aria-hidden', 'true');
     clear(legend).append(
       el('span', null, '0'),
       el('span', { class: 'ramp' }),
       el('span', null, mode === 'total' ? `${num(m.maxPoints)} points` : `${one(m.maxPerRound)} a round`));
+  }
+
+  function drawNetwork() {
+    if (!net) {
+      net = createNetwork(netHost, {
+        model, matrix: m, order,
+        onPickPair: (c) => showDetail(c),
+        onPickPlayer: (p) => (p ? showPlayer(p) : clear(detail).append(el('p', { class: 'muted' }, NET_HINT))),
+      });
+      onResize(netHost, (w) => net.resize(w));
+    }
+    if (netHost.parentNode !== wrap) clear(wrap).append(netHost);
+    net.setMode(mode);
+    legend.removeAttribute('aria-hidden');
+    clear(legend).append(el('span', { class: 'net-key' },
+      'Thicker, brighter cable = more points. Colour runs from the voter to the player who got the points. Tap a player to light up their cables; tap a cable for the songs.'));
+  }
+
+  const NET_HINT = 'Tap a player to see where their points went, or a cable for the songs behind it.';
+
+  /** A player's biggest outgoing and incoming cables, for the network view. */
+  function showPlayer(p) {
+    clear(detail);
+    const value = (c) => (mode === 'total' ? c.points : c.perRound);
+    const fig = (c) => (mode === 'total' ? plural(c.points, 'pt') : `${one(c.perRound)} a round`);
+    const others = order.filter((o) => o !== p);
+    const out = others.map((o) => m.get(p, o)).filter((c) => c && c.points > 0).sort((a, b) => value(b) - value(a));
+    const inn = others.map((o) => m.get(o, p)).filter((c) => c && c.points > 0).sort((a, b) => value(b) - value(a));
+    const list = (cells, who) => el('ol', { class: 'mini-list' }, cells.slice(0, 5).map((c) => el('li', null,
+      el('button', { type: 'button', class: 'linklike', onclick: () => showDetail(c) }, playerTag(model, c[who])),
+      el('span', { class: 'fig' }, fig(c)))));
+    detail.append(el('h3', null, model.displayName(p)),
+      el('div', { class: 'columns' },
+        el('div', null, el('h4', null, 'Their points went to'), out.length ? list(out, 'submitter') : el('p', { class: 'muted' }, 'No points given.')),
+        el('div', null, el('h4', null, 'Their points came from'), inn.length ? list(inn, 'voter') : el('p', { class: 'muted' }, 'No points received.'))),
+      el('p', { class: 'muted', style: 'font-size:13px' }, 'Top five each way. Tap a name for the songs.'));
   }
 
   function showDetail(c) {

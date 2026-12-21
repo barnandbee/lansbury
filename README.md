@@ -8,7 +8,7 @@ It's a static site (Vite + plain JavaScript + a few d3 modules) that reads the l
 
 - **The race**: running totals, gap to the leader, or league position, round by round, with play/step controls
 - **Rounds**: every round's brief, playlist and songs, with each vote and comment
-- **Who votes for whom**: a voter × submitter heatmap, as totals or per shared round
+- **Who votes for whom**: a voter × submitter heatmap, as totals or per shared round, plus a "fibre optic" network view: players round a circle with a glowing cable for every voter → submitter pair
 - **Players**: a profile for each player
 - **Awards**: end-of-season awards worked out from the data, plus an archetype for every player ("The Line-Up"), also shown on each profile. The catalogue is in `src/data/archetypes.js`
 - **Archive**: all submissions, searchable and sortable, with a button that copies every Spotify link (or just the ones matching a search) to paste into a playlist
