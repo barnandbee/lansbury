@@ -2,6 +2,7 @@ import '@fontsource-variable/source-serif-4/opsz.css';
 import '@fontsource-variable/source-serif-4/opsz-italic.css';
 import '@fontsource/playfair-display/700.css';
 import '@fontsource/playfair-display/900.css';
+import '@fontsource/oswald/500.css';
 import '@fontsource-variable/libre-franklin';
 import './styles.css';
 
