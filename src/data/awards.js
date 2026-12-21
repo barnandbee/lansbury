@@ -186,13 +186,10 @@ export function computeAwards(model) {
     }
   }
 
-  // 12. Most round wins
-  {
-    const { top, value } = winners(profiles, (p) => p.wins.length);
-    out.push(award('most-wins', 'Serial Winner', 'Most rounds won.', top, (p) => ({
-      player: p.player, figure: n(value, 'win'), detail: `${n(p.podiums.length, 'podium')} in ${n(p.roundsPlayed, 'round')}`,
-    })));
-  }
+  // 12. Most round wins (top three)
+  out.push(podiumAward('most-wins', 'Serial Winner', 'Most rounds won.', profiles, (p) => p.wins.length, (p, v) => ({
+    player: p.player, figure: n(v, 'win'), detail: `${n(p.podiums.length, 'podium')} in ${n(p.roundsPlayed, 'round')}`,
+  }), { minValue: 0 }));
 
   // 12a. Weeks at number one: every player who ever led the overall standings
   {
@@ -293,16 +290,36 @@ export function computeAwards(model) {
         || !model.standingsByRound.get(r).has(player));
       return { player, missed, value: missed.length };
     }).sort((a, b) => b.value - a.value || model.displayName(a.player).localeCompare(model.displayName(b.player), 'en', { sensitivity: 'base' }));
-    if (rows.some((d) => d.value > 0)) {
+    const missers = rows.filter((d) => d.value > 0);
+    if (missers.length) {
       out.push({
         key: 'no-show', title: 'Dog Ate My Entire Music League App',
         definition: 'Rounds without a song submitted. Each square is a round; the filled ones got away.',
         absences: {
           rounds,
-          rows: rows.map((d) => ({
-            ...d,
-            figure: d.value ? `${d.value} ${d.value === 1 ? 'week' : 'weeks'} missed` : 'Never missed',
-          })),
+          rows: missers.map((d) => ({ ...d, figure: `${d.value} ${d.value === 1 ? 'week' : 'weeks'} missed` })),
+        },
+        entries: [], extra: [], more: 0,
+      });
+    }
+
+    // 15c. Perfect attendance: a song in every round
+    const perfect = rows.filter((d) => d.value === 0);
+    if (perfect.length) {
+      const byPlayer = new Map(profiles.map((p) => [p.player, p]));
+      out.push({
+        key: 'ever-present', title: 'Dog Ate Nothing O’ Mine',
+        definition: 'A song in every single round. Perfect attendance.',
+        attendance: {
+          total: rounds.length,
+          rows: perfect.map((d) => {
+            const missedVotes = byPlayer.get(d.player)?.penalties.length ?? 0;
+            return {
+              player: d.player,
+              note: missedVotes ? `Missed ${missedVotes === 1 ? 'one vote' : `${missedVotes} votes`}` : 'Voted every round too',
+              votedEvery: missedVotes === 0,
+            };
+          }),
         },
         entries: [], extra: [], more: 0,
       });

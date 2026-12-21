@@ -369,12 +369,31 @@ describe('dog ate my entire music league app', () => {
     expect(a.absences.rows.find((d) => d.player === 'Sean').value).toBe(12);
     expect(a.absences.rounds).toHaveLength(49);
   });
-  it('lists every player, including the ever-present', () => {
-    expect(a.absences.rows).toHaveLength(11);
-    expect(a.absences.rows.filter((d) => d.value === 0).map((d) => d.figure)).toContain('Never missed');
+  it('lists only players who missed a round', () => {
+    expect(a.absences.rows).toHaveLength(7);
+    expect(a.absences.rows.every((d) => d.value > 0)).toBe(true);
+  });
+  it('puts the ever-present in their own award next', () => {
+    const all = computeAwards(loadRealModel());
+    const keys = all.map((x) => x.key);
+    expect(keys.indexOf('ever-present')).toBe(keys.indexOf('no-show') + 1);
+    const ev = all.find((x) => x.key === 'ever-present').attendance;
+    expect(ev.total).toBe(49);
+    expect(ev.rows.map((d) => [d.player, d.votedEvery])).toEqual([
+      ['Alex', true], ['bewm2', true], ['Georgia MH', false], ['jonnyleslie89', true],
+    ]);
   });
   it('sits right after Dog Ate My Ballot', () => {
     const keys = computeAwards(loadRealModel()).map((x) => x.key);
     expect(keys.indexOf('no-show')).toBe(keys.indexOf('forgetful') + 1);
+  });
+});
+
+describe('serial winner podium', () => {
+  it('ranks the top three by wins', () => {
+    const a = computeAwards(loadRealModel()).find((x) => x.key === 'most-wins');
+    expect(a.podium.map((p) => [p.value, p.entries.map((e) => e.player).sort()])).toEqual([
+      [9, ['jonnyleslie89']], [7, ['Sean']], [6, ['Georgia MH', 'bewm2']],
+    ]);
   });
 });

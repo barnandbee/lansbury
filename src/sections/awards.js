@@ -1,5 +1,5 @@
 // Section E: end-of-season awards, all computed from the data.
-import { el } from '../util/dom.js';
+import { el, svg } from '../util/dom.js';
 import { computeAwards } from '../data/awards.js';
 import { sectionShell, playerTag, spotifyLink } from './common.js';
 import { colourVar } from '../theme/colours.js';
@@ -28,6 +28,8 @@ export function renderAwards(model) {
       card.append(ranking(model, a));
     } else if (a.absences) {
       card.append(absenceStrips(model, a));
+    } else if (a.attendance) {
+      card.append(attendanceRings(model, a));
     } else {
       for (const e of a.entries) card.append(entry(model, e));
       if (a.extra.length) {
@@ -95,6 +97,22 @@ function absenceStrips(model, a) {
   const axis = el('div', { class: 'absences__axis', 'aria-hidden': 'true' },
     el('span', null, `Round ${rounds[0]}`), el('span', null, `Round ${rounds[rounds.length - 1]}`));
   return el('div', null, list, axis);
+}
+
+/** A full ring per ever-present player: every round accounted for. */
+function attendanceRings(model, a) {
+  const { total, rows } = a.attendance;
+  const R = 26;
+  const list = el('ul', { class: 'attendance' }, rows.map((d) => el('li', null,
+    svg('svg', { viewBox: '0 0 64 64', class: 'attendance__ring', style: `color:${colourVar(model, d.player)}`, 'aria-hidden': 'true' },
+      svg('circle', { cx: 32, cy: 32, r: R, fill: 'none', stroke: 'currentColor', 'stroke-width': 7 }),
+      d.votedEvery ? svg('circle', { cx: 32, cy: 32, r: R - 7, fill: 'currentColor', opacity: 0.16 }) : null,
+      svg('text', { x: 32, y: 31, 'text-anchor': 'middle', class: 'attendance__num' }, String(total)),
+      svg('text', { x: 32, y: 43, 'text-anchor': 'middle', class: 'attendance__of' }, `of ${total}`)),
+    el('span', { class: 'attendance__who' }, playerTag(model, d.player)),
+    el('span', { class: 'attendance__note' }, d.note))));
+  return el('div', null, list,
+    el('p', { class: 'attendance__key' }, `Every ring is ${total} rounds out of ${total}. A shaded centre means they never missed a vote either.`));
 }
 
 const PLACE = ['1st', '2nd', '3rd'];
