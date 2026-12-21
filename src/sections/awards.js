@@ -79,8 +79,11 @@ function ranking(model, a) {
 const PLACE = ['1st', '2nd', '3rd'];
 
 /** Top three on a podium. The list stays in 1-2-3 order for screen readers; CSS puts 1st in the middle. */
+const MEDAL = ['🥇', '🥈', '🥉'];
+const MEDAL_NAME = ['Gold', 'Silver', 'Bronze'];
+
 function podium(model, a) {
-  const list = el('ol', { class: `podium podium--${a.podium.length}`, 'aria-label': `${a.title}: top three` });
+  const list = el('ol', { class: `podium podium--${a.podium.length}${a.medals ? ' podium--medals' : ''}`, 'aria-label': `${a.title}: top three` });
   for (const step of a.podium) {
     const joint = step.entries.length > 1;
     list.append(el('li', { class: `podium__step podium__step--${step.place}` },
@@ -91,8 +94,10 @@ function podium(model, a) {
         e.player ? el('p', { class: 'podium__who' }, playerTag(model, e.player)) : null,
         e.song ? el('p', { class: 'podium__meta' }, el('a', { href: `#rounds/${e.song.round}` }, `Round ${e.song.round}`)) : null))),
       el('p', { class: 'podium__figure' }, step.entries[0].figure),
-      el('div', { class: 'podium__block', 'aria-hidden': 'true' }, `${joint ? '=' : ''}${step.place}`),
-      el('span', { class: 'visually-hidden' }, `${joint ? 'Joint ' : ''}${PLACE[step.place - 1]} place`)));
+      el('div', { class: 'podium__block', 'aria-hidden': 'true' }, `${joint ? '=' : ''}${a.medals ? MEDAL[step.place - 1] : step.place}`),
+      el('span', { class: 'visually-hidden' }, a.medals
+        ? `${joint ? 'Joint ' : ''}${MEDAL_NAME[step.place - 1]} medal`
+        : `${joint ? 'Joint ' : ''}${PLACE[step.place - 1]} place`)));
   }
   return list;
 }

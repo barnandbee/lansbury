@@ -28,7 +28,7 @@ function award(key, title, definition, top, toEntry) {
  * A top-three award. Places use the three best distinct values, so ties share a step
  * (e.g. 25, 18, 18, 16 → gold, two silvers, bronze). `entries` holds the winners.
  */
-function podiumAward(key, title, definition, items, value, toEntry, { minValue = -Infinity } = {}) {
+function podiumAward(key, title, definition, items, value, toEntry, { minValue = -Infinity, medals = false } = {}) {
   const valid = items.filter((d) => Number.isFinite(value(d)) && value(d) > minValue);
   const values = [...new Set(valid.map(value))].sort((a, b) => b - a).slice(0, 3);
   const podium = values.map((v, i) => ({
@@ -36,7 +36,7 @@ function podiumAward(key, title, definition, items, value, toEntry, { minValue =
     value: v,
     entries: valid.filter((d) => value(d) === v).map((d) => toEntry(d, v)),
   }));
-  return { key, title, definition, podium, entries: podium[0]?.entries || [], extra: [], more: 0 };
+  return { key, title, definition, podium, medals, entries: podium[0]?.entries || [], extra: [], more: 0 };
 }
 
 /** Group a sorted list of rounds into consecutive spells, e.g. [3,4,5,9] → [[3,5],[9,9]]. */
@@ -62,13 +62,10 @@ export function computeAwards(model) {
   const pct = (x) => `${Math.round(x * 100)}%`;
   const one = (x) => (Math.round(x * 10) / 10).toFixed(1);
 
-  // 1. Song of the year
-  {
-    const { top, value } = winners(subs, (s) => s.points);
-    out.push(award('song-of-the-year', 'Song of the Year', 'Most points scored by a single song.', top, (s) => ({
-      song: songRef(s), player: s.submitter, figure: n(value, 'point'), detail: `${n(s.voters, 'voter')}, round ${s.round}`,
-    })));
-  }
+  // 1. Song of the year: gold, silver and bronze
+  out.push(podiumAward('song-of-the-year', 'Song of the Year', 'Most points scored by a single song.', subs, (s) => s.points, (s, v) => ({
+    song: songRef(s), player: s.submitter, figure: n(v, 'point'), detail: `${n(s.voters, 'voter')}, round ${s.round}`,
+  }), { medals: true }));
 
   // 2. Crowd pleaser
   {

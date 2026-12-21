@@ -300,3 +300,26 @@ describe('season playlist', () => {
     expect(model.seasonPlaylist).toBeNull();
   });
 });
+
+describe('round commentary', () => {
+  const model = loadRealModel();
+  it('covers every completed round, and only those', () => {
+    expect([...model.commentary.keys()].sort((a, b) => a - b)).toEqual(model.scoredRounds);
+  });
+  it('reaches the round view, and round 50 has none yet', () => {
+    expect(roundDetail(model, 49).commentary).toMatch(/He's 31/);
+    expect(roundDetail(model, 50).commentary).toBeNull();
+  });
+});
+
+describe('song of the year podium', () => {
+  it('gives gold, silver and a shared bronze', () => {
+    const a = computeAwards(loadRealModel()).find((x) => x.key === 'song-of-the-year');
+    expect(a.medals).toBe(true);
+    expect(a.podium.map((p) => [p.value, p.entries.map((e) => e.song.track)])).toEqual([
+      [42, ['Bye Bye Bye']],
+      [36, ["C'est la Vie"]],
+      [35, ['Lights Burn Dimmer', 'Yes - Full Version']],
+    ]);
+  });
+});

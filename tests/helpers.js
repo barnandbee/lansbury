@@ -14,5 +14,6 @@ export function loadRealModel() {
     players: read('players.csv'),
     notes: read('round-notes.csv'),
     season: read('season.csv'),
+    commentary: read('round-commentary.csv'),
   });
 }

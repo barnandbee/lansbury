@@ -264,6 +264,10 @@ select.select {
 .round-head__brief { white-space: pre-line; margin: 0 0 10px; }
 .round-head__meta { font-family: var(--sans); font-size: 13px; color: var(--ink-2); display: grid; gap: 6px; align-content: start; }
 .round-head__meta p { margin: 0; }
+.commentary { margin: 0 0 16px; padding: 12px 0 12px; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
+.commentary__head { margin: 0 0 6px; font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.commentary__text { margin: 0; font-style: italic; font-size: 1.05rem; line-height: 1.55; max-width: 68ch; }
+.commentary__credit { margin: 6px 0 0; font-family: var(--sans); font-size: 12px; color: var(--ink-2); }
 .callout { border-left: 3px solid var(--ink); padding: 8px 12px; margin: 0 0 14px; background: var(--paper-2); font-size: 15px; }
 .callout--alert { border-left-color: var(--accent); }
 .callout p { margin: 0; }
@@ -429,6 +433,10 @@ details.all-songs summary { cursor: pointer; font-family: var(--sans); font-weig
 .podium__step--1 .podium__block { height: 64px; }
 .podium__step--2 .podium__block { height: 48px; opacity: 0.8; }
 .podium__step--3 .podium__block { height: 36px; opacity: 0.62; }
+.podium--medals .podium__block { opacity: 1; font-family: var(--sans); font-size: 1.5rem; color: #1a1a1a; }
+.podium--medals .podium__step--1 .podium__block { background: linear-gradient(#e6c65c, #b48c1c); }
+.podium--medals .podium__step--2 .podium__block { background: linear-gradient(#dcdee2, #9a9ea6); }
+.podium--medals .podium__step--3 .podium__block { background: linear-gradient(#d9a06a, #9a6130); }
 .ranking { list-style: none; margin: 4px 0 0; padding: 0; }
 .ranking li {
   display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) auto; gap: 2px 8px; align-items: center;

@@ -73,6 +73,9 @@ export function renderRounds(model) {
         d.description ? el('p', { class: 'round-head__brief' }, d.description) : null),
       meta));
 
+    const commentary = commentaryBox(d);
+    if (commentary) view.append(commentary);
+
     for (const note of d.notes) view.append(el('div', { class: 'callout' }, el('p', null, note)));
     if (d.penalties.length) {
       view.append(el('div', { class: 'callout callout--alert' }, el('p', null,
@@ -95,6 +98,18 @@ export function renderRounds(model) {
     const list = el('ol', { class: 'songs', 'aria-label': `Songs in round ${d.round}, in finishing order` });
     for (const s of d.songs) list.append(songItem(s, d));
     view.append(list);
+  }
+
+  /** The round in the voice of a breathless football commentator. Text comes from data/round-commentary.csv. */
+  function commentaryBox(d) {
+    if (!model.commentary.size) return null;
+    const text = d.commentary
+      || (!d.hasData && !d.completed ? 'Commentary to follow at the final whistle.' : null);
+    if (!text) return null;
+    return el('aside', { class: 'commentary', 'aria-label': 'Round commentary' },
+      el('h4', { class: 'commentary__head' }, '🎙️ Chat JohnPT Motson’s Commentary'),
+      el('p', { class: 'commentary__text' }, text),
+      d.commentary ? el('p', { class: 'commentary__credit' }, 'Written by AI from the round’s results and comments.') : null);
   }
 
   function songItem(s, d) {

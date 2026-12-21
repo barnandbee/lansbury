@@ -96,6 +96,7 @@ export function roundDetail(model, roundNumber) {
     penalties,
     absent,
     notes: model.notes.get(roundNumber) || [],
+    commentary: model.commentary.get(roundNumber) || null,
     hasData: songs.length > 0,
   };
 }

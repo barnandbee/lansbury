@@ -104,6 +104,13 @@ export function typeNotes(rows) {
     .filter((n) => n.round > 0 && n.note);
 }
 
+/** Optional round-commentary.csv: Round,Commentary */
+export function typeCommentary(rows) {
+  return rows
+    .map((r) => ({ round: int(r['Round']), text: str(r['Commentary']) }))
+    .filter((c) => c.round > 0 && c.text);
+}
+
 /** season.csv: free-form `Setting,Value` rows, keyed by lower-cased setting name. */
 export function typeSeason(rows) {
   const out = {};
