@@ -2,6 +2,7 @@
 import { el } from '../util/dom.js';
 import { computeAwards } from '../data/awards.js';
 import { sectionShell, playerTag, spotifyLink } from './common.js';
+import { colourVar } from '../theme/colours.js';
 
 export function renderAwards(model) {
   const { node, body } = sectionShell({
@@ -23,6 +24,8 @@ export function renderAwards(model) {
       el('p', { class: 'award__def' }, a.definition));
     if (a.podium) {
       card.append(podium(model, a));
+    } else if (a.ranking) {
+      card.append(ranking(model, a));
     } else {
       for (const e of a.entries) card.append(entry(model, e));
       if (a.extra.length) {
@@ -60,6 +63,17 @@ function entry(model, e) {
     artist, who, song, round,
     e.detail ? el('p', { class: 'award__detail' }, e.detail) : null,
     songs);
+}
+
+/** Everyone on the list, with a bar in their colour. */
+function ranking(model, a) {
+  const max = Math.max(1, ...a.ranking.map((d) => d.value));
+  return el('ol', { class: 'ranking', 'aria-label': a.title }, a.ranking.map((d) => el('li', null,
+    el('span', { class: 'ranking__who' }, playerTag(model, d.player)),
+    el('span', { class: 'ranking__bar', style: `color:${colourVar(model, d.player)}`, 'aria-hidden': 'true' },
+      el('span', { style: `width:${(d.value / max) * 100}%` })),
+    el('span', { class: 'ranking__fig' }, d.figure),
+    el('span', { class: 'ranking__detail' }, d.detail))));
 }
 
 const PLACE = ['1st', '2nd', '3rd'];

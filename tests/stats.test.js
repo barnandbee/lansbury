@@ -186,6 +186,16 @@ describe('awards', () => {
     expect(get('closest-round').extra).toHaveLength(7);
   });
 
+  it('lists everyone who ever led the league, with weeks on top', () => {
+    const r = get('weeks-top').ranking;
+    expect(r.map((d) => [d.player, d.value])).toEqual([
+      ['bewm2', 23], ['James Spizer', 15], ['jonnyleslie89', 9], ['kevinpaldano', 2], ['Olivia', 1], ['bheaton10', 1],
+    ]);
+    // 49 rounds, plus two with joint leaders (43 and 45).
+    expect(r.reduce((t, d) => t + d.value, 0)).toBe(51);
+    expect(r.find((d) => d.player === 'jonnyleslie89').detail).toMatch(/top now$/);
+  });
+
   it('lists the songs behind repeated maximum votes', () => {
     const e = get('biggest-vote').entries[0];
     expect(e.showSongs).toBe(true);

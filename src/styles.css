@@ -429,6 +429,15 @@ details.all-songs summary { cursor: pointer; font-family: var(--sans); font-weig
 .podium__step--1 .podium__block { height: 64px; }
 .podium__step--2 .podium__block { height: 48px; opacity: 0.8; }
 .podium__step--3 .podium__block { height: 36px; opacity: 0.62; }
+.ranking { list-style: none; margin: 4px 0 0; padding: 0; }
+.ranking li {
+  display: grid; grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) auto; gap: 2px 8px; align-items: center;
+  padding: 6px 0; border-bottom: 1px dotted var(--hair);
+}
+.ranking__who { font-family: var(--sans); font-size: 13px; font-weight: 600; min-width: 0; }
+.ranking__bar span { display: block; height: 8px; border-radius: 0 4px 4px 0; background: currentColor; min-width: 3px; }
+.ranking__fig { font-family: var(--sans); font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ranking__detail { grid-column: 1 / -1; font-family: var(--sans); font-size: 12px; color: var(--ink-2); }
 .award__more { font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); margin: 10px 0 0; }
 
 /* ----------------------------------------------------------------- archive */

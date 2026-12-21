@@ -39,6 +39,17 @@ function podiumAward(key, title, definition, items, value, toEntry, { minValue =
   return { key, title, definition, podium, entries: podium[0]?.entries || [], extra: [], more: 0 };
 }
 
+/** Group a sorted list of rounds into consecutive spells, e.g. [3,4,5,9] → [[3,5],[9,9]]. */
+function spells(rounds, allRounds) {
+  const out = [];
+  for (const r of rounds) {
+    const last = out[out.length - 1];
+    if (last && allRounds.indexOf(r) === allRounds.indexOf(last[1]) + 1) last[1] = r;
+    else out.push([r, r]);
+  }
+  return out;
+}
+
 const songRef = (s) => ({
   round: s.round, theme: s.theme, track: s.track, artist: s.artist, submitter: s.submitter, spotifyLink: s.spotifyLink, id: s.id,
 });
@@ -184,6 +195,35 @@ export function computeAwards(model) {
     out.push(award('most-wins', 'Serial Winner', 'Most rounds won.', top, (p) => ({
       player: p.player, figure: n(value, 'win'), detail: `${n(p.podiums.length, 'podium')} in ${n(p.roundsPlayed, 'round')}`,
     })));
+  }
+
+  // 12a. Weeks at number one: every player who ever led the overall standings
+  {
+    const led = new Map();
+    for (const r of model.scoredRounds) {
+      for (const row of model.standingsByRound.get(r).values()) {
+        if (row.position !== 1) continue;
+        if (!led.has(row.player)) led.set(row.player, []);
+        led.get(row.player).push(r);
+      }
+    }
+    if (led.size) {
+      const ranking = [...led.entries()]
+        .map(([player, rounds]) => ({ player, rounds, value: rounds.length, spells: spells(rounds, model.scoredRounds) }))
+        .sort((a, b) => b.value - a.value || a.rounds[0] - b.rounds[0]);
+      const current = ranking.filter((d) => d.rounds.includes(model.lastScoredRound)).map((d) => d.player);
+      out.push({
+        key: 'weeks-top', title: 'Weeks at Number One',
+        definition: 'Rounds spent top of the overall standings. Joint leaders both count. Everyone who ever led is listed.',
+        ranking: ranking.map((d) => ({
+          player: d.player,
+          value: d.value,
+          figure: n(d.value, 'round'),
+          detail: `${d.value === 1 ? 'Round' : 'Rounds'} ${d.spells.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ')}${current.includes(d.player) ? ' · top now' : ''}`,
+        })),
+        entries: [], extra: [], more: 0,
+      });
+    }
   }
 
   // 12b. Most podiums (top three)
