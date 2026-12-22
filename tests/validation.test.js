@@ -44,7 +44,7 @@ describe('seasons', () => {
     for (const s of seasons) expect([s.season, loadRealModel(s.path).ballotPoints]).toEqual([s.season, expectedBallots[s.season]]);
   });
   it('reads the list, with the current season first', () => {
-    expect(seasons[0]).toEqual({ season: '2026', folder: '', path: '' });
+    expect(seasons[0]).toEqual({ season: '2026', folder: '', path: '', quizOpen: false });
     const two = readSeasons('Season,Folder\n2026,\n2025,2025\nbad,../x\n');
     expect(two.map((s) => s.path)).toEqual(['', '2025/']);
     expect(pickSeason(two, '?season=2025').season).toBe('2025');

@@ -1,10 +1,10 @@
 // Which seasons there are, from data/seasons.csv (`Season,Folder`). Pure functions.
-// The first row is the current season. A blank folder means the files sit in data/ itself.
+// The first row is the current season. `Quiz` set to Open on that row puts the quiz tab on every page. A blank folder means the files sit in data/ itself.
 import { parseCsv } from './parse.js';
 
 export function readSeasons(text) {
   return parseCsv(text || '')
-    .map((r) => ({ season: String(r.Season ?? '').trim(), folder: String(r.Folder ?? '').trim() }))
+    .map((r) => ({ season: String(r.Season ?? '').trim(), folder: String(r.Folder ?? '').trim(), quizOpen: /^open$/i.test(String(r.Quiz ?? '').trim()) }))
     .filter((s) => s.season && /^[\w-]*$/.test(s.folder))
     .map((s) => ({ ...s, path: s.folder ? `${s.folder}/` : '' }));
 }
@@ -19,6 +19,9 @@ export function pickSeason(seasons, search = '') {
 export function wantsAllTime(seasons, search = '') {
   return seasons.length > 1 && new URLSearchParams(search).get('season') === 'all';
 }
+
+/** Whether the address asks for the quiz (?season=quiz). It's always about the current season. */
+export const wantsQuiz = (search = '') => new URLSearchParams(search).get('season') === 'quiz';
 
 /** Address of a season's page, with an optional part of it such as "rounds/19". */
 export function seasonHref(seasons, season, hash = '') {

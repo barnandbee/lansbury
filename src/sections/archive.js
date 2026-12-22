@@ -1,4 +1,5 @@
 // Section F: the song archive. Searchable, sortable, keyboard-friendly.
+import { copyText } from '../util/copy.js';
 import { el, clear } from '../util/dom.js';
 import { num } from '../util/format.js';
 import { archiveRows, uniqueLinks } from '../data/stats.js';
@@ -149,24 +150,4 @@ function seasonPlayer(playlist) {
       allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
       allowfullscreen: '',
     }));
-}
-
-async function copyText(text) {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // Fallback for browsers without the async clipboard API.
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.append(ta);
-    ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch { ok = false; }
-    ta.remove();
-    return ok;
-  }
 }

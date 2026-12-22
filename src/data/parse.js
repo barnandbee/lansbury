@@ -119,6 +119,13 @@ export function typeWipeouts(rows) {
     .filter((w) => w.round > 0);
 }
 
+/** Optional quiz.csv: Player,Round,Commenter. The comment on that player's song to use in their quiz. */
+export function typeQuiz(rows) {
+  return rows
+    .map((r) => ({ player: str(r['Player']), round: int(r['Round']), voter: str(r['Commenter']) }))
+    .filter((q) => q.player && q.round > 0 && q.voter);
+}
+
 /** Optional languages.csv: Language,Track,Artist. Songs not listed are in English. A row with no track is one unnamed title. */
 export function typeLanguages(rows) {
   return rows

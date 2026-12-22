@@ -18,5 +18,6 @@ export function loadRealModel(path = '') {
     commentary: read(path + 'round-commentary.csv'),
     wipeouts: read(path + 'wipeouts.csv'),
     languages: read(path + 'languages.csv'),
+    quiz: read(path + 'quiz.csv'),
   });
 }

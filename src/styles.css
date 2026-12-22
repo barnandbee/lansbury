@@ -113,6 +113,7 @@ button, input, select { font: inherit; color: inherit; }
   font-size: clamp(2.3rem, 9vw, 5.2rem); line-height: 1; letter-spacing: -0.01em;
 }
 .masthead--archive { background: color-mix(in oklab, #c9a24a 17%, var(--paper)); }
+.masthead--quiz { background: color-mix(in oklab, #7a4fb5 14%, var(--paper)); }
 .masthead--compendium { background: color-mix(in oklab, #3f7f8c 15%, var(--paper)); }
 
 /* Past mastheads, one per year. Acid Jazz keeps its own logo throughout. */
@@ -164,12 +165,16 @@ button, input, select { font: inherit; color: inherit; }
 .seasons a:hover { text-decoration: underline; }
 .seasons a[aria-current] { background: var(--paper); color: var(--ink); }
 .seasons__now { font-weight: 400; }
+.seasons__quiz a:not([aria-current]) { text-decoration: underline; text-underline-offset: 3px; }
 .seasons__all { border-left: 1px solid color-mix(in srgb, var(--paper) 35%, transparent); margin-left: 4px; padding-left: 4px; }
 @media (max-width: 560px) {
   /* Room for five seasons and the all-time tab side by side. */
   .seasons__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .seasons { position: relative; }
   .seasons a { padding: 11px 9px; }
+  .seasons ul:has(.seasons__quiz) { gap: 0; }
+  .seasons ul:has(.seasons__quiz) a { padding-inline: 6px; }
+  .seasons ul:has(.seasons__quiz) .seasons__all { margin-left: 2px; padding-left: 2px; }
   .seasons__now { display: none; }
 }
 
@@ -876,3 +881,57 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .finishes__table td { padding: 30px 1px 5px; }
 }
 @media (forced-colors: active) { .finishes__stack { background: CanvasText; } }
+
+/* Your Year in Quiz Form */
+.quiz { max-width: 720px; margin: 0 auto; scroll-margin-top: 60px; }
+.quiz :focus { outline-offset: 4px; }
+.quiz__proof { border-left: 3px solid var(--ink); padding: 2px 0 2px 12px; margin: 0 0 20px; font-size: 15px; color: var(--ink-2); }
+.quiz__names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .quiz__names { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.quiz__name, .quiz__option {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; text-align: left; cursor: pointer;
+  background: none; border: 1px solid var(--ink); border-radius: 4px; color: var(--ink); font-family: var(--sans); font-size: 15px; font-weight: 600; line-height: 1.3;
+}
+.quiz__name .swatch, .quiz__option .swatch { flex: none; }
+.quiz__name:hover, .quiz__option:not(:disabled):hover { background: var(--paper-2); }
+.quiz__progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
+.quiz__progress p { margin: 0; }
+.quiz__pips { display: flex; gap: 4px; }
+.quiz__pip { width: 16px; height: 16px; border: 1px solid var(--ink-2); display: grid; place-items: center; font-size: 11px; line-height: 1; font-weight: 700; }
+.quiz__pip.is-now { box-shadow: inset 0 0 0 3px var(--ink); }
+.quiz__pip.is-right { background: var(--good); border-color: var(--good); color: var(--paper); }
+.quiz__pip.is-wrong { background: var(--ink-2); color: var(--paper); }
+.quiz__question { font-family: var(--display); font-weight: 700; font-size: clamp(1.45rem, 4.6vw, 2.1rem); line-height: 1.2; margin: 18px 0 16px; overflow-wrap: anywhere; }
+.quiz__question:focus { outline: none; }
+.quiz__quote { margin: -4px 0 18px; padding-left: 14px; border-left: 3px solid var(--ink); font-size: 1.15rem; font-style: italic; }
+.quiz__options { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.quiz__option .quiz__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.quiz__option .quiz__mark { font-size: 13px; white-space: nowrap; }
+.quiz__option:disabled { cursor: default; border-color: var(--hair); color: var(--ink-2); font-weight: 400; }
+.quiz__option.is-right:disabled { border: 2px solid var(--good); padding: 9px 13px; color: var(--ink); font-weight: 700; }
+.quiz__option.is-right .quiz__mark { color: var(--good); }
+.quiz__option.is-wrong:disabled { border: 2px dashed var(--accent); padding: 9px 13px; color: var(--ink); }
+.quiz__option.is-wrong .quiz__mark { color: var(--accent); }
+.quiz__reveal { min-height: 7.5em; padding: 16px 0 0; }
+.quiz__reveal p { margin: 0 0 12px; }
+.quiz .btn { min-height: 44px; padding: 8px 18px; font-size: 15px; }
+.quiz__result { text-align: center; }
+.quiz__score { font-family: var(--display); font-weight: 900; font-size: clamp(4rem, 18vw, 7rem); line-height: 1; margin: 8px 0; font-variant-numeric: lining-nums; }
+.quiz__score:focus { outline: none; }
+.quiz__verdict { font-size: 1.2rem; font-style: italic; margin: 0 auto 14px; max-width: 28em; }
+.quiz__result .quiz__pips { justify-content: center; margin: 0 0 16px; }
+.quiz__result .quiz__pip { width: 24px; height: 24px; font-size: 14px; }
+.quiz__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.quiz__copied { min-height: 1.5em; margin: 8px 0 0; font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
+.year { margin: 26px 0 28px; padding: 20px; border: 2px solid var(--ink); border-top: 10px solid var(--player); }
+.year__label { margin: 0; font-family: var(--label); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.year__name { font-family: var(--display); font-weight: 900; font-size: clamp(1.9rem, 7vw, 3rem); line-height: 1.05; margin: 2px 0 14px; overflow-wrap: anywhere; }
+.year__type { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--hair); }
+.year__type p { margin: 0; }
+.year__type strong { font-family: var(--display); font-size: 1.25rem; }
+.year__facts { display: grid; gap: 0 28px; margin: 0; }
+@media (min-width: 640px) { .year__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.year__facts > div { padding: 12px 0; border-bottom: 1px dotted var(--hair); }
+.year__facts dt { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
+.year__facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.year__facts dd span.year__note { display: block; font-weight: 400; font-size: 15px; color: var(--ink-2); }
