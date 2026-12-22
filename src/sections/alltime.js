@@ -410,9 +410,10 @@ function renderRepeats({ at, roundLink }) {
   });
   const groups = repeatSongs(at);
   /** One song and how it got on each time. Songs that have won more than once wear a badge, whichever list they're in. */
-  const item = (g, markLast = false) => el('li', { class: g.wins > 1 ? 'repeats__crowned' : null },
+  const item = (g, { markLast = false, tally = false } = {}) => el('li', { class: g.wins > 1 ? 'repeats__crowned' : null },
     g.wins > 1 ? badge('won-again') : null,
     el('p', null, el('strong', null, g.track), ' — ', g.artist, ' ', spotifyLink(g.spotifyLink)),
+    tally ? el('p', { class: 'repeats__tally' }, `${plural(g.wins, 'win')} / ${plural(g.entries.length, 'entry', 'entries')}`) : null,
     el('p', { class: 'meta' }, g.entries.map((e, i) => [i ? ' · ' : '', roundLink(e, `${e.season} R${e.round}`), ` ${at.displayName(e.submitter)}, ${ordinal(e.rank)}${markLast && e.last ? ' (last)' : ''}`]),
       g.loyal ? el('em', null, ` · All ${at.displayName(g.loyal)}.`) : null));
   const often = groups.filter((g) => g.entries.length > 2);
@@ -426,19 +427,19 @@ function renderRepeats({ at, roundLink }) {
       ? el('details', { class: 'award__extra' }, el('summary', null, `Show the ${plural(twice.length, 'song')} entered twice`), el('ul', { class: 'repeats' }, twice.map((g) => item(g))))
       : null,
     el('h3', { class: 'lair-second' }, 'Songs that have won more than once'),
-    wonAgain.length ? el('ul', { class: 'repeats' }, wonAgain.map((g) => item(g))) : el('p', { class: 'muted' }, 'No song has won twice yet.'),
+    wonAgain.length ? el('ul', { class: 'repeats' }, wonAgain.map((g) => item(g, { tally: true }))) : el('p', { class: 'muted' }, 'No song has won twice yet.'),
     el('p', { class: 'lair-foot' }, 'The medal goes to any song that has won more than once. Different versions of a song by the same artist count together.'));
 
   const { comebacks, falls, nearly } = turnarounds(at);
   const turnCard = el('div', { class: 'lair-card' },
     el('h3', null, 'The Comeback'),
     el('p', { class: 'lair-sub' }, 'Finished last, came back for another go, and won the round.'),
-    comebacks.length ? el('ul', { class: 'repeats' }, comebacks.map((g) => item(g, true))) : [
+    comebacks.length ? el('ul', { class: 'repeats' }, comebacks.map((g) => item(g, { markLast: true }))) : [
       el('p', null, `No song has managed it yet.${nearly.length ? ` The closest went from last to ${ordinal(nearly[0].to.rank)}:` : ''}`),
-      nearly.length ? el('ul', { class: 'repeats' }, nearly.map((g) => item(g, true))) : null],
+      nearly.length ? el('ul', { class: 'repeats' }, nearly.map((g) => item(g, { markLast: true }))) : null],
     el('h3', { class: 'lair-second' }, 'Don’t Call It a Comeback'),
     el('p', { class: 'lair-sub' }, 'Won a round, came back for another go, and finished last.'),
-    falls.length ? el('ul', { class: 'repeats' }, falls.map((g) => item(g, true))) : el('p', null, 'No song has fallen that far yet.'));
+    falls.length ? el('ul', { class: 'repeats' }, falls.map((g) => item(g, { markLast: true }))) : el('p', null, 'No song has fallen that far yet.'));
 
   const artists = topArtists(at);
   const WINLESS = 5;

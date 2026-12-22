@@ -953,7 +953,9 @@ button.clue-tile[aria-pressed="true"] { border-color: #ffd640; box-shadow: 0 0 0
 .repeats li { padding: 10px 0; border-bottom: 1px dotted var(--hair); }
 .repeats p { margin: 0; }
 .repeats__crowned { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: center; }
-.repeats__crowned .award__badge { grid-row: 1 / 3; }
+.repeats__crowned > * { grid-column: 2; }
+.repeats__crowned .award__badge { grid-area: 1 / 1 / span 3; }
+.repeats .repeats__tally { font-family: var(--sans); font-size: 13px; font-weight: 700; }
 .repeats__crowned .award__badge svg { width: 40px; height: 50px; }
 .repeats__crowned p:first-of-type { align-self: end; }
 .repeats__crowned p:last-of-type { align-self: start; }
