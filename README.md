@@ -85,6 +85,7 @@ For a **new season**, also:
 - update or delete `tests/expected-totals.json`. It holds the checked round-50 totals for MMXXVI. The test skips itself when the players don't match, but it's tidier to remove it.
 - clear out `data/round-notes.csv` and `data/round-commentary.csv`, and put the new season's playlist link in `data/season.csv` (or delete the file).
 - edit the "Est." date and section copy in `index.html` if you like.
+- draw a new share picture with `node scripts/share-image.mjs` (see the notes at the top of it), and update the `og:` lines in `index.html`. Give the picture a new file name each time it changes, because WhatsApp and others remember the old one.
 
 The consistency checks in `src/data/validate.js` run both in the tests and every time the page loads. If the files disagree (for example, standings totals that don't match the songs' points), the page shows a "Corrections" notice listing the problems.
 
