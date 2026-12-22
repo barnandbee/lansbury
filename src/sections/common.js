@@ -1,6 +1,7 @@
 // Small building blocks shared by the sections.
 import { el, svg } from '../util/dom.js';
 import { SPRITES, PIXELS } from '../data/sprites.js';
+import { drawBadge } from '../data/badges.js';
 import { colourVar } from '../theme/colours.js';
 
 export function sectionShell({ id, kicker, title, standfirst }) {
@@ -52,19 +53,30 @@ export function synchronicity(role) {
     el('p', { class: 'synchro__why' }, role.why));
 }
 
+/** Pixel rows as SVG: one path per colour, one box per horizontal run, so there are no seams between pixels. */
+function pixelArt(rows) {
+  const paths = new Map();
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length;) {
+      const colour = row[x];
+      let n = 1;
+      while (row[x + n] === colour && x + n < row.length) n += 1;
+      if (colour) paths.set(colour, `${paths.get(colour) || ''}M${x} ${y}h${n}v1h-${n}z`);
+      x += n;
+    }
+  });
+  return svg('svg', { viewBox: `0 0 ${rows[0].length} ${rows.length}`, 'shape-rendering': 'crispEdges', focusable: 'false' },
+    [...paths].map(([fill, d]) => svg('path', { d, fill })));
+}
+
 /** An archetype's pixel sprite in a game-inventory tile. Decorative: the name is always beside it. */
 export function sprite(key) {
   const rows = SPRITES[key];
-  if (!rows) return null;
-  // One path per colour, one box per horizontal run, so there are no seams between pixels.
-  const paths = new Map();
-  rows.forEach((row, y) => {
-    for (const run of row.matchAll(/([^.])\1*/g)) {
-      const n = run[0].length;
-      paths.set(run[1], `${paths.get(run[1]) || ''}M${run.index} ${y}h${n}v1h-${n}z`);
-    }
-  });
-  return el('span', { class: 'sprite', 'aria-hidden': 'true' },
-    svg('svg', { viewBox: '0 0 16 16', 'shape-rendering': 'crispEdges', focusable: 'false' },
-      [...paths].map(([c, d]) => svg('path', { d, fill: PIXELS[c] }))));
+  return rows ? el('span', { class: 'sprite', 'aria-hidden': 'true' }, pixelArt(rows.map((r) => [...r].map((c) => PIXELS[c])))) : null;
+}
+
+/** An award's pixel badge. Decorative too. */
+export function badge(key) {
+  const rows = drawBadge(key);
+  return rows ? el('span', { class: 'award__badge', 'aria-hidden': 'true' }, pixelArt(rows)) : null;
 }

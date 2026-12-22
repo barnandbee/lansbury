@@ -411,6 +411,16 @@ details.all-songs summary { cursor: pointer; font-family: var(--sans); font-weig
   .award:nth-child(2n + 1) { border-left: 1px solid var(--hair); padding-left: 16px; }
   .award:nth-child(3n + 1) { border-left: 0; padding-left: 0; }
 }
+/* Badges are 24×30 pixels, drawn at 3×. */
+.award__head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.award__head .award__def { margin-bottom: 0; }
+.award__badge { flex: none; line-height: 0; }
+.award__badge svg { width: 72px; height: 90px; }
+@media (prefers-reduced-motion: no-preference) {
+  .award__badge { transform-origin: 50% 0; }
+  .award:hover .award__badge { animation: badge-swing 0.6s steps(4) 2; }
+}
+@keyframes badge-swing { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
 .award__title { font-family: var(--display); font-weight: 900; font-size: 1.45rem; margin: 0; }
 .award__def { font-size: 14px; font-style: italic; color: var(--ink-2); margin: 2px 0 10px; }
 .award__entry + .award__entry { margin-top: 10px; padding-top: 10px; border-top: 1px dotted var(--hair); }

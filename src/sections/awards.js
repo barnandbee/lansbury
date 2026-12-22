@@ -2,7 +2,7 @@
 import { el, svg } from '../util/dom.js';
 import { computeAwards } from '../data/awards.js';
 import { archetypes } from '../data/archetypes.js';
-import { sectionShell, playerTag, spotifyLink, synchronicity, sprite } from './common.js';
+import { sectionShell, playerTag, spotifyLink, synchronicity, sprite, badge } from './common.js';
 import { colourVar } from '../theme/colours.js';
 
 export function renderAwards(model) {
@@ -21,8 +21,11 @@ export function renderAwards(model) {
   const grid = el('div', { class: 'awards' });
   for (const a of awards) {
     const card = el('article', { class: 'award', 'aria-labelledby': `award-${a.key}` },
-      el('h3', { class: 'award__title', id: `award-${a.key}` }, a.title),
-      el('p', { class: 'award__def' }, a.definition));
+      el('div', { class: 'award__head' },
+        badge(a.key),
+        el('div', null,
+          el('h3', { class: 'award__title', id: `award-${a.key}` }, a.title),
+          el('p', { class: 'award__def' }, a.definition))));
     if (a.podium) {
       card.append(podium(model, a));
     } else if (a.ranking) {

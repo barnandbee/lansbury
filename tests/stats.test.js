@@ -8,6 +8,7 @@ import { computeAwards } from '../src/data/awards.js';
 import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
 import { CHARACTERS } from '../src/data/lansbury.js';
 import { scoreText, scrabbleTops, layOut, VALUES } from '../src/data/scrabble.js';
+import { BADGES, FRAMES, drawBadge } from '../src/data/badges.js';
 import { SPRITES, PIXELS } from '../src/data/sprites.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
 import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages, INVENTED } from '../src/data/trivia.js';
@@ -536,6 +537,26 @@ describe('scrabbling for statistics', () => {
       const rows = layOut(d.words);
       expect(Math.max(...rows.map((r) => r.length))).toBeLessThanOrEqual(15);
       expect(rows.flat().filter(Boolean).length).toBe(d.length);
+    }
+  });
+});
+
+describe('award badges', () => {
+  it('has a badge for every award, all different', () => {
+    const keys = computeAwards(loadRealModel()).map((a) => a.key);
+    expect(Object.keys(BADGES).sort()).toEqual([...keys].sort());
+    expect(new Set(keys.map((k) => JSON.stringify(drawBadge(k)))).size).toBe(keys.length);
+  });
+  it('draws every pixel in a known colour, with the emblem inside the frame', () => {
+    for (const f of Object.values(FRAMES)) expect(f.rows.map((r) => r.length)).toEqual(Array(30).fill(24));
+    for (const [key, b] of Object.entries(BADGES)) {
+      expect(b.emblem.map((r) => r.length), key).toEqual(Array(12).fill(12));
+      expect(b.emblem.every((r) => [...r].every((c) => c === '.' || c in PIXELS)), key).toBe(true);
+      const [left, top] = FRAMES[b.frame].at;
+      b.emblem.forEach((r, y) => [...r].forEach((c, x) => {
+        if (c !== '.') expect(FRAMES[b.frame].rows[top + y][left + x], `${key} ${x},${y}`).not.toBe('.');
+      }));
+      expect(drawBadge(key).flat().includes(undefined), key).toBe(false);
     }
   });
 });
