@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { loadRealModel, read } from './helpers.js';
 import { modelFromTexts } from '../src/data/model.js';
 import { readSeasons } from '../src/data/seasons.js';
-import { computeAwards, deadHeats, deadHeatWins, heroesToZero, kissesOfDeath } from '../src/data/awards.js';
+import { computeAwards, deadHeats, deadHeatWins, heroesToZero, kissesOfDeath, zeroesToHero } from '../src/data/awards.js';
 import {
   buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, records, matchKey, lifetimeAwards, lineUps, topArtists, wipeouts, closestRivalries, RIVAL_ROUNDS,
 } from '../src/data/alltime.js';
@@ -153,6 +153,11 @@ describe('all-time figures, on the real seasons', () => {
         const rank = (r) => model.subsByRound.get(r).find((s) => s.submitter === f.player).rank;
         expect(rank(f.round)).toBe(1);
         expect(rank(f.next)).toBe(Math.max(...model.subsByRound.get(f.next).map((s) => s.rank)));
+      }
+      for (const f of zeroesToHero(model)) {
+        const songs = (r) => model.subsByRound.get(r);
+        expect(songs(f.next).find((s) => s.submitter === f.player).rank).toBe(1);
+        expect(songs(f.round).find((s) => s.submitter === f.player).rank).toBe(Math.max(...songs(f.round).map((s) => s.rank)));
       }
       for (const k of kissesOfDeath(model)) expect(k.doomed).toBeLessThanOrEqual(k.rounds);
     }

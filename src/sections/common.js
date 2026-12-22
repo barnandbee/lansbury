@@ -84,3 +84,11 @@ export function badge(key) {
   const rows = drawBadge(key);
   return rows ? el('span', { class: 'award__badge', 'aria-hidden': 'true' }, pixelArt(rows)) : null;
 }
+
+/** Turn the masthead into a special edition: a tint for its `kind`, and a block above the title. */
+export function mastheadBlock(kind, label, years) {
+  const masthead = document.getElementById('top');
+  masthead.classList.add(`masthead--${kind}`);
+  masthead.querySelector('.masthead__title').before(el('p', { class: 'edition-block' },
+    el('span', null, label), ' ', el('span', { class: 'edition-block__year' }, years)));
+}

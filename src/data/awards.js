@@ -64,6 +64,8 @@ export function deadHeats(model) {
   }).filter((d) => d.level.length > 1);
 }
 
+export const times = (x) => (x === 1 ? 'once' : x === 2 ? 'twice' : `${x} times`);
+
 /** Songs that finished last in their round, joint last places included. */
 export const lastPlaces = (model) => model.scoredRounds.flatMap((round) => {
   const songs = model.subsByRound.get(round) || [];
@@ -78,6 +80,16 @@ export function heroesToZero(model) {
     const next = model.scoredRounds[i + 1];
     return (model.subsByRound.get(round) || []).filter((s) => s.rank === 1 && last.has(`${next}|${s.submitter}`))
       .map((s) => ({ player: s.submitter, round, next }));
+  });
+}
+
+/** The way back: times a player came last and then won the very next round. Same shape as heroesToZero(). */
+export function zeroesToHero(model) {
+  const last = lastPlaces(model);
+  return model.scoredRounds.slice(0, -1).flatMap((round, i) => {
+    const next = model.scoredRounds[i + 1];
+    const won = new Set((model.subsByRound.get(next) || []).filter((s) => s.rank === 1).map((s) => s.submitter));
+    return last.filter((s) => s.round === round && won.has(s.submitter)).map((s) => ({ player: s.submitter, round, next }));
   });
 }
 
@@ -271,14 +283,21 @@ export function computeAwards(model) {
       player: p.player, figure: n(v, 'last place'), detail: `in ${n(p.roundsPlayed, 'round')}`,
     }), { minValue: 0 }));
 
-    const falls = heroesToZero(model);
-    const { top } = winners(model.players.map((player) => ({ player, falls: falls.filter((f) => f.player === player) })).filter((d) => d.falls.length), (d) => d.falls.length);
-    if (top.length) {
-      out.push(award('hero-to-zero', 'Hero to Zero', 'Won a round, then came last in the very next one, most often.', top, (d) => ({
-        player: d.player, figure: d.falls.length === 1 ? 'once' : d.falls.length === 2 ? 'twice' : `${d.falls.length} times`,
-        detail: d.falls.map((f) => `won round ${f.round}, last in ${f.next}`).join('; '),
-      })));
-    }
+    // Hero to Zero, with Zero to Hero on the back of the same card.
+    const most = (moves, detail) => {
+      const by = model.players.map((player) => ({ player, moves: moves.filter((f) => f.player === player) })).filter((d) => d.moves.length);
+      return winners(by, (d) => d.moves.length).top.map((d) => ({
+        player: d.player, figure: times(d.moves.length), detail: d.moves.map(detail).join('; '),
+      }));
+    };
+    const falls = most(heroesToZero(model), (f) => `won round ${f.round}, last in ${f.next}`);
+    const rises = most(zeroesToHero(model), (f) => `last in round ${f.round}, won ${f.next}`);
+    const zeroToHero = ['zero-to-hero', 'Zero to Hero', 'Came last in a round, then won the very next one, most often.'];
+    if (falls.length) {
+      out.push(award('hero-to-zero', 'Hero to Zero', 'Won a round, then came last in the very next one, most often.', falls, (d) => d));
+      const [key, title, definition] = zeroToHero;
+      if (rises.length) out[out.length - 1].note = { key, title, definition, entries: rises };
+    } else if (rises.length) out.push(award(...zeroToHero, rises, (d) => d));
 
     const kisses = kissesOfDeath(model).filter((d) => d.rounds >= model.scoredRounds.length / 2);
     out.push(podiumAward('kiss-of-death', 'Kiss of Death', 'Whose favourite song of the round most often finishes in the bottom half. Players who voted in at least half the rounds.', kisses, (d) => d.doomed / d.rounds, (d, v) => ({

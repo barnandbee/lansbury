@@ -5,7 +5,7 @@
 // points given out in its round. Rounds with only three or four songs give everyone a big share,
 // so the best-song lists leave them out.
 import { mean, quantileSorted } from 'd3-array';
-import { award, deadHeats, deadHeatWins, heroesToZero, kissesOfDeath, podiumAward, songRef, winners } from './awards.js';
+import { award, deadHeats, deadHeatWins, heroesToZero, kissesOfDeath, podiumAward, songRef, times, winners, zeroesToHero } from './awards.js';
 import { archetypes } from './archetypes.js';
 import { summary } from './stats.js';
 import { cleanTitle } from './trivia.js';
@@ -262,7 +262,7 @@ export function lifetimeAwards(at) {
   const pct = (x) => `${Math.round(x * 100)}%`;
   const people = new Map(at.players.map((player) => [player, {
     player, ballots: 0, allIn: 0, topShare: 0, songsSeen: 0, songsPointed: 0, comments: 0, open: 0, entered: 0, missedVotes: 0,
-    seconds: 0, late: null, lasts: 0, wins: 0, falls: 0, doomed: 0,
+    seconds: 0, late: null, lasts: 0, wins: 0, falls: 0, rises: 0, doomed: 0,
   }]));
   const topPicks = new Map(); // `${voter}|${submitter}` -> rounds in which it was the voter's (joint) top song
 
@@ -300,6 +300,7 @@ export function lifetimeAwards(at) {
   }
   for (const { model } of at.editions) {
     for (const f of heroesToZero(model)) people.get(f.player).falls += 1;
+    for (const f of zeroesToHero(model)) people.get(f.player).rises += 1;
     for (const k of kissesOfDeath(model)) people.get(k.player).doomed += k.doomed;
   }
   for (const e of at.entries) {
@@ -318,6 +319,7 @@ export function lifetimeAwards(at) {
   }));
   const bestPair = Math.max(0, ...pairs.map((p) => p.total));
 
+  const risen = winners(all.filter((d) => d.rises), (d) => d.rises);
   const talked = winners(at.entries.map((e) => ({ e, comments: e.comments })), (d) => d.comments, { tiebreak: (a, b) => b.e.share - a.e.share });
 
   const out = [
@@ -330,7 +332,15 @@ export function lifetimeAwards(at) {
     top('chattiest', 'Letters to the Editor', 'Most comments on other people’s songs.', all, (d) => d.comments, player((v) => n(v, 'comment'))),
     top('pressure-cooker', 'Pressure Cooker', 'Most dead heats won, when songs finish level and it goes to a tiebreak.', deadHeatWins(heats), (d) => d.wins, player((v) => n(v, 'dead heat'))),
     top('wooden-spoon', 'The Wooden Spoon', 'Most last places in a round, joint ones included.', all, (d) => d.lasts, player((v) => n(v, 'last place'))),
-    top('hero-to-zero', 'Hero to Zero', 'How many of their wins were followed by last place in the very next round. Players with at least ten wins.', all.filter((d) => d.wins >= 10), (d) => d.falls / d.wins, player((v, d) => `${d.falls} of ${n(d.wins, 'win')}`)),
+    {
+      ...top('hero-to-zero', 'Hero to Zero', 'How many of their wins were followed by last place in the very next round. Players with at least ten wins.', all.filter((d) => d.wins >= 10), (d) => d.falls / d.wins, player((v, d) => `${d.falls} of ${n(d.wins, 'win')}`)),
+      ...(risen.top.length ? {
+        note: {
+          key: 'zero-to-hero', title: 'Zero to Hero', definition: 'Came last in a round, then won the very next one, most often.',
+          entries: risen.top.map((d) => ({ player: d.player, figure: times(d.rises), detail: `from ${n(d.lasts, 'last place')}` })),
+        },
+      } : {}),
+    },
     top('kiss-of-death', 'Kiss of Death', 'Whose favourite song of the round most often finishes in the bottom half.', voters, (d) => d.doomed / d.ballots, player((v) => `${pct(v)} doomed`)),
     top('distant-second', 'The Distant Second', 'Most runner-up finishes. So close, so often.', all, (d) => d.seconds, player((v) => n(v, 'second place'))),
     {

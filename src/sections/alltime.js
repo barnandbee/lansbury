@@ -7,7 +7,7 @@ import {
 } from '../data/alltime.js';
 import { seasonHref } from '../data/seasons.js';
 import { applyPlayerColours, colourVar } from '../theme/colours.js';
-import { sectionShell, playerTag, spotifyLink, sprite } from './common.js';
+import { sectionShell, playerTag, spotifyLink, sprite, mastheadBlock } from './common.js';
 import { awardGrid } from './awards.js';
 import { wordsCard, languagesCard } from './lair.js';
 import { renderScrabble } from './scrabble.js';
@@ -28,7 +28,8 @@ export function renderAllTime({ seasons, editions, settings = {}, currentPlayers
 
   const span = `${at.seasons[0]} to ${at.seasons[at.seasons.length - 1]}`;
   document.title = 'The Lansbury Gazette · All time';
-  document.getElementById('est').textContent = `From the archives: ${span}`;
+  document.getElementById('est').textContent = `${plural(at.seasons.length, 'season')} in one volume`;
+  mastheadBlock('compendium', 'Special compendium issue', `${at.seasons[0]}–${at.seasons[at.seasons.length - 1].slice(-2)}`);
   document.getElementById('dateline').textContent = `Lansbury League · All time · ${plural(at.rounds.length, 'round')}, ${span}`;
   document.querySelector('.colophon p').textContent = `Printed from the Music League results of ${plural(at.seasons.length, 'season')}. No Spotify API was harmed.`;
 

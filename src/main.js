@@ -29,6 +29,7 @@ import { renderAwards } from './sections/awards.js';
 import { renderArchive } from './sections/archive.js';
 import { renderLair } from './sections/lair.js';
 import { renderAllTime } from './sections/alltime.js';
+import { mastheadBlock } from './sections/common.js';
 import { seasonHref } from './data/seasons.js';
 
 initThemeToggle(document.getElementById('theme-toggle'));
@@ -107,10 +108,7 @@ function setUpMasthead(edition, model, year) {
   if (past) {
     // Past seasons get their own version of the masthead, so nobody mistakes them for this year.
     document.getElementById('est').textContent = first ? `First printed ${date(first)}` : 'From the archives';
-    const masthead = document.getElementById('top');
-    masthead.classList.add('masthead--archive');
-    masthead.querySelector('.masthead__title').before(el('p', { class: 'archive-block' },
-      el('span', null, 'Archive'), ' ', el('span', { class: 'archive-block__year' }, String(year))));
+    mastheadBlock('archive', 'Archive', String(year));
   }
   for (const a of document.querySelectorAll('.colophon a[href^="data/"]')) {
     a.setAttribute('href', a.getAttribute('href').replace('data/', `data/${season.path}`));
