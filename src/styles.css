@@ -1085,24 +1085,6 @@ button.clue-tile[aria-pressed="true"] { border-color: #ffd640; box-shadow: 0 0 0
 .runner__verdict { flex: 1; margin: 10px 0 12px; }
 .runner { min-width: 0; }
 .runner__facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 0; padding-top: 8px; border-top: 1px solid var(--hair); }
-.runner__facts dt, .case__facts dt { font-family: var(--label); font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+.runner__facts dt { font-family: var(--label); font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
 .runner__facts dd { margin: 0; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
-.case { display: grid; gap: 24px; margin-bottom: 20px; }
 [data-theme="synth"] .runner__facts dt { font-size: 11px; letter-spacing: 0; }
-@media (min-width: 800px) { .case { grid-template-columns: 290px minmax(0, 1fr); gap: 36px; align-items: start; } }
-.case__poster { padding: 16px; border: 3px double var(--ink); text-align: center; }
-.case__stamp { margin: 0 0 12px; font-family: var(--label); font-weight: 500; font-size: 1.35rem; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; }
-.case__photo { display: grid; place-items: center; height: 150px; background: var(--paper-2); border: 1px solid var(--hair); color: var(--ink-2); }
-.case__photo svg { width: 78px; height: 84px; }
-.case__name { margin: 10px 0 8px; font-family: var(--display); font-weight: 900; font-size: 1.9rem; line-height: 1.1; }
-.case__facts { margin: 0; text-align: left; }
-.case__facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px dotted var(--hair); }
-.case__facts dd { margin: 0; font-weight: 600; text-align: right; }
-.exhibits { margin: 0; padding: 0; list-style: none; }
-.exhibit { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 1px solid var(--hair); }
-.exhibit p { margin: 0; }
-.exhibit__tag { display: grid; place-items: center; width: 38px; height: 38px; background: var(--ink); color: var(--paper); font-family: var(--label); font-weight: 500; font-size: 1.15rem; }
-.exhibit__note { font-style: italic; }
-.exhibit__meta { font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
-.case__verdict { margin-top: 8px; padding-top: 14px; border-top: 2px solid var(--ink); }
-.case__verdict p { margin: 0 0 8px; }

@@ -35,7 +35,7 @@
 [data-theme="metal"] :is(#race, #honours, #commentary)   { --paper: #171513; --pop: #ff7a2b; }
 [data-theme="metal"] :is(#rounds, #table, #standing)   { --paper: #2e100e; --pop: #f2d027; }
 [data-theme="metal"] :is(#votes, #duels, #runners)    { --paper: #13211c; --pop: #c9d4c0; }
-[data-theme="metal"] :is(#players, #best, #missing)   { --paper: #26230f; --pop: #ff7a2b; }
+[data-theme="metal"] :is(#players, #best)   { --paper: #26230f; --pop: #ff7a2b; }
 [data-theme="metal"] :is(#awards, #lifetime) { --paper: #1c1828; --pop: #f2d027; }
 [data-theme="metal"] :is(#archive, #repeats) { --paper: #2c1a0c; --pop: #c9d4c0; }
 [data-theme="metal"] :is(#lair, #records)   { --paper: #0e1c26; --pop: #ff8a45; }

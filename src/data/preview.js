@@ -29,25 +29,3 @@ export function racecard(at, rows) {
     };
   }).sort((a, b) => at.displayName(a.player).localeCompare(at.displayName(b.player), 'en', { sensitivity: 'base' }));
 }
-
-/** Everything known about a doubtful runner: what they played last season, and when they stopped. */
-export function missingPerson(at, runner, caseFile) {
-  const { season, rounds } = at.rounds.reduce((o, r) => (r.season === o.season ? { season: o.season, rounds: [...o.rounds, r] } : { season: r.season, rounds: [r] }), { season: null, rounds: [] });
-  const songs = rounds.flatMap((r) => r.entries.filter((e) => e.submitter === runner.player));
-  if (!songs.length) return null;
-  const last = songs[songs.length - 1];
-  const rate = (list) => list.filter((e) => e.rank === 1).length / list.length;
-  const everyoneElse = at.players.filter((p) => p !== runner.player)
-    .map((p) => rounds.flatMap((r) => r.entries.filter((e) => e.submitter === p))).filter((l) => l.length);
-  return {
-    season,
-    songs: songs.length,
-    wins: songs.filter((e) => e.rank === 1).length,
-    last,
-    /** Rounds played since, without them. */
-    since: rounds.filter((r) => r.round > last.round).length,
-    /** Won a bigger share of their rounds than anybody else did. */
-    bestRate: rate(songs) > 0 && everyoneElse.every((l) => rate(l) < rate(songs)),
-    exhibits: caseFile.map((r) => ({ song: songs.find((s) => s.round === Number(cell(r, 'Round'))), note: cell(r, 'Note') })).filter((x) => x.song && x.note),
-  };
-}

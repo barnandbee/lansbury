@@ -3,7 +3,7 @@ import { read, loadRealModel } from './helpers.js';
 import { parseCsv, typeSeason } from '../src/data/parse.js';
 import { readSeasons, readUpcoming, wantsPreview, pickSeason } from '../src/data/seasons.js';
 import { buildAllTime } from '../src/data/alltime.js';
-import { racecard, missingPerson } from '../src/data/preview.js';
+import { racecard } from '../src/data/preview.js';
 
 describe('the season to come', () => {
   const list = 'Season,Folder,Quiz,Status\n2027,2027,,Preview\n2026,,Open,\n2025,2025,,\n';
@@ -44,12 +44,5 @@ describe.skipIf(!upcoming)('the preview in data/', () => {
     const of = (p) => runners.find((r) => r.player === p);
     expect(of('jonnyleslie89')).toMatchObject({ place: 1, wins: 9, best: 1, form: [7, 5, 1, 1, 7] });
     expect(of('Sean')).toMatchObject({ place: 10, wins: 7, best: 2, form: [null, null, null, 8, null] });
-  });
-  it('matches every exhibit to a song', () => {
-    const doubt = runners.find((r) => r.doubtful);
-    if (!doubt) return;
-    const missing = missingPerson(at, doubt, file('case-file'));
-    expect(missing.exhibits).toHaveLength(file('case-file').length);
-    if (missing.season === '2026') expect(missing).toMatchObject({ songs: 10, wins: 2, since: 37, bestRate: true, last: { round: 13 } });
   });
 });

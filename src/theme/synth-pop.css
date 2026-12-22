@@ -38,7 +38,7 @@
 [data-theme="synth"] :is(#race, #honours, #commentary)   { --paper: #cdf6f0; --pop: #b8005f; }
 [data-theme="synth"] :is(#rounds, #table, #standing)   { --paper: #ffdfec; --pop: #3b1fd0; }
 [data-theme="synth"] :is(#votes, #duels, #runners)    { --paper: #fff4b0; --pop: #b8005f; }
-[data-theme="synth"] :is(#players, #best, #missing)   { --paper: #ece7ff; --pop: #8a0f86; }
+[data-theme="synth"] :is(#players, #best)   { --paper: #ece7ff; --pop: #8a0f86; }
 [data-theme="synth"] :is(#awards, #lifetime) { --paper: #cfefff; --pop: #b8005f; }
 [data-theme="synth"] :is(#archive, #repeats) { --paper: #ffe3d4; --pop: #3b1fd0; }
 [data-theme="synth"] :is(#lair, #records)   { --paper: #dcf9cf; --pop: #8a0f86; }

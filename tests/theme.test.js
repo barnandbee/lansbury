@@ -31,7 +31,7 @@ describe('acid jazz theme', () => {
   });
   it('melts each section into the one above it, and covers the all-time page', () => {
     expect(sections.map((s) => s.allTime)).toEqual(['honours', 'table', 'duels', 'best', 'lifetime', 'repeats', 'records']);
-    expect(sections.map((s) => s.preview).filter(Boolean)).toEqual(['commentary', 'standing', 'runners', 'missing']);
+    expect(sections.map((s) => s.preview).filter(Boolean)).toEqual(['commentary', 'standing', 'runners']);
     sections.slice(1).forEach((s, i) => expect(s.above, `above #${s.id}`).toBe(sections[i].paper));
   });
   it('keeps player colours, headings, alerts and text readable on every ground', () => {
@@ -58,7 +58,7 @@ describe.each([
   it('gives every section on every kind of page its own ground', () => {
     expect(grounds.map((g) => g[1])).toEqual(['race', 'rounds', 'votes', 'players', 'awards', 'archive', 'lair']);
     expect(grounds.map((g) => g[2])).toEqual(['honours', 'table', 'duels', 'best', 'lifetime', 'repeats', 'records']);
-    expect(grounds.map((g) => g[3]).filter(Boolean)).toEqual(['commentary', 'standing', 'runners', 'missing']);
+    expect(grounds.map((g) => g[3]).filter(Boolean)).toEqual(['commentary', 'standing', 'runners']);
     expect(new Set(grounds.map((g) => g[4])).size).toBe(7);
   });
   it('keeps player colours, headings, alerts and text readable on every ground', () => {
