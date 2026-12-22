@@ -32,6 +32,10 @@ describe.skipIf(!sameLeague)(`final totals after round ${expected.round} (Lansbu
 });
 
 describe('seasons', () => {
+  it('reads the points per voter from the votes', () => {
+    const expectedBallots = { 2022: 10, 2023: 10, 2024: 15, 2025: 15, 2026: 20 };
+    for (const s of seasons) expect([s.season, loadRealModel(s.path).ballotPoints]).toEqual([s.season, expectedBallots[s.season]]);
+  });
   it('reads the list, with the current season first', () => {
     expect(seasons[0]).toEqual({ season: '2026', folder: '', path: '' });
     const two = readSeasons('Season,Folder\n2026,\n2025,2025\nbad,../x\n');

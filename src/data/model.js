@@ -25,6 +25,18 @@ export function modelFromTexts(texts) {
   });
 }
 
+/** Points each voter hands out per round this season (it has changed over the years): the most common ballot total. */
+function usualBallot(votes) {
+  const ballots = new Map();
+  for (const v of votes) {
+    const key = `${v.round}|${v.voter}`;
+    ballots.set(key, (ballots.get(key) || 0) + v.points);
+  }
+  const counts = new Map();
+  for (const total of ballots.values()) if (total > 0) counts.set(total, (counts.get(total) || 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 0;
+}
+
 export function buildModel({ rounds, submissions, votes, standings, players = [], notes = [], season = {}, commentary = [], wipeouts = [], languages = [] }) {
   // Every username seen anywhere, in a stable (alphabetical) order. Colours key off this order.
   const names = new Set();
@@ -117,6 +129,7 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
     totalRounds: roundList.length,
     voted,
     pointsGiven,
+    ballotPoints: usualBallot(votes),
     submittedIn,
     notes: noteMap,
     languages,

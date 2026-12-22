@@ -199,7 +199,7 @@ export function withoutPenalties(model) {
  * Each voter's taste is their average points per shared round to each other player (Section C's
  * "per shared round" figure). Round by round:
  * - a player who missed the vote, or the whole round, hands out that round's usual budget
- *   (20 points) across everyone else in proportion to their taste;
+ *   (20 points in 2026) across everyone else in proportion to their taste;
  * - every real voter keeps their actual ballot, but gives a share of it to the songs that were
  *   missing, again in proportion to their taste, and the rest of their ballot shrinks to match;
  * - nobody loses points for not voting.
@@ -236,7 +236,7 @@ export function fullAttendance(model) {
       b.set(v.submitter, (b.get(v.submitter) || 0) + v.points);
     }
     const spent = [...ballots.values()].map((b) => [...b.values()].reduce((a, x) => a + x, 0));
-    const budget = spent.length ? spent.reduce((a, b) => a + b, 0) / spent.length : 20;
+    const budget = spent.length ? spent.reduce((a, b) => a + b, 0) / spent.length : model.ballotPoints;
     const missingSongs = players.filter((p) => !model.didSubmit(r, p));
     for (const p of players) {
       if (voters.has(p)) {

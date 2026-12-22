@@ -131,7 +131,7 @@ export function renderPlayers(model) {
     const artists = p.artists.filter((a) => a.count > 1);
     view.append(el('div', { class: 'columns' },
       el('div', null,
-        el('h4', null, 'How they split 20 points'),
+        el('h4', null, `How they split ${model.ballotPoints} points`),
         p.style ? el('p', { style: 'margin:0 0 6px' },
           `${STYLE_TEXT[p.style.label]}: points go to ${one(p.style.songsPerRound)} songs a round on average (league median ${one(p.style.leagueMedian)}), and their favourite gets ${pct(p.style.topShare)}.`
           + (p.style.allIn ? ` Went all-in on one song ${plural(p.style.allIn, 'time')}.` : '')) : el('p', { class: 'muted' }, 'No votes recorded.'),

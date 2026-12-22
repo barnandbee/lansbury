@@ -127,7 +127,7 @@ export function renderLair(model) {
     el('p', { class: 'lair-foot' },
       'Real is the actual total. On wider screens it shows the real league position in brackets, and Lost shows the no-vote penalties. Total hands those penalties back and changes nothing else.'),
     el('p', { class: 'lair-foot' },
-      'Full and its Pos are an estimate. Every missed round is filled in: the absent player’s song gets points from each voter at that voter’s usual rate for them (Section C, per shared round), and the rest of each ballot shrinks to make room. Every missed vote is cast too, sharing 20 points in line with that player’s usual taste. Every ballot still adds up to 20, so the extra points for one player come partly out of everyone else’s. It’s a guess at what might have been, not a recount.'));
+      `Full and its Pos are an estimate. Every missed round is filled in: the absent player’s song gets points from each voter at that voter’s usual rate for them (Section C, per shared round), and the rest of each ballot shrinks to make room. Every missed vote is cast too, sharing ${model.ballotPoints} points in line with that player’s usual taste. Every ballot still adds up to ${model.ballotPoints}, so the extra points for one player come partly out of everyone else’s. It’s a guess at what might have been, not a recount.`));
 
   const divided = pointsPerVote(model);
   const dividedCard = el('div', { class: 'lair-card' },
@@ -139,7 +139,7 @@ export function renderLair(model) {
         songRef(model, d.song, { showSubmitter: true }),
         el('div', { class: 'tally__detail' }, `${plural(d.points, 'point')} from ${plural(d.votes, 'vote')}: ${d.ballots.join(', ')}`)),
       el('span', { class: 'tally__figure' }, d.average.toFixed(1), el('span', { class: 'visually-hidden' }, ' points per vote'))))),
-    el('p', { class: 'lair-foot' }, 'A vote is anyone who gave the song at least a point. Everyone has 20 to hand out each round.'));
+    el('p', { class: 'lair-foot' }, `A vote is anyone who gave the song at least a point. Everyone has ${model.ballotPoints} to hand out each round.`));
 
   const lang = titleLanguages(model);
   const languagesCard = el('div', { class: 'lair-card' },
