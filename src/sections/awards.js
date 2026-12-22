@@ -2,7 +2,7 @@
 import { el, svg } from '../util/dom.js';
 import { computeAwards } from '../data/awards.js';
 import { archetypes } from '../data/archetypes.js';
-import { sectionShell, playerTag, spotifyLink, synchronicity } from './common.js';
+import { sectionShell, playerTag, spotifyLink, synchronicity, sprite } from './common.js';
 import { colourVar } from '../theme/colours.js';
 
 export function renderAwards(model) {
@@ -56,7 +56,7 @@ function lineUp(model) {
     el('ul', { class: 'lineup__grid' }, players.map((p) => {
       const t = types.get(p);
       return el('li', { class: 'lineup__card', style: `--who:${colourVar(model, p)}` },
-        el('span', { class: 'lineup__icon', 'aria-hidden': 'true' }, t.icon),
+        sprite(t.key),
         el('div', null,
           el('p', { class: 'lineup__who' }, el('a', { href: `#players/${encodeURIComponent(p)}` }, playerTag(model, p))),
           el('p', { class: 'lineup__name' }, t.name),
@@ -64,7 +64,7 @@ function lineUp(model) {
           el('p', { class: 'lineup__reason' }, t.reason),
           synchronicity(t.lansbury)));
     }), el('li', { class: 'lineup__card lineup__card--key' },
-      el('span', { class: 'lineup__icon', 'aria-hidden': 'true' }, '🔬'),
+      sprite('key'),
       el('div', null,
         el('p', { class: 'lineup__name' }, 'How they’re picked'),
         el('p', { class: 'lineup__reason' },

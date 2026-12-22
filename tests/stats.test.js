@@ -7,6 +7,7 @@ import {
 import { computeAwards } from '../src/data/awards.js';
 import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
 import { CHARACTERS } from '../src/data/lansbury.js';
+import { SPRITES, PIXELS } from '../src/data/sprites.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
 import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance } from '../src/data/trivia.js';
 
@@ -417,6 +418,16 @@ describe('archetypes', () => {
     expect(types.size).toBe(model.players.length);
     const keys = [...types.values()].map((t) => t.key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+  it('has a 16×16 sprite for every archetype', () => {
+    expect(Object.keys(SPRITES).sort()).toEqual([...CATALOGUE, FALLBACK, { key: 'key' }].map((a) => a.key).sort());
+    for (const [key, rows] of Object.entries(SPRITES)) {
+      expect(rows.length, key).toBe(16);
+      rows.forEach((r, y) => {
+        expect(r.length, `${key} row ${y}`).toBe(16);
+        for (const c of r) expect(c === '.' || c in PIXELS, `${key} row ${y}: ${c}`).toBe(true);
+      });
+    }
   });
   it('has a different Angela Lansbury character for every archetype', () => {
     expect(Object.keys(CHARACTERS).sort()).toEqual([...CATALOGUE, FALLBACK].map((a) => a.key).sort());

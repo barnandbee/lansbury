@@ -129,7 +129,7 @@
 [data-theme="acid"] :is(.tile__value, .stat__value) { font-size: 2.3rem; }
 [data-theme="acid"] .tile__value--name { font-size: 1.75rem; }
 
-[data-theme="acid"] .synchro__label { font-weight: 400; font-size: 15px; color: var(--pop); }
+[data-theme="acid"] .synchro__label { font-weight: 400; font-size: 14px; letter-spacing: 0.01em; color: var(--pop); }
 
 /* ---- controls */
 [data-theme="acid"] :is(.segmented, .btn, select.select, .archive-tools input[type="search"]) { border-radius: 999px; border-width: 2px; }

@@ -1,5 +1,6 @@
 // Small building blocks shared by the sections.
-import { el } from '../util/dom.js';
+import { el, svg } from '../util/dom.js';
+import { SPRITES, PIXELS } from '../data/sprites.js';
 import { colourVar } from '../theme/colours.js';
 
 export function sectionShell({ id, kicker, title, standfirst }) {
@@ -49,4 +50,21 @@ export function synchronicity(role) {
     el('p', { class: 'synchro__label' }, 'Angela Lansbury Character Synchronicity'),
     el('p', { class: 'synchro__role' }, el('strong', null, role.character), ', ', el('cite', null, role.title), ` (${role.year})`),
     el('p', { class: 'synchro__why' }, role.why));
+}
+
+/** An archetype's pixel sprite in a game-inventory tile. Decorative: the name is always beside it. */
+export function sprite(key) {
+  const rows = SPRITES[key];
+  if (!rows) return null;
+  // One path per colour, one box per horizontal run, so there are no seams between pixels.
+  const paths = new Map();
+  rows.forEach((row, y) => {
+    for (const run of row.matchAll(/([^.])\1*/g)) {
+      const n = run[0].length;
+      paths.set(run[1], `${paths.get(run[1]) || ''}M${run.index} ${y}h${n}v1h-${n}z`);
+    }
+  });
+  return el('span', { class: 'sprite', 'aria-hidden': 'true' },
+    svg('svg', { viewBox: '0 0 16 16', 'shape-rendering': 'crispEdges', focusable: 'false' },
+      [...paths].map(([c, d]) => svg('path', { d, fill: PIXELS[c] }))));
 }

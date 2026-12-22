@@ -22,73 +22,73 @@ const ordinal = (n) => {
  * `ok` an optional minimum, `reason` the line built from that player's numbers.
  */
 export const CATALOGUE = [
-  { key: 'headliner', name: 'The Headliner', icon: '🎤', field: 'Music',
+  { key: 'headliner', name: 'The Headliner', field: 'Music',
     tagline: 'Top of the bill. Everyone else is the support act.',
     value: (f) => f.wins, reason: (f) => `${plural(f.wins, 'round win')} in ${f.played} rounds.` },
-  { key: 'kingmaker', name: 'The Kingmaker', icon: '👑', field: 'Politics',
+  { key: 'kingmaker', name: 'The Kingmaker', field: 'Politics',
     tagline: 'Doesn’t need to win. Decides who does.',
     value: (f) => f.toWinner, reason: (f) => `${pct(f.toWinner)} of their points went to the song that won the round.` },
-  { key: 'mainstay', name: 'The Mainstay', icon: '🏛️', field: 'Architecture',
+  { key: 'mainstay', name: 'The Mainstay', field: 'Architecture',
     tagline: 'Rarely missing from the podium photo.',
     value: (f) => f.podiums / f.played, reason: (f) => `${f.podiums} top-three finishes in ${f.played} rounds.` },
-  { key: 'metronome', name: 'The Metronome', icon: '🎼', field: 'Music',
+  { key: 'metronome', name: 'The Metronome', field: 'Music',
     tagline: 'Never rushes, never drags.',
     value: (f) => -f.sd, reason: (f) => `Scores usually land within ${one(f.sd)} points of a ${one(f.avg)} average.` },
-  { key: 'wildcard', name: 'The Wildcard', icon: '🃏', field: 'Sport',
+  { key: 'wildcard', name: 'The Wildcard', field: 'Sport',
     tagline: 'Could win it, could finish last. Often does both.',
     value: (f) => f.sd, reason: (f) => `${plural(f.wins, 'win')} and ${plural(f.lasts, 'last place')}, give or take ${one(f.sd)} points a round.` },
-  { key: 'finisher', name: 'The Finisher', icon: '⚽', field: 'Sport',
+  { key: 'finisher', name: 'The Finisher', field: 'Sport',
     tagline: 'One sight of goal is all it takes.',
     value: (f) => f.wins / f.podiums, ok: (f) => f.podiums >= 4,
     reason: (f) => `${plural(f.wins, 'win')} from ${f.podiums} podium finishes.` },
-  { key: 'understudy', name: 'The Understudy', icon: '🎭', field: 'Theatre',
+  { key: 'understudy', name: 'The Understudy', field: 'Theatre',
     tagline: 'Knows every line. Still waiting for the lead role.',
     value: (f) => f.seconds / f.played, ok: (f) => f.seconds >= 3, reason: (f) => `${plural(f.seconds, 'second place')}, against ${plural(f.wins, 'win')}.` },
-  { key: 'hare', name: 'The Hare', icon: '🐇', field: 'Literature',
+  { key: 'hare', name: 'The Hare', field: 'Literature',
     tagline: 'Flew out of the blocks. The tortoise is still coming.',
     value: (f) => f.firstHalf - f.secondHalf, ok: (f) => f.firstHalf > f.secondHalf,
     reason: (f) => `${one(f.firstHalf)} points a round in the first half of the season, ${one(f.secondHalf)} in the second.` },
-  { key: 'late-bloomer', name: 'The Late Bloomer', icon: '🌱', field: 'Literature',
+  { key: 'late-bloomer', name: 'The Late Bloomer', field: 'Literature',
     tagline: 'Took a while to warm up. Then really warmed up.',
     value: (f) => f.secondHalf - f.firstHalf, ok: (f) => f.secondHalf > f.firstHalf,
     reason: (f) => `${one(f.firstHalf)} points a round in the first half of the season, ${one(f.secondHalf)} in the second.` },
-  { key: 'curator', name: 'The Curator', icon: '🖼️', field: 'Art',
+  { key: 'curator', name: 'The Curator', field: 'Art',
     tagline: 'Picky with points. Like a gallery, not every song makes the wall.',
     value: (f) => f.zeroShare,
     reason: (f) => `Each round, about ${Math.round(f.zerosPerRound)} songs got no points at all from them: ${pct(f.zeroShare)} of the songs they could vote for.` },
-  { key: 'unreliable', name: 'The Unreliable Narrator', icon: '📖', field: 'Literature',
+  { key: 'unreliable', name: 'The Unreliable Narrator', field: 'Literature',
     tagline: 'Brilliant company, but don’t count on the ballot.',
     value: (f) => f.penalties, ok: (f) => f.penalties >= 2, reason: (f) => `${plural(f.penalties, 'missed vote')} across the season.` },
-  { key: 'soloist', name: 'The Soloist', icon: '🎻', field: 'Music',
+  { key: 'soloist', name: 'The Soloist', field: 'Music',
     tagline: 'One song a week gets the lot.',
     value: (f) => f.topShare, reason: (f) => `${pct(f.topShare)} of their points go to their favourite song each round.` },
-  { key: 'ensemble', name: 'The Ensemble Player', icon: '🎺', field: 'Music',
+  { key: 'ensemble', name: 'The Ensemble Player', field: 'Music',
     tagline: 'Shares the spotlight around.',
     value: (f) => f.songsPerRound, reason: (f) => `Points spread over ${one(f.songsPerRound)} songs a round.` },
-  { key: 'avant-garde', name: 'The Avant-Gardist', icon: '🎨', field: 'Art',
+  { key: 'avant-garde', name: 'The Avant-Gardist', field: 'Art',
     tagline: 'Loves the songs the rest of the room skipped.',
     value: (f) => f.backedRank, reason: (f) => `The songs they give points to finish ${ordinal(Math.round(f.backedRank))} on average.` },
-  { key: 'stadium', name: 'The Stadium Act', icon: '🏟️', field: 'Music',
+  { key: 'stadium', name: 'The Stadium Act', field: 'Music',
     tagline: 'Something for everyone in the crowd.',
     value: (f) => f.votersPerSong, reason: (f) => `${one(f.votersPerSong)} voters per song on average.` },
-  { key: 'cult-hero', name: 'The Cult Hero', icon: '🕯️', field: 'Film',
+  { key: 'cult-hero', name: 'The Cult Hero', field: 'Film',
     tagline: 'Fewer fans, bigger fans.',
     value: (f) => f.pointsPerVoter, reason: (f) => `${one(f.pointsPerVoter)} points from each voter who backs them.` },
-  { key: 'marathon', name: 'The Marathon Runner', icon: '🏃', field: 'Sport',
+  { key: 'marathon', name: 'The Marathon Runner', field: 'Sport',
     tagline: 'Every round, every ballot, no excuses.',
     value: () => 0, ok: (f) => f.played === f.rounds && f.penalties === 0, reason: (f) => `A song and a vote in all ${f.rounds} rounds.` },
   // Part-timers
-  { key: 'guest-star', name: 'The Guest Star', icon: '🌟', field: 'Television', part: true,
+  { key: 'guest-star', name: 'The Guest Star', field: 'Television', part: true,
     tagline: 'Dropped in, stole a few scenes, moved on.',
     value: (f) => f.wins / f.played, reason: (f) => `${plural(f.wins, 'win')} in ${plural(f.played, 'round')}.` },
-  { key: 'cameo', name: 'The Cameo', icon: '🎬', field: 'Film', part: true,
+  { key: 'cameo', name: 'The Cameo', field: 'Film', part: true,
     tagline: 'Blink and you’d miss them.',
     value: (f) => -f.played, reason: (f) => `${plural(f.played, 'round')} played.` },
 ];
 
 /** Used when nothing fits: shared, never matched on numbers. */
 export const FALLBACK = {
-  key: 'session', name: 'The Session Musician', icon: '🎸', field: 'Music',
+  key: 'session', name: 'The Session Musician', field: 'Music',
   tagline: 'Always there, rarely the frontman.', reason: (f) => `${f.played} rounds, ${one(f.avg)} points a round.`,
 };
 
@@ -136,7 +136,7 @@ export function archetypeFeatures(model) {
 
 /**
  * Assign one archetype per player.
- * @returns {Map<string, {key, name, icon, field, tagline, reason, lansbury: {character, title, year, why}, z}>}
+ * @returns {Map<string, {key, name, field, tagline, reason, lansbury: {character, title, year, why}, z}>}
  */
 export function archetypes(model) {
   const features = archetypeFeatures(model).filter((f) => f.played > 0);
@@ -162,7 +162,7 @@ export function archetypes(model) {
   const used = new Set();
   for (const { a, f, z } of candidates) {
     if (out.has(f.player) || used.has(a.key)) continue;
-    out.set(f.player, { key: a.key, name: a.name, icon: a.icon, field: a.field, tagline: a.tagline, reason: a.reason(f), lansbury: CHARACTERS[a.key], z });
+    out.set(f.player, { key: a.key, name: a.name, field: a.field, tagline: a.tagline, reason: a.reason(f), lansbury: CHARACTERS[a.key], z });
     used.add(a.key);
   }
   for (const f of features) {

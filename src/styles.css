@@ -318,7 +318,8 @@ select.select {
 }
 
 /* ---------------------------------------------------------------- heatmap */
-.heatmap-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
+/* relative, so the hidden labels in the cells scroll with the table instead of widening the page */
+.heatmap-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 calc(-1 * var(--gutter)); padding: 0 var(--gutter); }
 table.heatmap { border-collapse: separate; border-spacing: 2px; font-family: var(--sans); font-size: 12px; margin: 0 auto 0 0; }
 .heatmap th { font-weight: 600; color: var(--ink); }
 .heatmap thead th { height: 96px; vertical-align: bottom; padding: 0; width: 34px; max-width: 34px; }
@@ -369,7 +370,6 @@ table.heatmap { border-collapse: separate; border-spacing: 2px; font-family: var
 .profile__name .swatch { width: 16px; height: 16px; }
 .profile__sub { font-family: var(--sans); font-size: 14px; color: var(--ink-2); margin: 0; }
 .archetype { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0 12px 12px; margin: 0; border-left: 4px solid var(--who); border-bottom: 1px solid var(--hair); }
-.archetype__icon { font-size: 2rem; line-height: 1; }
 .archetype p { margin: 0; }
 .archetype__label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
 .archetype__name { font-family: var(--display); font-weight: 900; font-size: 1.5rem; line-height: 1.15; }
@@ -485,7 +485,6 @@ details.all-songs summary { cursor: pointer; font-family: var(--sans); font-weig
 .lineup__card { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0 12px 10px; border-left: 3px solid var(--who); border-bottom: 1px solid var(--hair); margin-bottom: 10px; }
 .lineup__card p { margin: 0; }
 .lineup__card--key { --who: var(--hair); background: var(--paper-2); padding-right: 10px; }
-.lineup__icon { font-size: 1.6rem; line-height: 1.1; }
 .lineup__who { font-family: var(--sans); font-size: 13px; font-weight: 600; }
 .lineup__who a { text-decoration: none; color: inherit; }
 .lineup__who a:hover .name { text-decoration: underline; }
@@ -646,6 +645,18 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .whatif thead th { letter-spacing: .02em; }
   .whatif .whatif__full { padding-left: 5px; }
 }
+
+/* Archetype sprites: 16×16 pixels, so sizes are multiples of 16. The tile is dark in every theme. */
+.sprite {
+  flex: none; display: block; padding: 3px; background: var(--who, var(--hair)); line-height: 0;
+  clip-path: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+}
+.sprite svg { width: 48px; height: 48px; padding: 0; box-sizing: content-box; border: 4px solid #2b2c5e; background: #2b2c5e; }
+.archetype .sprite svg { width: 64px; height: 64px; }
+@media (prefers-reduced-motion: no-preference) {
+  .lineup__card:hover .sprite path, .archetype:hover .sprite path { animation: sprite-hop 0.5s steps(1) infinite; }
+}
+@keyframes sprite-hop { 50% { transform: translateY(-1px); } }
 
 /* Angela Lansbury Character Synchronicity, on the Line-Up cards and profiles */
 .synchro { margin-top: 8px; padding-top: 7px; border-top: 1px dotted var(--hair); }
