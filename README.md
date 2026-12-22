@@ -89,13 +89,13 @@ jonnyleslie89,Another Name,
 
 - `Player` must match the username in the other files exactly.
 - `Display name` is shown everywhere instead of the username. Leave it blank to keep the username.
-- `Colour` is optional: a hex colour such as `#1f6fd1` used in both light and dark mode. Leave it blank to keep the default palette.
+- `Colour` is optional: a hex colour such as `#1f6fd1` used in every theme. Leave it blank to keep the default palette.
 
 Anyone not listed keeps their username.
 
 ### Player colours
 
-Each player keeps one colour on every chart. Colours are assigned from an 11-colour palette in alphabetical order of username (`src/theme/colours.js`), so they don't change when the standings do. Light and dark mode each have their own step of every hue. The palette order was checked with a colour-blindness simulator: neighbouring colours stay distinct and every colour has at least 3:1 contrast on the page. No 11-colour palette can keep *every* pair distinct for colour-blind readers, so charts never rely on colour alone. Lines are labelled by name, the race has a table beside it, and tapping a name highlights that player.
+Each player keeps one colour on every chart. Colours are assigned from an 11-colour palette in alphabetical order of username (`src/theme/colours.js`), so they don't change when the standings do. Light, dark and Acid Jazz each have their own step of every hue. The palette order was checked with a colour-blindness simulator: neighbouring colours stay distinct and every colour has at least 3:1 contrast on the page. No 11-colour palette can keep *every* pair distinct for colour-blind readers, so charts never rely on colour alone. Lines are labelled by name, the race has a table beside it, and tapping a name highlights that player.
 
 ## Deploying to GitHub Pages
 
@@ -108,6 +108,10 @@ The workflow in `.github/workflows/pages.yml` runs the tests, builds the site an
 
 The site will be at `https://<your-username>.github.io/<repo-name>/`. It uses relative paths, so it works under any repository name or a custom domain without config changes. Deep links such as `#rounds/23` and `#players/bewm2` can be shared in the group chat.
 
+## Themes
+
+The button in the nav cycles Auto (follows the device), Light, Dark and Acid Jazz, and remembers the choice. Acid Jazz lives in `src/theme/acid-jazz.css`: each section gets its own ground colour, and the warped record in the masthead is drawn by `src/theme/groove.js`. The record spins down and stops in under five seconds, or stays still for anyone who has reduced motion switched on. `tests/theme.test.js` checks that player colours and text stay readable on every section's ground.
+
 ## Project layout
 
 ```
@@ -115,7 +119,7 @@ data/                 CSVs (read at runtime, copied into the build)
 src/data/             parsing, model, validation, stats and awards: no DOM, tested in Node
 src/charts/           race chart
 src/sections/         one module per page section
-src/theme/            player colours and light/dark toggle
+src/theme/            player colours, the theme toggle and the Acid Jazz theme
 src/styles.css        the broadsheet look
 tests/                validation and stats tests (Vitest)
 vite.config.js        serves/copies data/ and sets a relative base path

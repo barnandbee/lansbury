@@ -1,0 +1,157 @@
+/* Acid Jazz: the fourth stop on the theme toggle.
+   Each section is its own record sleeve, one colour running into the next. Section grounds stay
+   dark enough for every player colour to keep 3:1 contrast (tests/theme.test.js checks). */
+
+:root[data-theme="acid"] {
+  color-scheme: dark;
+  --plum: #2f0a45;
+  --sun: #ffb000;
+  --paper: var(--plum);
+  --ink: #fff1cf;
+  --rule: #fff1cf;
+  --pop: #d4f534;
+  --pop-ink: #22063a;
+  --extrude: #d81b72;
+  --accent: #ffb3a1;
+  --accent-soft: #5a0f2b;
+  --good: #9df5a8;
+  --focus: #ffffff;
+  --seq-lo: #30229a;
+  --seq-hi: #ff7ac8;
+  --seq-ink-hi: #14072b;
+
+  --serif: 'Sansita', 'Trebuchet MS', sans-serif;
+  --display: 'Spicy Rice', 'Cooper Black', 'Sansita', serif;
+  --label: 'Londrina Solid', 'Oswald', 'Arial Narrow', sans-serif;
+
+  /* The melting edge between sections. */
+  --drip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 48' preserveAspectRatio='none'%3E%3Cpath d='M0 0H480V16C455 16 452 40 425 40S400 14 372 14S345 30 320 30S292 10 262 10S232 46 202 46S172 16 142 16S114 28 92 28S62 8 40 8S18 16 0 16Z'/%3E%3C/svg%3E");
+  font-synthesis: none;
+}
+/* Tokens derived from a ground have to be worked out again on each section. */
+[data-theme="acid"], [data-theme="acid"] :is(.front, .section, .colophon) {
+  --paper-2: color-mix(in oklab, var(--ink) 11%, var(--paper));
+  --ink-2: color-mix(in oklab, var(--ink) 82%, var(--paper));
+  --ink-3: color-mix(in oklab, var(--ink) 62%, var(--paper));
+  --hair: color-mix(in oklab, var(--pop) 38%, var(--paper));
+  --grid: color-mix(in oklab, var(--ink) 20%, var(--paper));
+  --axis: color-mix(in oklab, var(--ink) 45%, var(--paper));
+}
+
+/* ---- grounds: --paper is the section, --above is what melts into it */
+[data-theme="acid"] .front    { --above: var(--plum); --paper: var(--sun); --ink: #2f0a45; --pop: #2f0a45; --rule: #2f0a45; --focus: #2f0a45; }
+[data-theme="acid"] #race     { --spin: 35deg; --above: var(--sun);  --paper: #07403d; --pop: #d4f534; --extrude: #d81b72; }
+[data-theme="acid"] #rounds   { --spin: 80deg; --above: #07403d; --paper: #5a0f2b; --pop: #ffd21a; --extrude: #f04a00; }
+[data-theme="acid"] #votes    { --spin: 160deg; --above: #5a0f2b; --paper: #23167a; --pop: #ff9ad2; --extrude: #d0320a; }
+[data-theme="acid"] #players  { --spin: 20deg; --above: #23167a; --paper: #33400a; --pop: #ffd21a; --extrude: #c2185b; }
+[data-theme="acid"] #awards   { --spin: 100deg; --above: #33400a; --paper: #5c2206; --pop: #5ff0da; --extrude: #a3126a; }
+[data-theme="acid"] #archive  { --spin: 200deg; --above: #5c2206; --paper: #4c0f57; --pop: #d4f534; --extrude: #e23d00; }
+[data-theme="acid"] #lair     { --spin: 60deg; --above: #4c0f57; --paper: #053b57; --pop: #ffb35c; --extrude: #b3126f; }
+[data-theme="acid"] .colophon { --above: #053b57; --paper: #ff7ab8; --ink: #2f0a45; --pop: #2f0a45; --focus: #2f0a45; }
+
+[data-theme="acid"], [data-theme="acid"] body { overflow-x: clip; }
+[data-theme="acid"] main { padding-bottom: 0; }
+[data-theme="acid"] :is(.front, .section, .colophon) {
+  position: relative; isolation: isolate; border: 0; color: var(--ink);
+  padding-top: 84px; padding-bottom: 44px;
+  background: var(--paper);
+  border-image: conic-gradient(var(--paper) 0 0) fill 0 / 0 / 0 100vw; /* full bleed without a wrapper */
+}
+[data-theme="acid"] :is(.front, .section, .colophon)::before {
+  content: ''; position: absolute; z-index: -1; top: -1px; left: 50%; width: 100vw; height: 48px; margin-left: -50vw;
+  background: var(--above); pointer-events: none;
+  -webkit-mask: var(--drip) 0 0 / 480px 48px repeat-x; mask: var(--drip) 0 0 / 480px 48px repeat-x;
+}
+/* A faint warped record in the corner of each section. */
+[data-theme="acid"] :is(.front, .section)::after {
+  content: ''; position: absolute; z-index: -1; top: 30px; right: -130px; width: 400px; height: 400px;
+  background: var(--pop); opacity: 0.15; rotate: var(--spin, 0deg); pointer-events: none;
+  -webkit-mask: var(--groove, none) center / contain no-repeat; mask: var(--groove, none) center / contain no-repeat;
+}
+
+/* ---- masthead */
+[data-theme="acid"] .masthead { position: relative; overflow: hidden; padding: 14px 0 0; background: #ff4f9a; }
+.groove { display: none; }
+[data-theme="acid"] .groove { display: block; }
+.groove__record {
+  position: absolute; left: 50%; top: 50%; width: max(128vw, 1150px); max-width: none; aspect-ratio: 1;
+  translate: -50% -50%; will-change: rotate;
+  animation: groove-spin 4.8s cubic-bezier(0.12, 0.7, 0.2, 1) 1; /* runs down and stops, under five seconds */
+}
+@keyframes groove-spin { from { rotate: -300deg; } to { rotate: 0deg; } }
+@media (prefers-reduced-motion: reduce) { .groove__record { animation: none; } }
+[data-theme="acid"] .masthead__inner { position: relative; }
+[data-theme="acid"] .masthead__ears span {
+  background: var(--plum); color: var(--ink); border-radius: 999px; padding: 3px 12px;
+  font-family: var(--label); font-size: 14px; letter-spacing: 0.05em;
+}
+[data-theme="acid"] .masthead__title {
+  margin: 34px 0 40px; font-weight: 400; font-size: clamp(3.3rem, 12.5vw, 8.6rem); line-height: 0.86; letter-spacing: 0;
+  color: var(--ink); filter: url(#groove-melt);
+  text-shadow:
+    3px 0 0 var(--plum), -3px 0 0 var(--plum), 0 3px 0 var(--plum), 0 -3px 0 var(--plum),
+    2px 2px 0 var(--plum), -2px 2px 0 var(--plum), 2px -2px 0 var(--plum), -2px -2px 0 var(--plum),
+    5px 5px 0 var(--plum), 7px 7px 0 var(--plum), 9px 9px 0 var(--plum), 11px 11px 0 var(--plum);
+}
+[data-theme="acid"] .masthead__dateline {
+  width: fit-content; max-width: 100%; margin: 0 auto 18px; border: 0; border-radius: 999px; padding: 6px 18px;
+  background: var(--plum); color: var(--pop); font-family: var(--label); font-size: 16px; letter-spacing: 0.04em; line-height: 1.25;
+}
+
+/* ---- nav */
+[data-theme="acid"] .sitenav { border-bottom: 0; }
+[data-theme="acid"] .sitenav__list { padding: 6px 0; }
+[data-theme="acid"] .sitenav__list a {
+  border-bottom: 0; border-radius: 999px; padding: 7px 13px; font-family: var(--label); font-size: 17px; font-weight: 400; letter-spacing: 0.03em;
+}
+[data-theme="acid"] .sitenav__list a[aria-current="true"] { background: var(--pop); color: var(--pop-ink); }
+[data-theme="acid"] .theme-toggle { border-color: var(--pop); color: var(--pop); font-family: var(--label); font-size: 15px; letter-spacing: 0.02em; }
+[data-theme="acid"] .theme-toggle:hover { background: var(--pop); color: var(--pop-ink); }
+
+/* ---- headings and labels */
+[data-theme="acid"] :is(.kicker, h4, .tile__label, .stat__label, .archetype__label, .commentary__head, .lair-facts dt, .whatif thead th, .archive th) {
+  font-family: var(--label) !important; font-weight: 400 !important; letter-spacing: 0.05em; color: var(--ink);
+}
+[data-theme="acid"] .kicker { font-size: 20px; color: var(--ink); }
+[data-theme="acid"] :is(h4, .tile__label, .stat__label, .archetype__label, .commentary__head, .lair-facts dt) { font-size: 16px !important; line-height: 1.2; }
+[data-theme="acid"] .section__title {
+  font-weight: 400; font-size: clamp(2.7rem, 8vw, 4.6rem); line-height: 0.95; margin: 2px 0 16px; color: var(--pop);
+  text-shadow: 2px 2px 0 var(--extrude), 4px 4px 0 var(--extrude), 6px 6px 0 color-mix(in oklab, #000 45%, var(--paper));
+  text-wrap: balance;
+}
+[data-theme="acid"] .front__headline { font-weight: 400; font-size: clamp(2.8rem, 9vw, 5.4rem); line-height: 0.95; }
+[data-theme="acid"] :is(h3, .tile__value, .stat__value, .profile__name, .round-head__title, .archetype__name, .award__title, .lineup__title, .lineup__name, .song__rank, .lair-facts dd, .word-list__rank, .whatif__pos, .podium__block, .attendance__num) { font-weight: 400; }
+[data-theme="acid"] :is(h3, .round-head__title, .archetype__name, .award__title, .lineup__title, .profile__name) { color: var(--pop); }
+[data-theme="acid"] :is(h3, .award__title) { font-size: 1.75rem; line-height: 1.05; }
+[data-theme="acid"] .lineup__name { font-size: 1.45rem; }
+[data-theme="acid"] .round-head__title { font-size: clamp(1.9rem, 5.5vw, 2.8rem); }
+[data-theme="acid"] .profile__name { font-size: clamp(2.6rem, 9vw, 4.4rem); }
+[data-theme="acid"] :is(.tile__value, .stat__value) { font-size: 2.3rem; }
+[data-theme="acid"] .tile__value--name { font-size: 1.75rem; }
+
+/* ---- controls */
+[data-theme="acid"] :is(.segmented, .btn, select.select, .archive-tools input[type="search"]) { border-radius: 999px; border-width: 2px; }
+[data-theme="acid"] :is(.segmented button, .chip)[aria-pressed="true"],
+[data-theme="acid"] .btn--solid { background: var(--pop); color: var(--pop-ink); border-color: var(--pop); }
+[data-theme="acid"] .slider input[type="range"] { accent-color: var(--pop); }
+[data-theme="acid"] :is(.callout, .season-player iframe) { border-radius: 14px; }
+[data-theme="acid"] .cell { border-radius: 10px; }
+
+/* ---- marks that are plain ink on paper elsewhere */
+[data-theme="acid"] .podium:not(.podium--medals) .podium__block { background: var(--pop); color: var(--pop-ink); opacity: 1; }
+[data-theme="acid"] .podium__block { border-radius: 16px 16px 0 0; }
+[data-theme="acid"] :is(.word-list__bar span, .letter-strip__item.is-most .letter-strip__bar span) { background: var(--pop); }
+[data-theme="acid"] .podium--medals .podium__block { font-family: var(--sans); }
+@media (max-width: 560px) {
+  /* The melt filter blurs small type, so phones get a crisp, tilted title instead. */
+  [data-theme="acid"] .masthead__title {
+    filter: none; rotate: -4deg; font-size: 15vw; margin: 30px 0 34px;
+    text-shadow:
+      2px 0 0 var(--plum), -2px 0 0 var(--plum), 0 2px 0 var(--plum), 0 -2px 0 var(--plum),
+      2px 2px 0 var(--plum), -2px 2px 0 var(--plum), 2px -2px 0 var(--plum), -2px -2px 0 var(--plum),
+      4px 4px 0 var(--plum), 6px 6px 0 var(--plum);
+  }
+  [data-theme="acid"] .masthead__dateline { font-size: 14px; border-radius: 18px; text-wrap: balance; }
+  [data-theme="acid"] .theme-toggle { font-size: 13px; }
+  [data-theme="acid"] :is(.front, .section)::after { width: 300px; height: 300px; right: -150px; }
+}

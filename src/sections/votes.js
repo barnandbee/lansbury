@@ -11,7 +11,7 @@ export function renderVotes(model) {
     id: 'votes',
     kicker: 'Section C · Who Votes for Whom',
     title: 'Friends, rivals and the points between them',
-    standfirst: 'Each row is a voter and each column a submitter. Darker means more points. Switch to “per round” to allow for people who left early or missed weeks, or to the network to see the points as cables running between players. Tap a square or a cable to see the songs behind it.',
+    standfirst: 'Each row is a voter and each column a submitter. Stronger colour means more points. Switch to “per round” to allow for people who left early or missed weeks, or to the network to see the points as cables running between players. Tap a square or a cable to see the songs behind it.',
   });
   const m = voteMatrix(model);
   if (!m.cells.length) {

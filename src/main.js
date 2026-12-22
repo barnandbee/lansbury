@@ -4,7 +4,14 @@ import '@fontsource/playfair-display/700.css';
 import '@fontsource/playfair-display/900.css';
 import '@fontsource/oswald/500.css';
 import '@fontsource-variable/libre-franklin';
+import '@fontsource/spicy-rice/400.css';
+import '@fontsource/londrina-solid/400.css';
+import '@fontsource/sansita/400.css';
+import '@fontsource/sansita/400-italic.css';
+import '@fontsource/sansita/700.css';
+import '@fontsource/sansita/700-italic.css';
 import './styles.css';
+import './theme/acid-jazz.css';
 
 import { loadModel } from './data/load.js';
 import { checkConsistency } from './data/validate.js';
