@@ -2,7 +2,7 @@
 import { el, svg } from '../util/dom.js';
 import { computeAwards } from '../data/awards.js';
 import { archetypes } from '../data/archetypes.js';
-import { sectionShell, playerTag, spotifyLink, synchronicity, sprite, badge, roundHref, roundName } from './common.js';
+import { sectionShell, playerTag, spotifyLink, synchronicity, sprite, badge, medal, roundHref, roundName } from './common.js';
 import { colourVar } from '../theme/colours.js';
 
 export function renderAwards(model) {
@@ -168,7 +168,6 @@ function attendanceRings(model, a) {
 const PLACE = ['1st', '2nd', '3rd'];
 
 /** Top three on a podium. The list stays in 1-2-3 order for screen readers; CSS puts 1st in the middle. */
-const MEDAL = ['🥇', '🥈', '🥉'];
 const MEDAL_NAME = ['Gold', 'Silver', 'Bronze'];
 
 function podium(model, a) {
@@ -183,7 +182,7 @@ function podium(model, a) {
         e.player ? el('p', { class: 'podium__who' }, playerTag(model, e.player)) : null,
         e.song ? el('p', { class: 'podium__meta' }, el('a', { href: roundHref(model, e.song) }, roundName(model, e.song))) : null))),
       el('p', { class: 'podium__figure' }, step.entries[0].figure),
-      el('div', { class: 'podium__block', 'aria-hidden': 'true' }, `${joint ? '=' : ''}${a.medals ? MEDAL[step.place - 1] : step.place}`),
+      el('div', { class: 'podium__block', 'aria-hidden': 'true' }, joint ? '=' : '', a.medals ? medal(step.place) : String(step.place)),
       el('span', { class: 'visually-hidden' }, a.medals
         ? `${joint ? 'Joint ' : ''}${MEDAL_NAME[step.place - 1]} medal`
         : `${joint ? 'Joint ' : ''}${PLACE[step.place - 1]} place`)));

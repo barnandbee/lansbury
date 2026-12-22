@@ -489,3 +489,57 @@ export function drawBadge(key) {
     return c === '.' ? null : metal[c] || colours[c] || PIXELS[c];
   }));
 }
+
+/** Podium medals, 16×16: a ribbon and a numbered disc. 'l' and 'L' are the light and dark of the metal. */
+const MEDAL_RIBBON = `
+.rrw........wbb.
+.rrrw......wbbb.
+..rrrw....wbbb..
+...rrrw..wbbb...
+....rrrwwbbb....`;
+const MEDAL_ROWS = {
+  1: `
+.....kkkkkk.....
+...kkllllllkk...
+..kllwkklllllk..
+..klwkkkllllLk..
+.kllllkkllllLLk.
+.kllllkkllllLLk.
+.kllllkkllllLLk.
+..kllkkkklllLk..
+..kllllllllLLk..
+...kkLLLLLLkk...
+.....kkkkkk.....`,
+  2: `
+.....kkkkkk.....
+...kkllllllkk...
+..kllkkkkllllk..
+..klkkllkkllLk..
+.kllllllkkllLLk.
+.kllllkkkllLLLk.
+.klllkkllllLLLk.
+..klkkkkkkllLk..
+..kllllllllLLk..
+...kkLLLLLLkk...
+.....kkkkkk.....`,
+  3: `
+.....kkkkkk.....
+...kkllllllkk...
+..kllkkkkllllk..
+..klkkllkkllLk..
+.kllllkkkllLLLk.
+.kllllllkkllLLk.
+.klkkllkkklLLLk.
+..kllkkkkkllLk..
+..kllllllllLLk..
+...kkLLLLLLkk...
+.....kkkkkk.....`,
+};
+const METAL = { 1: ['y', 'Y'], 2: ['w', 'g'], 3: ['o', 't'] };
+
+/** A podium medal as rows of colours, for places 1 to 3. */
+export function drawMedal(place) {
+  const [light, dark] = METAL[place];
+  return grid(MEDAL_RIBBON + MEDAL_ROWS[place]).map((row) => [...row].map((c) => (
+    c === '.' ? null : PIXELS[{ l: light, L: dark }[c] || c])));
+}

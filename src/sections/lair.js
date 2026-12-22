@@ -5,6 +5,7 @@ import { titleWords, initials, zerosGiven, winGaps, withoutPenalties, pointsPerV
 import { colourVar } from '../theme/colours.js';
 import { sectionShell, playerTag, songRef } from './common.js';
 import { renderScrabble } from './scrabble.js';
+import { renderClues } from './clues.js';
 
 const list = (items) => items.map((d) => `${d.letter} (${num(d.count)})`).join(', ');
 const joinAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -126,7 +127,7 @@ export function renderLair(model) {
     el('p', { class: 'lair-foot' }, `A vote is anyone who gave the song at least a point. Everyone has ${model.ballotPoints} to hand out each round.`));
 
   body.append(el('div', { class: 'lair' }, wordsCard(model), zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard,
-    model.languages.length ? languagesCard(model) : null, renderScrabble(model)));
+    model.languages.length ? languagesCard(model) : null, renderScrabble(model), renderClues(model)));
   return { node };
 }
 

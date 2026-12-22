@@ -11,6 +11,7 @@ import { sectionShell, playerTag, spotifyLink, sprite, mastheadBlock } from './c
 import { awardGrid } from './awards.js';
 import { wordsCard, languagesCard } from './lair.js';
 import { renderScrabble } from './scrabble.js';
+import { renderClues } from './clues.js';
 
 const joinAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const share = (x) => `${(x * 100).toFixed(1)}%`;
@@ -492,6 +493,7 @@ function renderRecords({ at, roundLink }) {
   body.append(el('div', { class: 'lair' },
     card('Hot Streaks', 'Most round wins in a row. Only runs of two or more.', r.winning.filter((d) => d.length > 1), (d) => d.length, 'wins'),
     card('Waiting for a Number Two', 'The longest wait each player has had between two wins, in rounds.', r.waits, (d) => d.gap, 'rounds'),
-    wordsCard(titles), titles.languages.length ? languagesCard(titles) : null, renderScrabble(titles)));
+    wordsCard(titles), titles.languages.length ? languagesCard(titles) : null, renderScrabble(titles),
+    renderClues(at, { submissions: at.entries, cases: at.editions.map(({ season, model }) => ({ season, submissions: model.submissions })) })));
   return { node };
 }

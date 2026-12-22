@@ -1,7 +1,7 @@
 // Small building blocks shared by the sections.
 import { el, svg } from '../util/dom.js';
 import { SPRITES, PIXELS } from '../data/sprites.js';
-import { drawBadge } from '../data/badges.js';
+import { drawBadge, drawMedal } from '../data/badges.js';
 import { colourVar } from '../theme/colours.js';
 
 export function sectionShell({ id, kicker, title, standfirst }) {
@@ -73,10 +73,16 @@ function pixelArt(rows) {
     [...paths].map(([fill, d]) => svg('path', { d, fill })));
 }
 
+/** Rows of colour letters from sprites.js as SVG. */
+export const pixels = (rows) => pixelArt(rows.map((r) => [...r].map((c) => PIXELS[c])));
+
+/** A gold, silver or bronze medal for places 1 to 3. */
+export const medal = (place) => el('span', { class: 'podium__medal' }, pixelArt(drawMedal(place)));
+
 /** An archetype's pixel sprite in a game-inventory tile. Decorative: the name is always beside it. */
 export function sprite(key) {
   const rows = SPRITES[key];
-  return rows ? el('span', { class: 'sprite', 'aria-hidden': 'true' }, pixelArt(rows.map((r) => [...r].map((c) => PIXELS[c])))) : null;
+  return rows ? el('span', { class: 'sprite', 'aria-hidden': 'true' }, pixels(rows)) : null;
 }
 
 /** An award's pixel badge. Decorative too. */
