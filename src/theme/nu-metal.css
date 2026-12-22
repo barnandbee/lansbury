@@ -82,6 +82,7 @@
 [data-theme="metal"] .tile__value--name { font-size: 1.9rem; }
 /* The distressed face breaks up at small sizes, so little numbers use the plain condensed one. */
 [data-theme="metal"] :is(.song__rank, .word-list__rank, .scrabble__total, .scrabble__list *, .lair-facts dd, .tally__figure, .whatif__pos, .attendance__num) { font-family: var(--label); font-weight: 500; }
+[data-theme="metal"] .clue-nav .segmented button { padding-top: 5px; font-size: 18px; }
 [data-theme="metal"] .clue-verdict__line { font-family: var(--label); font-weight: 500; font-size: clamp(1.7rem, 6vw, 2.3rem); line-height: 1; }
 [data-theme="metal"] .standfirst { font-style: normal; }
 

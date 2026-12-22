@@ -222,7 +222,7 @@ main:focus { outline: none; }
 .section__title { font-family: var(--display); font-weight: 700; font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.08; margin: 0 0 8px; }
 .standfirst { font-size: 1.08rem; font-style: italic; color: var(--ink-2); margin: 0 0 20px; max-width: 46em; }
 h3 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; line-height: 1.2; margin: 0 0 6px; }
-h4 { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin: 0 0 8px; color: var(--ink-2); }
+h4 { font-family: var(--label); font-size: 14px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; margin: 0 0 8px; color: var(--ink-2); }
 
 .notice {
   margin: 16px 0 0; padding: 10px 14px; border: 1px solid var(--accent); background: var(--accent-soft);
@@ -244,7 +244,7 @@ h4 { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing
 .tile + .tile { padding-left: 14px; border-left: 1px solid var(--hair); }
 @media (max-width: 639px) { .tile:nth-child(2n + 1) { border-left: 0; padding-left: 0; } }
 @media (min-width: 640px) and (max-width: 1099px) { .tile:nth-child(3n + 1) { border-left: 0; padding-left: 0; } }
-.tile__label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
+.tile__label { font-family: var(--label); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
 .tile__value { font-family: var(--display); font-weight: 700; font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.1; margin: 4px 0 2px; overflow-wrap: anywhere; }
 .tile__value--name { font-size: clamp(1.3rem, 3.6vw, 1.6rem); padding-top: 0.25em; }
 .tile__note { font-size: 14px; color: var(--ink-2); margin: 0; }
@@ -337,7 +337,7 @@ select.select {
 .round-head__meta { font-family: var(--sans); font-size: 13px; color: var(--ink-2); display: grid; gap: 6px; align-content: start; }
 .round-head__meta p { margin: 0; }
 .commentary { margin: 0 0 16px; padding: 8px 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--hair); }
-.commentary__head { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.commentary__head { font-family: var(--label); font-size: 13.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; padding: 4px 0; }
 .commentary__head::-webkit-details-marker { display: none; }
 .commentary__head::after { content: 'Show ▾'; margin-left: auto; letter-spacing: .06em; font-weight: 600; }
 .commentary[open] > .commentary__head::after { content: 'Hide ▴'; }
@@ -440,7 +440,7 @@ table.heatmap { border-collapse: separate; border-spacing: 2px; font-family: var
 .profile__sub { font-family: var(--sans); font-size: 14px; color: var(--ink-2); margin: 0; }
 .archetype { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0 12px 12px; margin: 0; border-left: 4px solid var(--who); border-bottom: 1px solid var(--hair); }
 .archetype p { margin: 0; }
-.archetype__label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.archetype__label { font-family: var(--label); font-size: 13.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
 .archetype__name { font-family: var(--display); font-weight: 900; font-size: 1.5rem; line-height: 1.15; }
 .archetype__tagline { font-style: italic; }
 .archetype__reason { font-family: var(--sans); font-size: 13px; color: var(--ink-2); margin-top: 2px !important; }
@@ -449,7 +449,7 @@ table.heatmap { border-collapse: separate; border-spacing: 2px; font-family: var
 .stats .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (min-width: 960px) { .stats .stat:last-child:nth-child(odd) { grid-column: auto; } }
 .stat { padding: 10px 10px 12px 0; border-bottom: 1px solid var(--hair); }
-.stat__label { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
+.stat__label { font-family: var(--label); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
 .stat__value { font-family: var(--display); font-weight: 700; font-size: 1.7rem; line-height: 1.15; margin: 2px 0 0; }
 .stat__note { font-size: 13px; color: var(--ink-2); margin: 0; }
 .columns { display: grid; gap: 24px; }
@@ -594,11 +594,12 @@ details.all-songs summary { cursor: pointer; font-family: var(--sans); font-weig
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-top: 2px solid var(--ink); }
 table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .archive th, .archive td { padding: 8px 8px; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
-.archive th { font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; position: sticky; top: 0; background: var(--paper); }
+.archive th { font-family: var(--label); font-size: 13.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; position: sticky; top: 0; background: var(--paper); }
 .archive th button { background: none; border: 0; padding: 4px 0; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; display: inline-flex; gap: 4px; align-items: center; }
 .archive th button .arrow { color: var(--ink-3); font-size: 10px; }
 .archive th[aria-sort="ascending"] .arrow, .archive th[aria-sort="descending"] .arrow { color: var(--ink); }
-.archive td.num, .archive th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--sans); }
+.archive td.num, .archive th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.archive td.num { font-family: var(--sans); }
 .archive td.rd { font-family: var(--sans); white-space: nowrap; }
 .archive .track { font-weight: 600; }
 .archive .theme-col { color: var(--ink-2); font-size: 13.5px; max-width: 16em; }
@@ -640,7 +641,7 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .table-scroll { overflow-x: auto; }
 .whatif { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 13.5px; }
 .whatif th, .whatif td { padding: 5px 6px; border-bottom: 1px dotted var(--hair); text-align: left; }
-.whatif thead th { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1px solid var(--ink); }
+.whatif thead th { font-family: var(--label); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); border-bottom: 1px solid var(--ink); }
 .whatif tbody th { font-weight: 600; }
 .whatif .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .whatif th:first-child, .whatif td:first-child { padding-left: 0; }
@@ -674,7 +675,7 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .tally__figure { font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 .tally--languages .tally__figure { font-size: 1.1rem; }
 .lair-facts { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 4px 22px; margin: 0 0 14px; }
-.lair-facts dt { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.lair-facts dt { font-family: var(--label); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
 .lair-facts dd { margin: 2px 0 0; font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.15; font-variant-numeric: lining-nums; }
 .letter-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(27, minmax(0, 1fr)); gap: 2px; align-items: end; }
 .letter-strip__item { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
@@ -736,7 +737,7 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .clue-verdict__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 104px)); justify-content: center; gap: 10px; }
 .clue-card { display: flex; flex-direction: column; min-height: 118px; background: #fbf1d9; color: #1b1b36; border: 2px solid #1b1b36; }
 .clue-card:nth-child(1) { rotate: -3deg; } .clue-card:nth-child(3) { rotate: 3deg; }
-.clue-card__kind { padding: 4px; background: #1b1b36; color: #fbf1d9; font-family: var(--sans); font-size: 11px; font-weight: 700; text-align: center; }
+.clue-card__kind { padding: 4px; background: #1b1b36; color: #fbf1d9; font-family: var(--label); font-size: 13px; font-weight: 500; letter-spacing: 0.05em; line-height: 1.25; text-transform: uppercase; text-align: center; }
 .clue-card__art { flex: 1; display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 4px; padding: 6px; }
 .clue-card__art .clue-art:only-child svg { width: 64px; height: 64px; }
 .clue-card__art .clue-art:not(:only-child) svg { width: 32px; height: 32px; }
@@ -745,7 +746,18 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .clue-verdict__line { margin: 0 0 8px; font-family: var(--display); font-weight: 700; font-size: clamp(1.25rem, 4.4vw, 1.75rem); line-height: 1.18; text-wrap: balance; }
 .clue-verdict .lair-sub { margin: 0; }
 
-.clue-scene { display: grid; gap: 20px 28px; margin-bottom: 22px; }
+.clue-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.clue-nav .segmented { flex: 0 1 auto; min-width: 0; }
+.clue-nav .segmented button { min-height: 44px; padding-inline: 16px; font-family: var(--label); font-size: 15px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; }
+.clue-nav .btn { flex: none; min-width: 44px; min-height: 44px; padding: 0; }
+.clue-track {
+  position: relative; /* holds the links' hidden text, which would otherwise widen the page */
+  display: flex; align-items: flex-start; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  scrollbar-width: none; margin: 0 -4px;
+}
+.clue-track::-webkit-scrollbar { display: none; }
+.clue-slide { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 4px; scroll-snap-align: start; scroll-snap-stop: always; }
+.clue-scene { display: grid; gap: 20px 28px; align-items: start; }
 .clue-scene > * { min-width: 0; }
 .clues .clue-plan {
   display: grid; gap: 8px; padding: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(104px, auto);
@@ -765,17 +777,18 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .clue-tile--victim, .clue-tile--victim.is-found { background: #3a3a46; color: #fbf7ee; }
 .clue-tile--victim .clue-art, .clue-tile--victim:not(.is-found) .clue-art { filter: none; opacity: 1; }
 .clue-tile--victim .clue-art svg { width: 90px; height: 78px; }
-.clue-hands { display: grid; gap: 8px; align-content: space-between; }
 .clues h4 { margin: 0; }
 .clues .clue-hand { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.clue-hand .clue-tile { min-height: 104px; }
+.clue-hand .clue-tile { min-height: 116px; }
+button.clue-tile { width: 100%; height: 100%; margin: 0; border-radius: 0; cursor: pointer; }
+.clue-spot { display: grid; min-width: 0; }
+button.clue-tile:hover { border-color: #ffd640; }
+button.clue-tile[aria-pressed="true"] { border-color: #ffd640; box-shadow: 0 0 0 2px #ffd640; }
+.clue-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.clue-cases { margin-bottom: 22px; }
 .clue-cases li { display: grid; grid-template-columns: 3em minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 7px 0; border-bottom: 1px dotted var(--hair); font-size: 15.5px; line-height: 1.35; }
 .clue-cases__count { font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
 
-.clues .clue-files { columns: 3 290px; column-gap: 32px; }
-.clue-file { break-inside: avoid; padding-bottom: 20px; }
 .clue-file__head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
 .clue-file__art { display: flex; gap: 4px; padding: 4px; background: #2b2c5e; }
 .clue-file__art .clue-art svg { width: 32px; height: 32px; }
@@ -786,9 +799,15 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .clue-exhibit__song { font-size: 15.5px; line-height: 1.35; overflow-wrap: anywhere; }
 .clue-exhibit__song mark { background: #ffe45c; color: #1b1b36; padding: 0 0.12em; }
 .clue-exhibit__meta { font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); }
+.clue-none { margin: 0; font-style: italic; color: var(--ink-2); }
 .clue-file summary { padding: 8px 0; font-family: var(--sans); font-size: 13px; font-weight: 600; cursor: pointer; }
 @media (min-width: 640px) { .clue-verdict { grid-template-columns: auto minmax(0, 1fr); padding: 20px 24px; } }
 @media (min-width: 900px) { .clue-scene { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) { .clue-track { transition: height 0.25s ease; } }
+@media (max-width: 480px) { .clue-nav .segmented button { padding-inline: 8px; letter-spacing: 0.03em; } .clue-nav:has(.segmented button:nth-child(4)) .segmented button { padding-inline: 5px; font-size: 14px; letter-spacing: 0.02em; } }
+/* On the narrowest screens the tabs and swiping do the arrows' job. */
+@media (max-width: 345px) { .clue-nav { justify-content: center; } .clue-nav .btn { display: none; } }
+@media (max-width: 389px) { .clue-nav:has(.segmented button:nth-child(4)) { justify-content: center; } .clue-nav:has(.segmented button:nth-child(4)) .btn { display: none; } }
 
 /* -------------------------------------------------------------- spark bars */
 .spark { display: block; width: 100%; height: 72px; }
@@ -1005,6 +1024,6 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .year__facts { display: grid; gap: 0 28px; margin: 0; }
 @media (min-width: 640px) { .year__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .year__facts > div { padding: 12px 0; border-bottom: 1px dotted var(--hair); }
-.year__facts dt { font-family: var(--sans); font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
+.year__facts dt { font-family: var(--label); font-size: 13.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
 .year__facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .year__facts dd span.year__note { display: block; font-weight: 400; font-size: 15px; color: var(--ink-2); }

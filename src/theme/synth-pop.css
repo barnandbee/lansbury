@@ -82,6 +82,9 @@
   [data-theme="synth"] .edition-block { font-size: 11.5px; letter-spacing: 0.04em; }
   [data-theme="synth"] .masthead__dateline { font-size: 11.5px; }
   [data-theme="synth"] .theme-toggle { font-size: 11px; }
+  [data-theme="synth"] .clue-carousel .clue-nav .segmented button:nth-child(n) { padding-inline: 4px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+  [data-theme="synth"] .clue-nav:has(.segmented button:nth-child(4)) { justify-content: center; }
+  [data-theme="synth"] .clue-nav:has(.segmented button:nth-child(4)) .btn { display: none; }
   [data-theme="synth"] .sitenav__list a { font-size: 12px; }
   [data-theme="synth"] :is(.front, .section)::after { display: none; }
 }
