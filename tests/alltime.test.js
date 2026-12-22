@@ -74,6 +74,16 @@ describe('all-time figures, on a made-up league', () => {
   });
 });
 
+describe('songs that keep winning', () => {
+  it('counts wins across seasons, and tells songs with the same title apart', () => {
+    const editions = readSeasons(read('seasons.csv')).map(({ season: s, path }) => ({ season: s, model: loadRealModel(path) }));
+    const won = repeatSongs(buildAllTime(editions)).filter((g) => g.wins > 1);
+    expect(won.map((g) => [g.track, g.wins]).sort()).toEqual([
+      ['American Pie', 2], ['Blue Monday', 2], ["C'est la Vie", 2], ['Nineteen Hundred And Eighty Five', 2], ['Richard III', 2], ['Ruby Tuesday', 2],
+    ]);
+  });
+});
+
 describe('comebacks', () => {
   const at = (...rounds) => buildAllTime([{ season: '2001', model: season(rounds) }]);
   const win = [['Ann', 'One', 5], ['Bob', 'Two', 3], ['Cat', 'Three', 1]];

@@ -573,8 +573,8 @@ describe('scrabbling for statistics', () => {
 });
 
 describe('award badges', () => {
-  it('has a badge for every award, all different', () => {
-    const keys = computeAwards(loadMidSeason()).flatMap((a) => [a.key, a.note?.key].filter(Boolean));
+  it('has a badge for every award, plus one for songs, all different', () => {
+    const keys = computeAwards(loadMidSeason()).flatMap((a) => [a.key, a.note?.key].filter(Boolean)).concat('won-again');
     expect(Object.keys(BADGES).sort()).toEqual([...keys].sort());
     expect(new Set(keys.map((k) => JSON.stringify(drawBadge(k)))).size).toBe(keys.length);
   });

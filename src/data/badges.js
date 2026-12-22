@@ -134,7 +134,7 @@ YY..ywyyyyyyyyyyyYYY..YY
 .....TTTTTTTTTTTTTT.....`) },
 };
 
-/** One per award, by the award's key. `ribbon` is the two ribbon colours. */
+/** One per award, by the award's key, and one for songs. `ribbon` is the two ribbon colours. */
 export const BADGES = {
   'song-of-the-year': { frame: 'trophy', emblem: grid(`
 ............
@@ -474,6 +474,20 @@ TTttssssttTT
 ..tssppsst..
 ...tsppst...
 ....tttt....`) },
+  // On the all-time page: songs that have won more than once.
+  'won-again': { frame: 'medal', ribbon: 'rR', emblem: grid(`
+............
+..y..yy..y..
+..yy.yy.yy..
+..yyyyyyyy..
+..YYYYYYYY..
+............
+...wwwwwww..
+...wwwwwww..
+...w.....w..
+.www...www..
+.www...www..
+............`) },
 };
 
 /** A badge as rows of colours (null for see-through), or null if the award has none. */

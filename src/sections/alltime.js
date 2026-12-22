@@ -7,7 +7,7 @@ import {
 } from '../data/alltime.js';
 import { seasonHref } from '../data/seasons.js';
 import { applyPlayerColours, colourVar } from '../theme/colours.js';
-import { sectionShell, playerTag, spotifyLink, sprite, mastheadBlock } from './common.js';
+import { sectionShell, playerTag, spotifyLink, sprite, badge, mastheadBlock } from './common.js';
 import { awardGrid } from './awards.js';
 import { wordsCard, languagesCard } from './lair.js';
 import { renderScrabble } from './scrabble.js';
@@ -409,12 +409,15 @@ function renderRepeats({ at, roundLink }) {
     standfirst: 'Songs that have come back for another go, and the artists the league can’t leave alone.',
   });
   const groups = repeatSongs(at);
-  const item = (g, markLast = false) => el('li', null,
+  /** One song and how it got on each time. Songs that have won more than once wear a badge, whichever list they're in. */
+  const item = (g, markLast = false) => el('li', { class: g.wins > 1 ? 'repeats__crowned' : null },
+    g.wins > 1 ? badge('won-again') : null,
     el('p', null, el('strong', null, g.track), ' — ', g.artist, ' ', spotifyLink(g.spotifyLink)),
     el('p', { class: 'meta' }, g.entries.map((e, i) => [i ? ' · ' : '', roundLink(e, `${e.season} R${e.round}`), ` ${at.displayName(e.submitter)}, ${ordinal(e.rank)}${markLast && e.last ? ' (last)' : ''}`]),
       g.loyal ? el('em', null, ` · All ${at.displayName(g.loyal)}.`) : null));
   const often = groups.filter((g) => g.entries.length > 2);
   const twice = groups.filter((g) => g.entries.length === 2);
+  const wonAgain = groups.filter((g) => g.wins > 1).sort((a, b) => b.wins - a.wins);
 
   const songsCard = el('div', { class: 'lair-card' },
     el('h3', null, 'Three times or more'),
@@ -422,7 +425,9 @@ function renderRepeats({ at, roundLink }) {
     twice.length
       ? el('details', { class: 'award__extra' }, el('summary', null, `Show the ${plural(twice.length, 'song')} entered twice`), el('ul', { class: 'repeats' }, twice.map((g) => item(g))))
       : null,
-    el('p', { class: 'lair-foot' }, 'Different versions of a song by the same artist count together.'));
+    el('h3', { class: 'lair-second' }, 'Songs that have won more than once'),
+    wonAgain.length ? el('ul', { class: 'repeats' }, wonAgain.map((g) => item(g))) : el('p', { class: 'muted' }, 'No song has won twice yet.'),
+    el('p', { class: 'lair-foot' }, 'The medal goes to any song that has won more than once. Different versions of a song by the same artist count together.'));
 
   const { comebacks, falls, nearly } = turnarounds(at);
   const turnCard = el('div', { class: 'lair-card' },

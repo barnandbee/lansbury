@@ -176,6 +176,7 @@ export function repeatSongs(at) {
   return [...groups.values()].filter((g) => g.length > 1)
     .map((g) => ({
       track: cleanTitle(g[0].track).replace(/\s*[([][^)\]]*remaster[^)\]]*[)\]]/gi, ''), artist: g[0].artist, spotifyLink: g[0].spotifyLink, entries: g,
+      wins: g.filter((e) => e.rank === 1).length,
       loyal: new Set(g.map((e) => e.submitter)).size === 1 ? g[0].submitter : null,
     }))
     .sort((a, b) => b.entries.length - a.entries.length || sum(b.entries, (e) => e.share) - sum(a.entries, (e) => e.share));
