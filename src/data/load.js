@@ -4,7 +4,7 @@ import { parseCsv, typeSeason, typeStandings } from './parse.js';
 import { readSeasons, pickSeason, wantsAllTime } from './seasons.js';
 
 const REQUIRED = ['rounds', 'submissions', 'votes', 'standings'];
-const OPTIONAL = { players: 'players', notes: 'round-notes', season: 'season', commentary: 'round-commentary', wipeouts: 'wipeouts', languages: 'languages', quiz: 'quiz' };
+const OPTIONAL = { players: 'players', notes: 'round-notes', season: 'season', commentary: 'round-commentary', wipeouts: 'wipeouts', languages: 'languages', quiz: 'quiz', names: 'names' };
 
 async function fetchText(url, optional) {
   const res = await fetch(url, { cache: 'no-cache' });

@@ -19,6 +19,17 @@ const int = (v) => {
 const yes = (v) => String(v ?? '').trim().toLowerCase() === 'yes';
 const str = (v) => String(v ?? '').trim();
 
+/**
+ * Titles made of symbols buried in stacked accents sprawl over everything around them. Those are cut down
+ * to their first few symbols, without the accents. Every other title is left exactly as it is.
+ */
+export function legible(title) {
+  const text = str(title);
+  if (!/\p{M}{4}/u.test(text)) return text;
+  const first = text.replace(/[\p{M}\p{Script=Arabic}]/gu, '').trim().split(/\s+/)[0];
+  return `${[...first].slice(0, 12).join('')}…`;
+}
+
 export function typeRounds(rows) {
   return rows
     .map((r) => ({
@@ -43,9 +54,9 @@ export function typeSubmissions(rows) {
       theme: str(r['Theme']),
       rank: int(r['Rank']),
       submitter: str(r['Submitter']),
-      track: str(r['Track']),
-      artist: str(r['Artist']),
-      album: str(r['Album']),
+      track: legible(r['Track']),
+      artist: legible(r['Artist']),
+      album: legible(r['Album']),
       points: int(r['Points']),
       pointsBeforePenalty: int(r['Points before penalty']),
       voters: int(r['Voters']),
@@ -64,8 +75,8 @@ export function typeVotes(rows) {
       round: int(r['Round']),
       voter: str(r['Voter']),
       submitter: str(r['Submitter']),
-      track: str(r['Track']),
-      artist: str(r['Artist']),
+      track: legible(r['Track']),
+      artist: legible(r['Artist']),
       points: int(r['Points']),
       comment: str(r['Comment']),
     }))
@@ -129,8 +140,16 @@ export function typeQuiz(rows) {
 /** Optional languages.csv: Language,Track,Artist. Songs not listed are in English. A row with no track is one unnamed title. */
 export function typeLanguages(rows) {
   return rows
-    .map((r) => ({ language: str(r['Language']), track: str(r['Track']), artist: str(r['Artist']) }))
+    .map((r) => ({ language: str(r['Language']), track: legible(r['Track']), artist: legible(r['Artist']) }))
     .filter((l) => l.language);
+}
+
+/** Optional names.csv: Spotify ID,Track,Artist,Album. Readable names for a song whose own are not; a blank keeps the original. */
+export function typeNames(rows) {
+  return new Map(rows
+    .map((r) => [str(r['Spotify ID']), Object.fromEntries(['track', 'artist', 'album']
+      .map((k) => [k, str(r[k[0].toUpperCase() + k.slice(1)])]).filter(([, v]) => v))])
+    .filter(([id]) => id));
 }
 
 /** season.csv: free-form `Setting,Value` rows, keyed by lower-cased setting name. */

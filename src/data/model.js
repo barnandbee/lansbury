@@ -1,20 +1,27 @@
 // Joins the four CSVs into one indexed model. Pure: give it CSV text, get data back.
 import {
   parseCsv, typeRounds, typeSubmissions, typeVotes, typeStandings, typePlayers, typeNotes,
-  typeSeason, spotifyPlaylistId, typeCommentary, typeWipeouts, typeLanguages, typeQuiz,
+  typeSeason, spotifyPlaylistId, typeCommentary, typeWipeouts, typeLanguages, typeQuiz, typeNames,
 } from './parse.js';
 
 const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 
 /**
  * Build the model from CSV text.
- * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string, season?:string, commentary?:string, wipeouts?:string, languages?:string, quiz?:string}} texts
+ * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string, season?:string, commentary?:string, wipeouts?:string, languages?:string, quiz?:string, names?:string}} texts
  */
 export function modelFromTexts(texts) {
+  const names = typeNames(parseCsv(texts.names || ''));
+  const submissions = typeSubmissions(parseCsv(texts.submissions)).map((s) => ({ ...s, ...names.get(s.spotifyId) }));
+  const renamed = new Map(submissions.filter((s) => names.has(s.spotifyId)).map((s) => [s.id, s]));
+  const votes = typeVotes(parseCsv(texts.votes)).map((v) => {
+    const s = renamed.get(v.id);
+    return s ? { ...v, track: s.track, artist: s.artist } : v;
+  });
   return buildModel({
     rounds: typeRounds(parseCsv(texts.rounds)),
-    submissions: typeSubmissions(parseCsv(texts.submissions)),
-    votes: typeVotes(parseCsv(texts.votes)),
+    submissions,
+    votes,
     standings: typeStandings(parseCsv(texts.standings)),
     players: typePlayers(parseCsv(texts.players || '')),
     notes: typeNotes(parseCsv(texts.notes || '')),

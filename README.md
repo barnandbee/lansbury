@@ -59,7 +59,8 @@ All files are in `data/`, UTF-8 with a header row.
 | `round-commentary.csv` | no | A short commentary per round (`Round,Commentary`), shown above the round's songs. The current text was written by AI from `node scripts/round-facts.mjs`, which prints each round's facts |
 | `quiz.csv` | no | The comment to use in each player's quiz (`Player,Round,Commenter`): the one that commenter left on the player's song in that round. Without a row, the quiz picks one itself |
 | `wipeouts.csv` | no | Players wiped out in a wipeout round (`Round,Player`). Any round listed counts as a wipeout round, and a row with no player means everyone survived it; profiles show wiped out / wipeout rounds played, the songs are marked in their round, and the all-time page lists them |
-| `languages.csv` | no | Songs that aren't sung wholly in English (`Language,Track,Artist`, spelled as in `submissions.csv`). Anything not listed counts as English; a song that mixes languages has a row for each, `English` included. Instrumentals go under `No words at all`. A row with only a language counts as one unnamed title |
+| `languages.csv` | no | Songs that aren't sung wholly in English (`Language,Track,Artist`, spelled as in `submissions.csv`, or as shown on the site for a title too tangled to print). Anything not listed counts as English; a song that mixes languages has a row for each, `English` included. Instrumentals go under `No words at all`. A row with only a language counts as one unnamed title |
+| `names.csv` | no | Readable names for a song whose own are not (`Spotify ID,Track,Artist,Album`). Leave a column blank to keep the original. `languages.csv` should use the name given here |
 | `season.csv` | no | Season settings as `Setting,Value`. `Season playlist` takes a Spotify playlist link, shown as a player at the top of the Archive. `Headline` and `Standfirst` are the front page for that season; without them the page works out a plain one. Add `Headline after round` (such as `49`) while a season is running, and the headline is dropped once a later round is in. `Masthead` picks the logo that season's paper ran under: `Capitals`, `Shield`, `Red top` or `Blackletter`; leave it out for the usual one |
 
 Scoring always uses the `Points` column in `submissions.csv`, which is already zero when the submitter didn't vote.
@@ -81,7 +82,7 @@ The last tab, **All time** (`?season=all`), adds every season together: how clos
 
 For a **new season**, also:
 
-- update or delete `tests/expected-totals.json`. It holds the checked round-49 totals for MMXXVI. The test skips itself when the players don't match, but it's tidier to remove it.
+- update or delete `tests/expected-totals.json`. It holds the checked round-50 totals for MMXXVI. The test skips itself when the players don't match, but it's tidier to remove it.
 - clear out `data/round-notes.csv` and `data/round-commentary.csv`, and put the new season's playlist link in `data/season.csv` (or delete the file).
 - edit the "Est." date and section copy in `index.html` if you like.
 

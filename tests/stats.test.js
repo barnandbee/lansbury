@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadRealModel } from './helpers.js';
+import { loadMidSeason, loadRealModel, read } from './helpers.js';
 import { modelFromTexts } from '../src/data/model.js';
 import {
   summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows, uniqueLinks, playerProfile,
@@ -12,10 +12,10 @@ import { CHARACTERS } from '../src/data/lansbury.js';
 import { scoreText, scrabbleTops, layOut, VALUES } from '../src/data/scrabble.js';
 import { BADGES, FRAMES, drawBadge } from '../src/data/badges.js';
 import { SPRITES, PIXELS } from '../src/data/sprites.js';
-import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
+import { legible, parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
 import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages, INVENTED, NO_WORDS } from '../src/data/trivia.js';
 
-const model = loadRealModel();
+const model = loadMidSeason();
 
 describe('parsing', () => {
   it('copes with quoted commas, curly quotes, emoji and line breaks', () => {
@@ -298,7 +298,7 @@ describe('season playlist', () => {
   });
 
   it('comes from data/season.csv', () => {
-    const model = loadRealModel();
+    const model = loadMidSeason();
     expect(model.seasonPlaylist.embed).toBe('https://open.spotify.com/embed/playlist/2P4L30ruzC4vxRjtoxBuon');
   });
 
@@ -315,7 +315,7 @@ describe('season playlist', () => {
 });
 
 describe('round commentary', () => {
-  const model = loadRealModel();
+  const model = loadMidSeason();
   it('covers every completed round, and only those', () => {
     expect([...model.commentary.keys()].sort((a, b) => a - b)).toEqual(model.scoredRounds);
   });
@@ -327,7 +327,7 @@ describe('round commentary', () => {
 
 describe('song of the year podium', () => {
   it('gives gold, silver and a shared bronze', () => {
-    const a = computeAwards(loadRealModel()).find((x) => x.key === 'song-of-the-year');
+    const a = computeAwards(loadMidSeason()).find((x) => x.key === 'song-of-the-year');
     expect(a.medals).toBe(true);
     expect(a.podium.map((p) => [p.value, p.entries.map((e) => e.song.track)])).toEqual([
       [42, ['Bye Bye Bye']],
@@ -339,7 +339,7 @@ describe('song of the year podium', () => {
 
 describe('a divided populus', () => {
   it('ranks songs by points per vote and keeps ties for fifth', () => {
-    const top = pointsPerVote(loadRealModel());
+    const top = pointsPerVote(loadMidSeason());
     expect(top.map((d) => [d.place, d.song.track, d.points, d.votes])).toEqual([
       [1, 'Bye Bye Bye', 42, 7], [2, 'All Your Kayfabe Friends', 26, 5], [3, 'Sheila', 34, 7],
       [4, '50 Ways to Leave Your Lover', 23, 5], [5, 'MOOO!', 31, 7], [5, 'CAN WE IGNORE IT? :(', 31, 7],
@@ -349,7 +349,7 @@ describe('a divided populus', () => {
 });
 
 describe('languages covered', () => {
-  const m = loadRealModel();
+  const m = loadMidSeason();
   it('tags only songs that are in the data', () => {
     const songs = new Set(m.submissions.map((s) => `${s.track}|${s.artist}`));
     expect(m.languages.filter((l) => l.track && !songs.has(`${l.track}|${l.artist}`))).toEqual([]);
@@ -376,7 +376,7 @@ describe('languages covered', () => {
 });
 
 describe('waiting for a number two', () => {
-  const g = winGaps(loadRealModel());
+  const g = winGaps(loadMidSeason());
   it('finds the longest gap between wins', () => {
     expect(g.gaps.slice(0, 3).map((d) => [d.player, d.gap, d.from, d.to])).toEqual([
       ['Alex', 35, 9, 44], ['James Spizer', 34, 2, 36], ['bheaton10', 22, 5, 27],
@@ -388,7 +388,7 @@ describe('waiting for a number two', () => {
 });
 
 describe('totals without no-vote penalties', () => {
-  const rows = withoutPenalties(loadRealModel());
+  const rows = withoutPenalties(loadMidSeason());
   it('hands the lost points back', () => {
     const c = rows.find((r) => r.player === 'coultoncm');
     expect([c.actual, c.lost, c.total, c.actualPlace, c.place]).toEqual([863, 81, 944, 7, 3]);
@@ -397,7 +397,7 @@ describe('totals without no-vote penalties', () => {
   it('leaves the top two alone', () => {
     expect(rows.slice(0, 2).map((r) => [r.player, r.place])).toEqual([['jonnyleslie89', 1], ['bewm2', 2]]);
   });  it('estimates a full-attendance season without creating points', () => {
-    const model = loadRealModel();
+    const model = loadMidSeason();
     const full = fullAttendance(model);
     const sum = [...full.values()].reduce((t, x) => t + x, 0);
     expect(sum).toBeCloseTo(20 * model.players.length * model.scoredRounds.length, 6);
@@ -410,7 +410,7 @@ describe('totals without no-vote penalties', () => {
 });
 
 describe('varied fareed and dog ate my ballot', () => {
-  const awards = computeAwards(loadRealModel());
+  const awards = computeAwards(loadMidSeason());
   const get = (k) => awards.find((a) => a.key === k);
   it('names the most variable scorer', () => {
     expect(get('varied').entries.map((e) => e.player)).toEqual(['Sean']);
@@ -440,12 +440,12 @@ describe('joining after the first round', () => {
     expect(computeAwards(model).find((a) => a.key === 'no-show').absences.rows.find((d) => d.player === 'bheaton10')).toMatchObject({ value: 9, joinedAfter: 9 });
   });
   it('changes nothing for a season without players.csv', () => {
-    expect(loadRealModel().players.every((p) => loadRealModel().joinedAfter(p) === 0)).toBe(true);
+    expect(loadMidSeason().players.every((p) => loadMidSeason().joinedAfter(p) === 0)).toBe(true);
   });
 });
 
 describe('dog ate my entire music league app', () => {
-  const a = computeAwards(loadRealModel()).find((x) => x.key === 'no-show');
+  const a = computeAwards(loadMidSeason()).find((x) => x.key === 'no-show');
   it('tallies rounds without a song, most first', () => {
     expect(a.absences.rows[0]).toMatchObject({ player: 'Olivia', value: 39 });
     expect(a.absences.rows.find((d) => d.player === 'Sean').value).toBe(12);
@@ -456,7 +456,7 @@ describe('dog ate my entire music league app', () => {
     expect(a.absences.rows.every((d) => d.value > 0)).toBe(true);
   });
   it('puts the ever-present in their own award next', () => {
-    const all = computeAwards(loadRealModel());
+    const all = computeAwards(loadMidSeason());
     const keys = all.map((x) => x.key);
     expect(keys.indexOf('ever-present')).toBe(keys.indexOf('no-show') + 1);
     const ev = all.find((x) => x.key === 'ever-present').attendance;
@@ -466,14 +466,14 @@ describe('dog ate my entire music league app', () => {
     ]);
   });
   it('sits right after Dog Ate My Ballot', () => {
-    const keys = computeAwards(loadRealModel()).map((x) => x.key);
+    const keys = computeAwards(loadMidSeason()).map((x) => x.key);
     expect(keys.indexOf('no-show')).toBe(keys.indexOf('forgetful') + 1);
   });
 });
 
 describe('serial winner podium', () => {
   it('ranks the top three by wins', () => {
-    const a = computeAwards(loadRealModel()).find((x) => x.key === 'most-wins');
+    const a = computeAwards(loadMidSeason()).find((x) => x.key === 'most-wins');
     expect(a.podium.map((p) => [p.value, p.entries.map((e) => e.player).sort()])).toEqual([
       [9, ['jonnyleslie89']], [7, ['Sean']], [6, ['Georgia MH', 'bewm2']],
     ]);
@@ -481,7 +481,7 @@ describe('serial winner podium', () => {
 });
 
 describe('archetypes', () => {
-  const model = loadRealModel();
+  const model = loadMidSeason();
   const types = archetypes(model);
   it('gives every player a different archetype', () => {
     expect(types.size).toBe(model.players.length);
@@ -523,7 +523,7 @@ describe('archetypes', () => {
 });
 
 describe('points when they voted', () => {
-  const profiles = new Map(allProfiles(loadRealModel()).map((p) => [p.player, p]));
+  const profiles = new Map(allProfiles(loadMidSeason()).map((p) => [p.player, p]));
   it('leaves no-vote rounds out rather than counting them as zero', () => {
     const sean = profiles.get('Sean');
     expect(sean.roundsVoted).toBe(32);
@@ -536,7 +536,7 @@ describe('points when they voted', () => {
 });
 
 describe('wipeouts', () => {
-  const profiles = new Map(allProfiles(loadRealModel()).map((p) => [p.player, p]));
+  const profiles = new Map(allProfiles(loadMidSeason()).map((p) => [p.player, p]));
   const score = (p) => `${profiles.get(p).wipedOut.length}/${profiles.get(p).wipeoutRounds.length}`;
   it('scores 1/1 for the three wiped out in round 49', () => {
     for (const p of ['kevinpaldano', 'Georgia MH', 'bewm2']) expect(score(p)).toBe('1/1');
@@ -548,7 +548,7 @@ describe('wipeouts', () => {
 });
 
 describe('scrabbling for statistics', () => {
-  const m = loadRealModel();
+  const m = loadMidSeason();
   it('uses the standard letter values', () => {
     expect(Object.keys(VALUES).length).toBe(26);
     expect(scoreText('Quizzed jukebox').wordScores).toEqual([35, 27]);
@@ -574,7 +574,7 @@ describe('scrabbling for statistics', () => {
 
 describe('award badges', () => {
   it('has a badge for every award, all different', () => {
-    const keys = computeAwards(loadRealModel()).flatMap((a) => [a.key, a.note?.key].filter(Boolean));
+    const keys = computeAwards(loadMidSeason()).flatMap((a) => [a.key, a.note?.key].filter(Boolean));
     expect(Object.keys(BADGES).sort()).toEqual([...keys].sort());
     expect(new Set(keys.map((k) => JSON.stringify(drawBadge(k)))).size).toBe(keys.length);
   });
@@ -610,6 +610,34 @@ describe('mastheads', () => {
     const past = ['2025/', '2024/', '2023/', '2022/'].map((path) => loadRealModel(path).masthead);
     expect(new Set(past).size).toBe(4);
     for (const m of past) expect(NAMEPLATES).toContain(m);
-    expect(loadRealModel().masthead).toBe('');
+    expect(loadMidSeason().masthead).toBe('');
+  });
+});
+
+describe('the finished 2026 season', () => {
+  const m = loadRealModel();
+  it('has every round in, and one champion', () => {
+    const s = summary(m);
+    expect([s.lastScoredRound, s.totalRounds, s.gap]).toEqual([50, 50, 11]);
+    expect(s.leaders.map((r) => r.player)).toEqual(['jonnyleslie89']);
+    expect(s.inProgress).toEqual([]);
+    expect(m.submissions).toHaveLength(484);
+    expect(m.votes).toHaveLength(3782);
+    expect(roundDetail(m, 50).songs.map((d) => [d.submitter, d.points])).toEqual([
+      ['coultoncm', 36], ['bheaton10', 22], ['Alex', 19], ['Georgia MH', 19], ['bewm2', 18], ['kevinpaldano', 18], ['jonnyleslie89', 17], ['James Spizer', 11],
+    ]);
+  });
+  it('cuts the Wingdings title down to size, and leaves every other title alone', () => {
+    const long = parseCsv(read('submissions.csv')).filter((r) => legible(r.Track) !== r.Track.trim());
+    expect(long.map((r) => [r.Round, r.Submitter])).toEqual([['50', 'Alex']]);
+    const song = m.submissions.find((s) => s.round === 50 && s.submitter === 'Alex');
+    expect([...song.track].length).toBeLessThanOrEqual(13);
+    expect(song).toMatchObject({ artist: expect.stringMatching(/^Four Tet, as /), album: 'Wingdings (track two)' });
+    for (const v of m.votesBySub.get(song.id)) expect([v.track, v.artist]).toEqual([song.track, song.artist]);
+    expect(legible(song.track)).toBe(song.track);
+    expect(titleLanguages(m).others.find((d) => d.language === 'Wingdings')).toMatchObject({ count: 1, titles: [song.track] });
+    for (const path of ['2025/', '2024/', '2023/', '2022/']) {
+      expect(parseCsv(read(`${path}submissions.csv`)).filter((r) => legible(r.Track) !== r.Track.trim())).toEqual([]);
+    }
   });
 });
