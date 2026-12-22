@@ -248,11 +248,11 @@ export function computeAwards(model) {
     })));
   }
 
-  // 11. Biggest wipeout: most points lost to a no-vote penalty (top three)
+  // 11. Vanishing Points: most points lost to a no-vote penalty (top three)
   {
     const penalised = subs.filter((s) => s.didNotVote && s.pointsBeforePenalty > s.points);
     if (penalised.length) {
-      out.push(podiumAward('wipeout', 'Biggest Wipeout', 'Most points lost because the submitter didn’t vote that round.', penalised, (s) => s.pointsBeforePenalty - s.points, (s, v) => ({
+      out.push(podiumAward('wipeout', 'Vanishing Points', 'Most points lost because the submitter didn’t vote that round.', penalised, (s) => s.pointsBeforePenalty - s.points, (s, v) => ({
         song: songRef(s), player: s.submitter, figure: `${n(v, 'point')} lost`,
         detail: `earned ${s.pointsBeforePenalty} from ${n(s.voters, 'voter')}, scored 0`,
       })));

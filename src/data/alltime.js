@@ -324,7 +324,7 @@ export function lifetimeAwards(at) {
       })),
       extra: [], more: 0,
     },
-    podiumAward('wipeout', 'Biggest Wipeout', 'Largest share of a round’s points lost to a missed vote.', at.entries, (e) => e.shareLost, (e, v) => ({
+    podiumAward('wipeout', 'Vanishing Points', 'Largest share of a round’s points lost to a missed vote.', at.entries, (e) => e.shareLost, (e, v) => ({
       song: songRef(e), player: e.submitter, figure: `${pct(v)} lost`,
     }), { minValue: 0 }),
     top('forgetful', 'Dog Ate My Ballot', 'Most songs scoring zero because their owner didn’t vote.', all, (d) => d.missedVotes, player((v) => n(v, 'ballot'))),
