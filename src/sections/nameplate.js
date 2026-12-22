@@ -1,5 +1,5 @@
 // The paper's logo through the years. A season picks one with `Masthead` in its season.csv;
-// without it, the paper runs under its usual nameplate. Acid Jazz always uses its own.
+// without it, the paper runs under its usual nameplate. The louder themes always use their own.
 import { el, svg, clear } from '../util/dom.js';
 
 export const NAMEPLATES = ['capitals', 'shield', 'red top', 'blackletter'];
@@ -7,11 +7,11 @@ export const NAMEPLATES = ['capitals', 'shield', 'red top', 'blackletter'];
 export function setNameplate(style) {
   if (!NAMEPLATES.includes(style)) return;
   const title = document.querySelector('.masthead__title');
-  const word = (w) => el('span', { class: `nameplate__${w.toLowerCase()}` }, w);
+  const word = (w, ...parts) => el('span', { class: `nameplate__${w.toLowerCase()}` }, ...(parts.length ? parts : [w]));
   title.classList.add('nameplate', `nameplate--${style.replace(' ', '-')}`);
   clear(title).append(...[
     style === 'shield' ? shield() : null,
-    el('span', { class: 'nameplate__words' }, word('The'), ' ', word('Lansbury'), ' ', word('Gazette')),
+    el('span', { class: 'nameplate__words' }, word('The'), ' ', word('Lansbury', 'Lansbu', el('span', { class: 'flip' }, 'r'), 'y'), ' ', word('Gazette')),
   ].filter(Boolean));
 }
 

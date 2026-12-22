@@ -1,6 +1,7 @@
 // One colour per player, the same in every chart.
 //
-// 11 hue families, each with a light, a dark and an Acid Jazz step. Players get slots in
+// 11 hue families, each with a light, a dark and an Acid Jazz step. Nu-Metal uses the dark steps and
+// 80s Synth Pop the light ones. Players get slots in
 // alphabetical order of username, so a player's colour never depends on the standings. In a past
 // season, anyone who also plays in the current one keeps that colour.
 // Override any player with a `Colour` column in data/players.csv.
@@ -53,7 +54,8 @@ export function applyPlayerColours(model, currentPlayers) {
   const css = `
 :root { ${light.join(' ')} }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { ${dark.join(' ')} } }
-:root[data-theme="dark"] { ${dark.join(' ')} }
+:root:is([data-theme="dark"], [data-theme="metal"]) { ${dark.join(' ')} }
+:root[data-theme="synth"] { ${light.join(' ')} }
 :root[data-theme="acid"] { ${acid.join(' ')} }`;
   let tag = document.getElementById('player-colours');
   if (!tag) {

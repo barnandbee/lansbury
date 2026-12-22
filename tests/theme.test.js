@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PALETTE } from '../src/theme/colours.js';
+import { THEMES } from '../src/theme/theme.js';
 import { groovePath } from '../src/theme/groove.js';
 
 const css = readFileSync(new URL('../src/theme/acid-jazz.css', import.meta.url), 'utf8');
@@ -43,5 +44,35 @@ describe('acid jazz theme', () => {
   it('draws closed grooves', () => {
     expect(groovePath(100, 0)).toMatch(/^M.*Z$/);
     expect(groovePath(100, 0)).not.toContain('NaN');
+  });
+});
+
+describe.each([
+  { theme: 'metal', file: 'nu-metal', step: 'dark', ink: '#ece5d6', alert: '#ff9a86', good: '#8fdc8a' },
+  { theme: 'synth', file: 'synth-pop', step: 'light', ink: '#1b1038', alert: '#a3121c', good: '#0f6130' },
+])('$file theme', ({ theme, file, step, ink, alert, good }) => {
+  const text = readFileSync(new URL(`../src/theme/${file}.css`, import.meta.url), 'utf8');
+  const grounds = [...text.matchAll(new RegExp(`\\[data-theme="${theme}"\\] :is\\(#(\\w+), #(\\w+)\\)\\s+\\{ --paper: (#\\w{6}); --pop: (#\\w{6}); \\}`, 'g'))];
+  it('gives every section on both kinds of page its own ground', () => {
+    expect(grounds.map((g) => g[1])).toEqual(['race', 'rounds', 'votes', 'players', 'awards', 'archive', 'lair']);
+    expect(grounds.map((g) => g[2])).toEqual(['honours', 'table', 'duels', 'best', 'lifetime', 'repeats', 'records']);
+    expect(new Set(grounds.map((g) => g[3])).size).toBe(7);
+  });
+  it('keeps player colours, headings, alerts and text readable on every ground', () => {
+    for (const c of [ink, alert, good]) expect(text).toContain(c);
+    for (const [, id, , paper, pop] of grounds) {
+      for (const slot of PALETTE) expect(contrast(slot[step], paper), `${slot.name} on #${id}`).toBeGreaterThanOrEqual(3);
+      expect(contrast(pop, paper), `pop on #${id}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(ink, paper), `ink on #${id}`).toBeGreaterThanOrEqual(7);
+      expect(contrast(alert, paper), `alert on #${id}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(good, paper), `good on #${id}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+describe('the theme menu', () => {
+  it('sets every saved theme before first paint', () => {
+    const early = readFileSync(new URL('../index.html', import.meta.url), 'utf8').match(/\/\^\(([\w|]+)\)\$\//)[1].split('|');
+    expect(early).toEqual(THEMES.map(([key]) => key).filter((k) => k !== 'auto'));
   });
 });

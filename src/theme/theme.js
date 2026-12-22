@@ -1,8 +1,10 @@
-// Follows the device by default; the toggle cycles Auto → Light → Dark → Acid Jazz.
+// Follows the device by default. The rest are picked from the menu in the nav.
+// A new theme also needs adding to the small script in index.html that runs before first paint.
 import { setGroove } from './groove.js';
 
 const KEY = 'lansbury-theme';
-export const THEMES = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['acid', 'Acid Jazz']];
+// Key, name in the menu, and a shorter name for the pill if it needs one.
+export const THEMES = [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark'], ['acid', 'Acid Jazz'], ['metal', 'Nu-Metal'], ['synth', '80s Synth Pop', 'Synth Pop']];
 const known = (t) => THEMES.some(([key]) => key === t);
 
 function current() {
@@ -25,15 +27,18 @@ function apply(mode) {
   } catch { /* private browsing */ }
 }
 
-export function initThemeToggle(button) {
-  if (!button) return;
-  let i = THEMES.findIndex(([key]) => key === current());
-  const show = () => { button.textContent = `Theme: ${THEMES[i][1]}`; };
-  apply(THEMES[i][0]);
-  show();
-  button.addEventListener('click', () => {
-    i = (i + 1) % THEMES.length;
-    apply(THEMES[i][0]);
-    show();
-  });
+/** `node` is the pill in the nav: a visible label with a real menu laid over it. */
+export function initThemeToggle(node) {
+  if (!node) return;
+  const select = node.querySelector('select');
+  const label = node.querySelector('span');
+  select.replaceChildren(...THEMES.map(([key, name]) => new Option(name, key)));
+  const show = (key) => {
+    const [, name, short = name] = THEMES.find(([k]) => k === key);
+    label.textContent = `Theme: ${short}`;
+  };
+  select.value = current();
+  apply(select.value);
+  show(select.value);
+  select.addEventListener('change', () => { apply(select.value); show(select.value); });
 }

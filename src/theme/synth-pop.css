@@ -1,0 +1,87 @@
+/* 80s Synth Pop: a neon sign over a keyboard, then the bright pages of a pop magazine.
+   Uses the shared rules in loud.css. The one loud theme with light grounds, so player colours are the
+   light theme's (tests/theme.test.js checks them on every ground). */
+
+:root[data-theme="synth"] {
+  color-scheme: light;
+  --night: #150a33;
+  --paper: var(--night);
+  --ink: #fdf6ff;
+  --rule: #fdf6ff;
+  --pop: #5ff4ff;
+  --pop-ink: #150a33;
+  --accent: #a3121c;
+  --accent-soft: #ffd3d6;
+  --good: #0f6130;
+  --focus: #ff4fa3;
+  --seq-lo: #fbf7ff;
+  --seq-hi: #3b1fd0;
+  --seq-ink-hi: #ffffff;
+
+  --serif: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+  --display: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+  --label: 'Audiowide', 'Jost', sans-serif;
+  font-synthesis: none;
+
+  /* One octave of keys. */
+  --edge-height: 46px;
+  --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='196' height='46' viewBox='0 0 196 46'%3E%3Cpath fill='%23fff' d='M0 0h196v43H0z'/%3E%3Cpath fill='%23150a33' d='M0 43h196v3H0zM0 0h196v4H0z'/%3E%3Cpath stroke='%23150a33' stroke-width='2' d='M1 0v46M29 0v46M57 0v46M85 0v46M113 0v46M141 0v46M169 0v46'/%3E%3Cpath fill='%23150a33' d='M20 0h17v28H20zM50 0h17v28H50zM104 0h17v28h-17zM133 0h17v28h-17zM162 0h17v28h-17z'/%3E%3C/svg%3E");
+  /* Squiggle, triangle, dots. */
+  --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200' fill='none'%3E%3Cpath d='M12 54l22-28 22 28 22-28 22 28 22-28 22 28' stroke='%23ff4fa3' stroke-width='10' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M196 22l72 28-60 50z' fill='%2329c7d8'/%3E%3Cpath d='M206 32l72 28-60 50z' stroke='%231b1038' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='110' cy='132' r='34' fill='%23ffc928'/%3E%3Cpath d='M76 132a34 34 0 0 0 68 0z' fill='%231b1038'/%3E%3Cg fill='%231b1038'%3E%3Ccircle cx='200' cy='140' r='5'/%3E%3Ccircle cx='222' cy='140' r='5'/%3E%3Ccircle cx='244' cy='140' r='5'/%3E%3Ccircle cx='200' cy='162' r='5'/%3E%3Ccircle cx='222' cy='162' r='5'/%3E%3Ccircle cx='244' cy='162' r='5'/%3E%3C/g%3E%3C/svg%3E");
+  /* A graphic equaliser for the masthead. */
+  --levels: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='288' height='168' viewBox='0 0 288 168'%3E%3Cg stroke-width='26' stroke-dasharray='8 4'%3E%3Cg stroke='%23ff4fa3'%3E%3Cpath d='M16 168V84M48 168V36M80 168V108M112 168V60M144 168V12M176 168V72M208 168V120M240 168V48M272 168V96'/%3E%3C/g%3E%3Cg stroke='%2329c7d8'%3E%3Cpath d='M16 168V132M48 168V96M80 168V144M112 168V108M144 168V84M176 168V120M208 168V144M240 168V108M272 168V132'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---- grounds */
+[data-theme="synth"] :is(.front, .section) { --ink: #1b1038; --rule: #1b1038; --pop-ink: #ffffff; --focus: #1b1038; }
+[data-theme="synth"] .front    { --paper: #ff6fb0; --pop: #1b1038; }
+[data-theme="synth"] :is(#race, #honours)   { --paper: #cdf6f0; --pop: #b8005f; }
+[data-theme="synth"] :is(#rounds, #table)   { --paper: #ffdfec; --pop: #3b1fd0; }
+[data-theme="synth"] :is(#votes, #duels)    { --paper: #fff4b0; --pop: #b8005f; }
+[data-theme="synth"] :is(#players, #best)   { --paper: #ece7ff; --pop: #8a0f86; }
+[data-theme="synth"] :is(#awards, #lifetime) { --paper: #cfefff; --pop: #b8005f; }
+[data-theme="synth"] :is(#archive, #repeats) { --paper: #ffe3d4; --pop: #3b1fd0; }
+[data-theme="synth"] :is(#lair, #records)   { --paper: #dcf9cf; --pop: #8a0f86; }
+[data-theme="synth"] #quiz { --paper: #ffdfec; --pop: #b8005f; }
+[data-theme="synth"] :is(.front, .section)::after { top: 66px; right: -30px; width: 240px; height: 160px; opacity: 0.55; }
+[data-theme="synth"] .front::after { opacity: 0.35; }
+
+/* ---- masthead */
+[data-theme="synth"] .masthead { padding-top: 14px; background: linear-gradient(rgb(21 10 51 / 0.72), rgb(21 10 51 / 0.72)), var(--levels) 50% 100% / 288px 168px repeat-x, var(--night); }
+[data-theme="synth"] .masthead__ears span { background: var(--night); color: var(--pop); }
+[data-theme="synth"] .masthead__title {
+  margin: 30px 0 32px; font-family: 'Monoton', 'Audiowide', sans-serif; font-weight: 400; font-size: clamp(3rem, 10.4vw, 7.4rem); line-height: 1.02; letter-spacing: 0; word-spacing: 0.22em;
+  color: #ffe3f1; text-shadow: 0 0 6px #ff4fa3, 0 0 18px #ff2d92, 0 0 46px #ff2d92;
+  animation: synth-flicker 1.6s linear 1;
+}
+/* A neon tube warming up. Three slow dips, well under the three-flashes-a-second limit. */
+@keyframes synth-flicker { 0% { opacity: 0.35; } 35% { opacity: 1; } 50% { opacity: 0.6; } 70%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { [data-theme="synth"] .masthead__title { animation: none; } }
+[data-theme="synth"] .edition-block { margin-top: 18px; border: 2px solid var(--pop); box-shadow: 0 0 12px rgb(95 244 255 / 0.6); font-weight: 400; font-size: 14px; letter-spacing: 0.1em; }
+[data-theme="synth"] .edition-block span { background: var(--night); color: var(--pop); }
+[data-theme="synth"] .edition-block .edition-block__year { background: var(--pop); color: var(--night); }
+[data-theme="synth"] .masthead__dateline { margin-bottom: 20px; background: var(--night); color: #ffe45c; font-size: 13px; letter-spacing: 0.03em; }
+
+/* ---- type */
+[data-theme="synth"] .sitenav__list a { font-weight: 400; font-size: 13px; letter-spacing: 0; }
+[data-theme="synth"] .kicker { font-weight: 400; font-size: 14px; letter-spacing: 0.02em; }
+[data-theme="synth"] :is(h4, .tile__label, .stat__label, .archetype__label, .commentary__head, .lair-facts dt) { font-weight: 400 !important; font-size: 12.5px !important; letter-spacing: 0.02em; }
+[data-theme="synth"] :is(.section__title, .front__headline) { font-weight: 800; font-style: italic; line-height: 0.98; letter-spacing: -0.02em; text-wrap: balance; }
+[data-theme="synth"] .section__title { font-size: clamp(2.3rem, 7vw, 4.2rem); margin: 4px 0 16px; color: var(--pop); text-shadow: 3px 3px 0 #fff, 5px 5px 0 color-mix(in oklab, var(--pop) 45%, var(--paper)); }
+[data-theme="synth"] .front__headline { font-size: clamp(2.3rem, 7.4vw, 4.6rem); }
+[data-theme="synth"] :is(h3, .tile__value, .stat__value, .profile__name, .round-head__title, .archetype__name, .award__title, .lineup__title, .lineup__name, .song__rank, .lair-facts dd, .word-list__rank, .tally__figure, .scrabble__total, .whatif__pos, .podium__block, .attendance__num, .hall__disc strong, .quiz__question, .quiz__score, .year__name) { font-weight: 800; }
+[data-theme="synth"] :is(b, strong) { font-weight: 800; }
+
+/* ---- shapes */
+[data-theme="synth"] :is(.segmented, .btn, select.select, .archive-tools input[type="search"]) { border-width: 2px; }
+[data-theme="synth"] :is(.btn, .quiz__name, .quiz__option) { border-radius: 8px; }
+[data-theme="synth"] .btn { box-shadow: 3px 3px 0 var(--ink); }
+[data-theme="synth"] .btn:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--ink); }
+@media (max-width: 560px) {
+  [data-theme="synth"] .masthead__title { font-size: 13.4vw; margin: 26px 0 28px; text-shadow: 0 0 4px #ff4fa3, 0 0 14px #ff2d92, 0 0 30px #ff2d92; }
+  [data-theme="synth"] .edition-block { font-size: 11.5px; letter-spacing: 0.04em; }
+  [data-theme="synth"] .masthead__dateline { font-size: 11.5px; }
+  [data-theme="synth"] .theme-toggle { font-size: 11px; }
+  [data-theme="synth"] .sitenav__list a { font-size: 12px; }
+  [data-theme="synth"] :is(.front, .section)::after { display: none; }
+}

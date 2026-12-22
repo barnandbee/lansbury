@@ -119,7 +119,13 @@ The site will be at `https://<your-username>.github.io/<repo-name>/`. It uses re
 
 ## Themes
 
-The button in the nav cycles Auto (follows the device), Light, Dark and Acid Jazz, and remembers the choice. Acid Jazz lives in `src/theme/acid-jazz.css`: each section gets its own ground colour, and the warped record in the masthead is drawn by `src/theme/groove.js`. The record spins down and stops in under five seconds, or stays still for anyone who has reduced motion switched on. `tests/theme.test.js` checks that player colours and text stay readable on every section's ground.
+The menu in the nav offers Auto (follows the device), Light, Dark, Acid Jazz, Nu-Metal and 80s Synth Pop, and remembers the choice. In the last three, each section gets its own ground colour:
+
+- **Acid Jazz** (`src/theme/acid-jazz.css`): the warped record in the masthead is drawn by `src/theme/groove.js`. It spins down and stops in under five seconds.
+- **Nu-Metal** (`src/theme/nu-metal.css`): barbed wire, tread plate and a backwards R.
+- **80s Synth Pop** (`src/theme/synth-pop.css`): a neon masthead and keyboard dividers.
+
+The rules the last two share are in `src/theme/loud.css`. Nothing moves for anyone who has reduced motion switched on. `tests/theme.test.js` checks that player colours and text stay readable on every section's ground.
 
 ## Project layout
 

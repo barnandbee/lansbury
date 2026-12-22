@@ -1,0 +1,52 @@
+/* What Nu-Metal and 80s Synth Pop have in common: every section on its own full-width ground, with an
+   edge drawn along the top. Each theme's own file sets the colours, type and artwork.
+   (Acid Jazz came first and keeps its own copy in acid-jazz.css.) */
+
+:is([data-theme="metal"], [data-theme="synth"]), :is([data-theme="metal"], [data-theme="synth"]) :is(.front, .section, .colophon) {
+  --paper-2: color-mix(in oklab, var(--ink) 9%, var(--paper));
+  --ink-2: color-mix(in oklab, var(--ink) 84%, var(--paper));
+  --ink-3: color-mix(in oklab, var(--ink) 64%, var(--paper));
+  --hair: color-mix(in oklab, var(--ink) 26%, var(--paper));
+  --grid: color-mix(in oklab, var(--ink) 16%, var(--paper));
+  --axis: color-mix(in oklab, var(--ink) 45%, var(--paper));
+}
+:is([data-theme="metal"], [data-theme="synth"]), :is([data-theme="metal"], [data-theme="synth"]) body { overflow-x: clip; }
+:is([data-theme="metal"], [data-theme="synth"]) main { padding-bottom: 0; }
+:is([data-theme="metal"], [data-theme="synth"]) :is(.front, .section, .colophon) {
+  position: relative; isolation: isolate; border: 0; color: var(--ink);
+  padding-top: calc(var(--edge-height) + 34px); padding-bottom: 44px;
+  background: var(--paper);
+  border-image: conic-gradient(var(--paper) 0 0) fill 0 / 0 / 0 100vw; /* full bleed without a wrapper */
+}
+:is([data-theme="metal"], [data-theme="synth"]) :is(.front, .section, .colophon)::before {
+  content: ''; position: absolute; z-index: -1; top: 0; left: 50%; width: 100vw; height: var(--edge-height); margin-left: -50vw;
+  background: var(--edge) 50% 0 / auto 100% repeat-x; pointer-events: none;
+}
+:is([data-theme="metal"], [data-theme="synth"]) :is(.front, .section)::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  background: var(--motif) center / contain no-repeat;
+}
+
+:is([data-theme="metal"], [data-theme="synth"]) .masthead { position: relative; overflow: hidden; }
+:is([data-theme="metal"], [data-theme="synth"]) .masthead__ears span { padding: 3px 10px; font-family: var(--label); font-size: 13px; }
+:is([data-theme="metal"], [data-theme="synth"]) .masthead__dateline { width: fit-content; max-width: 100%; margin-inline: auto; border: 0; padding: 6px 16px; font-family: var(--label); line-height: 1.3; text-wrap: balance; }
+
+:is([data-theme="metal"], [data-theme="synth"]) .sitenav { border-bottom: 0; }
+:is([data-theme="metal"], [data-theme="synth"]) .sitenav__list a { font-family: var(--label); }
+:is([data-theme="metal"], [data-theme="synth"]) .sitenav__list a[aria-current="true"] { background: var(--pop); color: var(--pop-ink); border-bottom-color: transparent; }
+:is([data-theme="metal"], [data-theme="synth"]) .theme-toggle { border-color: var(--pop); color: var(--pop); font-family: var(--label); }
+:is([data-theme="metal"], [data-theme="synth"]) .theme-toggle:hover { background: var(--pop); color: var(--pop-ink); }
+
+:is([data-theme="metal"], [data-theme="synth"]) :is(.kicker, h4, .tile__label, .stat__label, .archetype__label, .commentary__head, .lair-facts dt, .whatif thead th, .archive th) { font-family: var(--label) !important; color: var(--ink); }
+:is([data-theme="metal"], [data-theme="synth"]) :is(h3, .round-head__title, .archetype__name, .award__title, .lineup__title, .profile__name) { color: var(--pop); }
+:is([data-theme="metal"], [data-theme="synth"]) :is(.segmented button, .chip)[aria-pressed="true"],
+:is([data-theme="metal"], [data-theme="synth"]) .btn--solid { background: var(--pop); color: var(--pop-ink); border-color: var(--pop); }
+:is([data-theme="metal"], [data-theme="synth"]) .slider input[type="range"] { accent-color: var(--pop); }
+:is([data-theme="metal"], [data-theme="synth"]) .scrabble__board { border-color: var(--pop); }
+:is([data-theme="metal"], [data-theme="synth"]) .scrabble__square.is-shaded { background: color-mix(in oklab, var(--pop) 26%, var(--paper-2)); }
+:is([data-theme="metal"], [data-theme="synth"]) .scrabble__list button[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--pop); }
+:is([data-theme="metal"], [data-theme="synth"]) .podium:not(.podium--medals) .podium__block { background: var(--pop); color: var(--pop-ink); opacity: 1; }
+:is([data-theme="metal"], [data-theme="synth"]) :is(.word-list__bar span, .letter-strip__item.is-most .letter-strip__bar span) { background: var(--pop); }
+@media (max-width: 560px) {
+  :is([data-theme="metal"], [data-theme="synth"]) .masthead__dateline { font-size: 13px; }
+}

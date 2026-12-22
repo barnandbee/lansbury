@@ -14,8 +14,25 @@ import '@fontsource/sansita/400.css';
 import '@fontsource/sansita/400-italic.css';
 import '@fontsource/sansita/700.css';
 import '@fontsource/sansita/700-italic.css';
+// Nu-Metal
+import '@fontsource/rubik-distressed/400.css';
+import '@fontsource/teko/500.css';
+import '@fontsource/chakra-petch/400.css';
+import '@fontsource/chakra-petch/400-italic.css';
+import '@fontsource/chakra-petch/600.css';
+import '@fontsource/chakra-petch/700.css';
+// 80s Synth Pop
+import '@fontsource/monoton/400.css';
+import '@fontsource/audiowide/400.css';
+import '@fontsource/jost/400.css';
+import '@fontsource/jost/400-italic.css';
+import '@fontsource/jost/600.css';
+import '@fontsource/jost/800-italic.css';
 import './styles.css';
 import './theme/acid-jazz.css';
+import './theme/loud.css';
+import './theme/nu-metal.css';
+import './theme/synth-pop.css';
 
 import { loadSeason } from './data/load.js';
 import { checkConsistency } from './data/validate.js';
