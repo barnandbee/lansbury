@@ -1,9 +1,9 @@
 // Section G: The Statistician's Lair. Relatively useless statistics.
 import { el } from '../util/dom.js';
 import { num, plural } from '../util/format.js';
-import { titleWords, initials, zerosGiven, winGaps, withoutPenalties, ALPHABET } from '../data/trivia.js';
+import { titleWords, initials, zerosGiven, winGaps, withoutPenalties, pointsPerVote, titleLanguages, ALPHABET } from '../data/trivia.js';
 import { colourVar } from '../theme/colours.js';
-import { sectionShell, playerTag } from './common.js';
+import { sectionShell, playerTag, songRef } from './common.js';
 
 const list = (items) => items.map((d) => `${d.letter} (${num(d.count)})`).join(', ');
 const joinAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -128,7 +128,31 @@ export function renderLair(model) {
     el('p', { class: 'lair-foot' },
       'Full and its Pos are an estimate. Every missed round is filled in: the absent player’s song gets points from each voter at that voter’s usual rate for them (Section C, per shared round), and the rest of each ballot shrinks to make room. Every missed vote is cast too, sharing 20 points in line with that player’s usual taste. Every ballot still adds up to 20, so the extra points for one player come partly out of everyone else’s. It’s a guess at what might have been, not a recount.'));
 
-  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard));
+  const divided = pointsPerVote(model);
+  const dividedCard = el('div', { class: 'lair-card' },
+    el('h3', null, 'A Divided Populus'),
+    el('p', { class: 'lair-sub' }, 'The songs with the most points per vote. Fewer takers, but keener ones.'),
+    el('ol', { class: 'tally' }, divided.map((d) => el('li', null,
+      el('span', { class: 'word-list__rank' }, `${d.place}${d.tied ? '=' : ''}`),
+      el('div', { class: 'tally__main' },
+        songRef(model, d.song, { showSubmitter: true }),
+        el('div', { class: 'tally__detail' }, `${plural(d.points, 'point')} from ${plural(d.votes, 'vote')}: ${d.ballots.join(', ')}`)),
+      el('span', { class: 'tally__figure' }, d.average.toFixed(1), el('span', { class: 'visually-hidden' }, ' points per vote'))))),
+    el('p', { class: 'lair-foot' }, 'A vote is anyone who gave the song at least a point. Everyone has 20 to hand out each round.'));
+
+  const lang = titleLanguages(model);
+  const languagesCard = el('div', { class: 'lair-card' },
+    el('h3', null, 'Languages Covered'),
+    el('p', { class: 'lair-sub' }, `${num(lang.languages)} languages, going by song titles. English has ${plural(lang.english, 'title')}. The rest:`),
+    el('ul', { class: 'tally tally--languages' }, lang.others.map((d) => el('li', null,
+      el('span', { class: 'word-list__word' }, d.language),
+      el('span', { class: 'tally__detail' }, d.titles.join(' · ')),
+      el('span', { class: 'tally__figure' }, num(d.count), el('span', { class: 'visually-hidden' }, d.count === 1 ? ' title' : ' titles'))))),
+    el('p', { class: 'lair-foot' },
+      'Judged on the title alone, whatever the song is sung in. Mixed titles, names and places count as English.',
+      lang.numbers.length ? ` ${lang.numbers.length === 1 ? 'One title is' : `${num(lang.numbers.length)} titles are`} only a number (${joinAnd(lang.numbers)}), so ${lang.numbers.length === 1 ? 'it counts' : 'they count'} for nobody.` : ''));
+
+  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard, languagesCard));
   return { node };
 }
 

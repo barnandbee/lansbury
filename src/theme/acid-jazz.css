@@ -120,7 +120,7 @@
   text-wrap: balance;
 }
 [data-theme="acid"] .front__headline { font-weight: 400; font-size: clamp(2.8rem, 9vw, 5.4rem); line-height: 0.95; }
-[data-theme="acid"] :is(h3, .tile__value, .stat__value, .profile__name, .round-head__title, .archetype__name, .award__title, .lineup__title, .lineup__name, .song__rank, .lair-facts dd, .word-list__rank, .whatif__pos, .podium__block, .attendance__num) { font-weight: 400; }
+[data-theme="acid"] :is(h3, .tile__value, .stat__value, .profile__name, .round-head__title, .archetype__name, .award__title, .lineup__title, .lineup__name, .song__rank, .lair-facts dd, .word-list__rank, .tally__figure, .whatif__pos, .podium__block, .attendance__num) { font-weight: 400; }
 [data-theme="acid"] :is(h3, .round-head__title, .archetype__name, .award__title, .lineup__title, .profile__name) { color: var(--pop); }
 [data-theme="acid"] :is(h3, .award__title) { font-size: 1.75rem; line-height: 1.05; }
 [data-theme="acid"] .lineup__name { font-size: 1.45rem; }

@@ -9,7 +9,7 @@ import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
 import { CHARACTERS } from '../src/data/lansbury.js';
 import { SPRITES, PIXELS } from '../src/data/sprites.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
-import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance } from '../src/data/trivia.js';
+import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages } from '../src/data/trivia.js';
 
 const model = loadRealModel();
 
@@ -324,6 +324,38 @@ describe('song of the year podium', () => {
       [36, ["C'est la Vie"]],
       [35, ['Lights Burn Dimmer', 'Yes - Full Version']],
     ]);
+  });
+});
+
+describe('a divided populus', () => {
+  it('ranks songs by points per vote and keeps ties for fifth', () => {
+    const top = pointsPerVote(loadRealModel());
+    expect(top.map((d) => [d.place, d.song.track, d.points, d.votes])).toEqual([
+      [1, 'Bye Bye Bye', 42, 7], [2, 'All Your Kayfabe Friends', 26, 5], [3, 'Sheila', 34, 7],
+      [4, '50 Ways to Leave Your Lover', 23, 5], [5, 'MOOO!', 31, 7], [5, 'CAN WE IGNORE IT? :(', 31, 7],
+    ]);
+    expect(top.map((d) => d.tied)).toEqual([false, false, false, false, true, true]);
+  });
+});
+
+describe('languages covered', () => {
+  const m = loadRealModel();
+  it('tags only songs that are in the data', () => {
+    const songs = new Set(m.submissions.map((s) => `${s.track}|${s.artist}`));
+    expect(m.languages.filter((l) => l.track && !songs.has(`${l.track}|${l.artist}`))).toEqual([]);
+  });
+  it('accounts for every title', () => {
+    const l = titleLanguages(m);
+    const listed = l.others.reduce((a, d) => a + d.titles.length, 0);
+    expect(l.english + listed + l.numbers.length).toBe(m.submissions.length);
+    expect(l.others[0]).toMatchObject({ language: 'Spanish', count: 6 });
+    expect(l.others.find((d) => d.language === 'Olde English').titles).toEqual(['Greensleeves']);
+    expect(l.others.find((d) => d.language === 'Wingdings').count).toBe(1);
+  });
+  it('swaps an unnamed title for a real one', () => {
+    const s = { ...m.submissions[0], track: '✌︎☼︎' };
+    const l = titleLanguages({ ...m, submissions: [...m.submissions, s] });
+    expect(l.others.find((d) => d.language === 'Wingdings')).toMatchObject({ count: 1, titles: ['✌︎☼︎'] });
   });
 });
 

@@ -118,6 +118,13 @@ export function typeWipeouts(rows) {
     .filter((w) => w.round > 0 && w.player);
 }
 
+/** Optional languages.csv: Language,Track,Artist. Titles not listed are English. A row with no track is one unnamed title. */
+export function typeLanguages(rows) {
+  return rows
+    .map((r) => ({ language: str(r['Language']), track: str(r['Track']), artist: str(r['Artist']) }))
+    .filter((l) => l.language);
+}
+
 /** season.csv: free-form `Setting,Value` rows, keyed by lower-cased setting name. */
 export function typeSeason(rows) {
   const out = {};

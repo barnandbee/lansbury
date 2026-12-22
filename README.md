@@ -12,7 +12,7 @@ It's a static site (Vite + plain JavaScript + a few d3 modules) that reads the l
 - **Players**: a profile for each player
 - **Awards**: end-of-season awards worked out from the data, plus an archetype for every player ("The Line-Up"), also shown on each profile. The catalogue is in `src/data/archetypes.js`, and the Angela Lansbury character that goes with each archetype is in `src/data/lansbury.js`. The 8-bit pictures are text grids in `src/data/sprites.js`
 - **Archive**: all submissions, searchable and sortable, with a button that copies every Spotify link (or just the ones matching a search) to paste into a playlist
-- **The Statistician's Lair**: relatively useless stats: common title words, zeros handed out, first letters of songs and artists, the longest wait between wins, and the table if nobody had missed a vote
+- **The Statistician's Lair**: relatively useless stats: common title words, zeros handed out, first letters of songs and artists, the longest wait between wins, the table if nobody had missed a vote, the most points per vote, and the languages of the song titles
 
 Nothing is hard-coded: replace the CSVs and the site updates.
 
@@ -58,6 +58,7 @@ All files are in `data/`, UTF-8 with a header row.
 | `round-notes.csv` | no | Extra notes shown on a round's page (`Round,Note`) |
 | `round-commentary.csv` | no | A short commentary per round (`Round,Commentary`), shown above the round's songs. The current text was written by AI from `node scripts/round-facts.mjs`, which prints each round's facts |
 | `wipeouts.csv` | no | Players wiped out in a wipeout round (`Round,Player`). Any round listed counts as a wipeout round; profiles show wiped out / wipeout rounds played |
+| `languages.csv` | no | Song titles that aren't in English (`Language,Track,Artist`, spelled as in `submissions.csv`). Anything not listed counts as English. A row with only a language counts as one unnamed title |
 | `season.csv` | no | Season settings as `Setting,Value`. `Season playlist` takes a Spotify playlist link, shown as a player at the top of the Archive |
 
 Scoring always uses the `Points` column in `submissions.csv`, which is already zero when the submitter didn't vote.

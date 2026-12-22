@@ -1,14 +1,14 @@
 // Joins the four CSVs into one indexed model. Pure: give it CSV text, get data back.
 import {
   parseCsv, typeRounds, typeSubmissions, typeVotes, typeStandings, typePlayers, typeNotes,
-  typeSeason, spotifyPlaylistId, typeCommentary, typeWipeouts,
+  typeSeason, spotifyPlaylistId, typeCommentary, typeWipeouts, typeLanguages,
 } from './parse.js';
 
 const byName = (a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
 
 /**
  * Build the model from CSV text.
- * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string, season?:string, commentary?:string, wipeouts?:string}} texts
+ * @param {{rounds:string, submissions:string, votes:string, standings:string, players?:string, notes?:string, season?:string, commentary?:string, wipeouts?:string, languages?:string}} texts
  */
 export function modelFromTexts(texts) {
   return buildModel({
@@ -21,10 +21,11 @@ export function modelFromTexts(texts) {
     season: typeSeason(parseCsv(texts.season || '')),
     commentary: typeCommentary(parseCsv(texts.commentary || '')),
     wipeouts: typeWipeouts(parseCsv(texts.wipeouts || '')),
+    languages: typeLanguages(parseCsv(texts.languages || '')),
   });
 }
 
-export function buildModel({ rounds, submissions, votes, standings, players = [], notes = [], season = {}, commentary = [], wipeouts = [] }) {
+export function buildModel({ rounds, submissions, votes, standings, players = [], notes = [], season = {}, commentary = [], wipeouts = [], languages = [] }) {
   // Every username seen anywhere, in a stable (alphabetical) order. Colours key off this order.
   const names = new Set();
   for (const s of standings) names.add(s.player);
@@ -118,6 +119,7 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
     pointsGiven,
     submittedIn,
     notes: noteMap,
+    languages,
     commentary: new Map(commentary.map((c) => [c.round, c.text])),
     // Wipeout rounds (any round named in wipeouts.csv) and who was wiped out in each.
     wipeouts: {

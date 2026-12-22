@@ -582,6 +582,13 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .word-list__word { font-weight: 600; overflow-wrap: anywhere; }
 .word-list__bar span { display: block; height: 8px; background: var(--ink); border-radius: 0 4px 4px 0; min-width: 3px; }
 .word-list__count { font-family: var(--sans); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.tally { list-style: none; margin: 0; padding: 0; }
+.tally li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px dotted var(--hair); }
+.tally--languages li { grid-template-columns: minmax(0, 8.6em) minmax(0, 1fr) auto; padding: 5px 0; align-items: baseline; }
+.tally__main { min-width: 0; }
+.tally__detail { font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tally__figure { font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+.tally--languages .tally__figure { font-size: 1.1rem; }
 .lair-facts { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 4px 22px; margin: 0 0 14px; }
 .lair-facts dt { font-family: var(--sans); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
 .lair-facts dd { margin: 2px 0 0; font-family: var(--display); font-weight: 700; font-size: 1.35rem; line-height: 1.15; font-variant-numeric: lining-nums; }
