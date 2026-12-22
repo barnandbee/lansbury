@@ -5,7 +5,8 @@ import {
   summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows, uniqueLinks,
 } from '../src/data/stats.js';
 import { computeAwards } from '../src/data/awards.js';
-import { archetypes } from '../src/data/archetypes.js';
+import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
+import { CHARACTERS } from '../src/data/lansbury.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
 import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance } from '../src/data/trivia.js';
 
@@ -416,6 +417,14 @@ describe('archetypes', () => {
     expect(types.size).toBe(model.players.length);
     const keys = [...types.values()].map((t) => t.key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+  it('has a different Angela Lansbury character for every archetype', () => {
+    expect(Object.keys(CHARACTERS).sort()).toEqual([...CATALOGUE, FALLBACK].map((a) => a.key).sort());
+    const roles = Object.values(CHARACTERS);
+    expect(new Set(roles.map((r) => r.character)).size).toBe(roles.length);
+    expect(types.get('jonnyleslie89').lansbury.character).toBe('Jessica Fletcher');
+    expect(types.get('James Spizer').lansbury.character).toBe('Mrs. Iselin');
+    for (const t of types.values()) expect(t.lansbury?.why).toBeTruthy();
   });
   it('matches players to what their numbers stand out for', () => {
     const name = (p) => types.get(p).name;

@@ -41,3 +41,12 @@ export function setHash(hash) {
   const next = `#${hash}`;
   if (location.hash !== next) history.replaceState(null, '', next);
 }
+
+/** "Angela Lansbury Character Synchronicity": the screen role that goes with an archetype. */
+export function synchronicity(role) {
+  if (!role) return null;
+  return el('div', { class: 'synchro' },
+    el('p', { class: 'synchro__label' }, 'Angela Lansbury Character Synchronicity'),
+    el('p', { class: 'synchro__role' }, el('strong', null, role.character), ', ', el('cite', null, role.title), ` (${role.year})`),
+    el('p', { class: 'synchro__why' }, role.why));
+}

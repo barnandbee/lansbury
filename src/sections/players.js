@@ -4,7 +4,7 @@ import { num, one, plural, pct, ordinal } from '../util/format.js';
 import { allProfiles } from '../data/stats.js';
 import { archetypes } from '../data/archetypes.js';
 import { colourVar } from '../theme/colours.js';
-import { sectionShell, playerTag, songRef, setHash } from './common.js';
+import { sectionShell, playerTag, songRef, setHash, synchronicity } from './common.js';
 
 const STYLE_TEXT = {
   spreader: 'Spreads the love',
@@ -85,7 +85,8 @@ export function renderPlayers(model) {
           el('p', { class: 'archetype__label' }, 'Archetype'),
           el('p', { class: 'archetype__name' }, type.name),
           el('p', { class: 'archetype__tagline' }, type.tagline),
-          el('p', { class: 'archetype__reason' }, type.reason))));
+          el('p', { class: 'archetype__reason' }, type.reason),
+          synchronicity(type.lansbury))));
     }
 
     const stat = (label, value, noteText) => el('div', { class: 'stat' },

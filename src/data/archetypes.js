@@ -5,6 +5,7 @@
 import { mean, deviation } from 'd3-array';
 import { allProfiles } from './stats.js';
 import { zerosGiven } from './trivia.js';
+import { CHARACTERS } from './lansbury.js';
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 const one = (x) => (Math.round(x * 10) / 10).toFixed(1);
@@ -135,7 +136,7 @@ export function archetypeFeatures(model) {
 
 /**
  * Assign one archetype per player.
- * @returns {Map<string, {key, name, icon, field, tagline, reason, z}>}
+ * @returns {Map<string, {key, name, icon, field, tagline, reason, lansbury: {character, title, year, why}, z}>}
  */
 export function archetypes(model) {
   const features = archetypeFeatures(model).filter((f) => f.played > 0);
@@ -161,11 +162,11 @@ export function archetypes(model) {
   const used = new Set();
   for (const { a, f, z } of candidates) {
     if (out.has(f.player) || used.has(a.key)) continue;
-    out.set(f.player, { key: a.key, name: a.name, icon: a.icon, field: a.field, tagline: a.tagline, reason: a.reason(f), z });
+    out.set(f.player, { key: a.key, name: a.name, icon: a.icon, field: a.field, tagline: a.tagline, reason: a.reason(f), lansbury: CHARACTERS[a.key], z });
     used.add(a.key);
   }
   for (const f of features) {
-    if (!out.has(f.player)) out.set(f.player, { ...FALLBACK, reason: FALLBACK.reason(f), z: 0 });
+    if (!out.has(f.player)) out.set(f.player, { ...FALLBACK, reason: FALLBACK.reason(f), lansbury: CHARACTERS[FALLBACK.key], z: 0 });
   }
   return out;
 }

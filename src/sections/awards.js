@@ -2,7 +2,7 @@
 import { el, svg } from '../util/dom.js';
 import { computeAwards } from '../data/awards.js';
 import { archetypes } from '../data/archetypes.js';
-import { sectionShell, playerTag, spotifyLink } from './common.js';
+import { sectionShell, playerTag, spotifyLink, synchronicity } from './common.js';
 import { colourVar } from '../theme/colours.js';
 
 export function renderAwards(model) {
@@ -61,15 +61,15 @@ function lineUp(model) {
           el('p', { class: 'lineup__who' }, el('a', { href: `#players/${encodeURIComponent(p)}` }, playerTag(model, p))),
           el('p', { class: 'lineup__name' }, t.name),
           el('p', { class: 'lineup__tagline' }, t.tagline),
-          el('p', { class: 'lineup__reason' }, t.reason)));
+          el('p', { class: 'lineup__reason' }, t.reason),
+          synchronicity(t.lansbury)));
     }), el('li', { class: 'lineup__card lineup__card--key' },
       el('span', { class: 'lineup__icon', 'aria-hidden': 'true' }, '🔬'),
       el('div', null,
         el('p', { class: 'lineup__name' }, 'How they’re picked'),
         el('p', { class: 'lineup__reason' },
           'Each archetype measures one thing about how they play, such as wins, second places or points given to the eventual winner. '
-          + 'Everyone is compared with the rest of the league and gets the one they stand out for most. '
-          + 'Players with under half the rounds have their own.')))));
+          + 'Everyone is compared with the rest of the league and gets the one they stand out for most.')))));
 }
 
 function entry(model, e) {
