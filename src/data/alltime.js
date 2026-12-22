@@ -5,7 +5,7 @@
 // points given out in its round. Rounds with only three or four songs give everyone a big share,
 // so the best-song lists leave them out.
 import { mean, quantileSorted } from 'd3-array';
-import { award, deadHeats, deadHeatWins, podiumAward, songRef, winners } from './awards.js';
+import { award, deadHeats, deadHeatWins, heroesToZero, kissesOfDeath, podiumAward, songRef, winners } from './awards.js';
 import { archetypes } from './archetypes.js';
 import { summary } from './stats.js';
 import { cleanTitle } from './trivia.js';
@@ -171,10 +171,22 @@ export function topArtists(at, limit = 10) {
   const all = [...groups.values()].map((g) => {
     const by = new Map();
     for (const e of g) by.set(e.submitter, (by.get(e.submitter) || 0) + 1);
-    return { artist: g[0].artist, count: g.length, wins: g.filter((e) => e.rank === 1).length, fans: [...by].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])) };
+    return { artist: g[0].artist, count: g.length, wins: g.filter((e) => e.rank === 1).length, best: [...g].sort((a, b) => a.rank - b.rank || b.share - a.share)[0], fans: [...by].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])) };
   }).sort((a, b) => b.count - a.count || b.wins - a.wins || byName(a.artist, b.artist));
   const top = all.slice(0, limit);
-  return { total: all.length, top, alsoTied: all.slice(limit).filter((a) => a.count === top[top.length - 1]?.count).length };
+  const winless = all.filter((a) => !a.wins);
+  return { total: all.length, top, winless, alsoTied: all.slice(limit).filter((a) => a.count === top[top.length - 1]?.count).length };
+}
+
+/** Every wipeout round, newest first, with the songs that were wiped out, and how often it's happened to each player. */
+export function wipeouts(at) {
+  const rounds = at.rounds.filter((r) => at.editions.find((e) => e.season === r.season).model.wipeouts.rounds.includes(r.round))
+    .map((r) => ({ season: r.season, round: r.round, theme: r.theme, songs: r.entries.length, out: r.entries.filter((e) => e.wipedOut), played: r.entries.map((e) => e.submitter) }))
+    .reverse();
+  const players = at.players.map((player) => ({
+    player, played: rounds.filter((r) => r.played.includes(player)).length, out: rounds.filter((r) => r.out.some((e) => e.submitter === player)).length,
+  })).filter((d) => d.played);
+  return { rounds, players };
 }
 
 /** Longest unbroken run of league rounds where test(entry) holds, per player, best first. A round they sat out ends the run. */
@@ -233,7 +245,7 @@ export function lifetimeAwards(at) {
   const pct = (x) => `${Math.round(x * 100)}%`;
   const people = new Map(at.players.map((player) => [player, {
     player, ballots: 0, allIn: 0, topShare: 0, songsSeen: 0, songsPointed: 0, comments: 0, open: 0, entered: 0, missedVotes: 0,
-    seconds: 0, late: null,
+    seconds: 0, late: null, lasts: 0, wins: 0, falls: 0, doomed: 0,
   }]));
   const topPicks = new Map(); // `${voter}|${submitter}` -> rounds in which it was the voter's (joint) top song
 
@@ -269,6 +281,14 @@ export function lifetimeAwards(at) {
       }
     }
   }
+  for (const { model } of at.editions) {
+    for (const f of heroesToZero(model)) people.get(f.player).falls += 1;
+    for (const k of kissesOfDeath(model)) people.get(k.player).doomed += k.doomed;
+  }
+  for (const e of at.entries) {
+    people.get(e.submitter).lasts += e.last ? 1 : 0;
+    people.get(e.submitter).wins += e.rank === 1 ? 1 : 0;
+  }
   const all = [...people.values()];
   const voters = all.filter((d) => d.ballots >= 20);
   const player = (figure, detail) => (d, v) => ({ player: d.player, figure: figure(v, d), detail: detail?.(d) });
@@ -292,6 +312,9 @@ export function lifetimeAwards(at) {
     top('piler', 'Picks a Favourite', 'Gives the biggest share of their points to their top song, on average.', voters, (d) => d.topShare / d.ballots, player((v) => `${pct(v)} of points`)),
     top('chattiest', 'Letters to the Editor', 'Most comments on other people’s songs.', all, (d) => d.comments, player((v) => n(v, 'comment'))),
     top('pressure-cooker', 'Pressure Cooker', 'Most dead heats won, when songs finish level and it goes to a tiebreak.', deadHeatWins(heats), (d) => d.wins, player((v) => n(v, 'dead heat'))),
+    top('wooden-spoon', 'The Wooden Spoon', 'Most last places in a round, joint ones included.', all, (d) => d.lasts, player((v) => n(v, 'last place'))),
+    top('hero-to-zero', 'Hero to Zero', 'How many of their wins were followed by last place in the very next round. Players with at least ten wins.', all.filter((d) => d.wins >= 10), (d) => d.falls / d.wins, player((v, d) => `${d.falls} of ${n(d.wins, 'win')}`)),
+    top('kiss-of-death', 'Kiss of Death', 'Whose favourite song of the round most often finishes in the bottom half.', voters, (d) => d.doomed / d.ballots, player((v) => `${pct(v)} doomed`)),
     top('distant-second', 'The Distant Second', 'Most runner-up finishes. So close, so often.', all, (d) => d.seconds, player((v) => n(v, 'second place'))),
     {
       key: 'mutual', title: 'Mutual Appreciation Society', definition: 'The two players who have made each other’s song their top pick most often.',

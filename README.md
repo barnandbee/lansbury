@@ -57,7 +57,7 @@ All files are in `data/`, UTF-8 with a header row.
 | `players.csv` | no | Friendly display names (see below) |
 | `round-notes.csv` | no | Extra notes shown on a round's page (`Round,Note`) |
 | `round-commentary.csv` | no | A short commentary per round (`Round,Commentary`), shown above the round's songs. The current text was written by AI from `node scripts/round-facts.mjs`, which prints each round's facts |
-| `wipeouts.csv` | no | Players wiped out in a wipeout round (`Round,Player`). Any round listed counts as a wipeout round, and a row with no player means everyone survived it; profiles show wiped out / wipeout rounds played |
+| `wipeouts.csv` | no | Players wiped out in a wipeout round (`Round,Player`). Any round listed counts as a wipeout round, and a row with no player means everyone survived it; profiles show wiped out / wipeout rounds played, the songs are marked in their round, and the all-time page lists them |
 | `languages.csv` | no | Song titles that aren't in English (`Language,Track,Artist`, spelled as in `submissions.csv`). Anything not listed counts as English; a song listed under two languages counts for both. A row with only a language counts as one unnamed title |
 | `season.csv` | no | Season settings as `Setting,Value`. `Season playlist` takes a Spotify playlist link, shown as a player at the top of the Archive. `Headline` and `Standfirst` are the front page for that season; without them the page works out a plain one. Add `Headline after round` (such as `49`) while a season is running, and the headline is dropped once a later round is in |
 
@@ -67,7 +67,7 @@ Scoring always uses the `Points` column in `submissions.csv`, which is already z
 
 `data/seasons.csv` lists the seasons (`Season,Folder`). The first row is the current one, whose files sit in `data/` itself. To add a past season, put its CSVs (same names and columns as above) in a folder such as `data/2025/` and add a row, `2025,2025`. Season tabs appear at the top of the page once there's more than one, and `?season=2025` links straight to a season. Players who are also in the current season keep their colour.
 
-The last tab, **All time** (`?season=all`), adds every season together: how close each one was, everyone's numbers (filterable by season), head-to-heads, best songs, lifetime awards and more. It needs no files of its own and includes the current season's finished rounds. Voters have had 10, 15 or 20 points to give over the years, so it never adds up raw points across seasons; songs are ranked by their share of the points given out in their round (`src/data/alltime.js`).
+The last tab, **All time** (`?season=all`), adds every season together: how close each one was, everyone's numbers (filterable by season), head-to-heads, best songs, lifetime awards and more. It includes the current season's finished rounds. Voters have had 10, 15 or 20 points to give over the years, so it never adds up raw points across seasons; songs are ranked by their share of the points given out in their round (`src/data/alltime.js`). `data/all-time.csv` can give it a `Headline` about a `Headline artist`, which runs for as long as that artist is the most-entered one without a win.
 
 ### Updating after round 50 (or for next year's league)
 

@@ -275,6 +275,7 @@ select.select {
   border: 1px solid var(--hair); color: var(--ink-2);
 }
 .badge--alert { border-color: var(--accent); color: var(--accent); }
+.badge--wipeout { border-color: var(--ink); color: var(--ink); background: var(--paper-2); }
 .badge--win { border-color: var(--ink); color: var(--ink); }
 
 /* -------------------------------------------------------- round explorer */
@@ -787,3 +788,8 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .repeats li { padding: 10px 0; border-bottom: 1px dotted var(--hair); }
 .repeats p { margin: 0; }
 .repeats .meta { font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); }
+.lair-second { margin-top: 26px; }
+.hall { margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--ink); }
+.hall .lair { margin-top: 12px; }
+.hall h4 { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin: 0 0 4px; text-transform: none; letter-spacing: normal; color: var(--ink); }
+.hall .hall__song { font-size: 15px; margin: 6px 0 0; }

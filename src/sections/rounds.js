@@ -26,7 +26,7 @@ export function renderRounds(model) {
   let current = model.lastScoredRound || numbers[0];
 
   const select = el('select', { class: 'select', id: 'round-select', 'aria-label': 'Choose a round' },
-    model.rounds.map((r) => el('option', { value: r.round }, `Round ${r.round}: ${r.theme}${r.completed ? '' : ' (in progress)'}`)));
+    model.rounds.map((r) => el('option', { value: r.round }, `Round ${r.round}: ${r.theme}${model.wipeouts.rounds.includes(r.round) ? ' 🌊' : ''}${r.completed ? '' : ' (in progress)'}`)));
   const prev = el('button', { type: 'button', class: 'btn', 'aria-label': 'Previous round' }, '‹');
   const next = el('button', { type: 'button', class: 'btn', 'aria-label': 'Next round' }, '›');
   const view = el('div', { 'aria-live': 'polite' });
@@ -70,6 +70,7 @@ export function renderRounds(model) {
       d.margin !== null && winner ? el('p', null, d.margin === 0
         ? `Dead heat at the top: ${winner.points} points each`
         : `Won by ${plural(d.margin, 'point')}`) : null,
+      wipeoutLine(d),
       d.playlist ? el('p', null, spotifyLink(d.playlist, 'Round playlist on Spotify')) : null);
 
     view.append(el('div', { class: 'round-head' },
@@ -110,6 +111,12 @@ export function renderRounds(model) {
     view.append(list);
   }
 
+  function wipeoutLine(d) {
+    if (!model.wipeouts.rounds.includes(d.round)) return null;
+    const out = d.songs.filter((s) => s.wipedOut).length;
+    return el('p', null, el('span', { class: 'badge badge--wipeout' }, '🌊 Wipeout round'), out ? ` ${num(out)} of ${num(d.songs.length)} wiped out` : ' everyone survived');
+  }
+
   /** The round in the voice of a breathless football commentator. Text comes from data/round-commentary.csv. */
   function commentaryBox(d) {
     if (!model.commentary.size) return null;
@@ -136,6 +143,7 @@ export function renderRounds(model) {
         el('span', { class: 'song__artist' }, ` — ${s.artist}`),
         el('span', { class: 'song__by' },
           playerTag(model, s.submitter),
+          s.wipedOut ? el('span', { class: 'badge badge--wipeout' }, '🌊 wiped out') : null,
           s.didNotVote ? el('span', { class: 'badge badge--alert' }, '⚠ didn’t vote: 0 pts') : null,
           s.commentCount ? el('span', { class: 'badge' }, `💬 ${s.commentCount}`) : null,
           el('span', { class: 'song__chevron', 'aria-hidden': 'true' }, '▶'))),

@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { loadRealModel, read } from './helpers.js';
 import { modelFromTexts } from '../src/data/model.js';
 import { readSeasons } from '../src/data/seasons.js';
-import { computeAwards, deadHeats, deadHeatWins } from '../src/data/awards.js';
+import { computeAwards, deadHeats, deadHeatWins, heroesToZero, kissesOfDeath } from '../src/data/awards.js';
 import {
-  buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, records, matchKey, lifetimeAwards, lineUps,
+  buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, records, matchKey, lifetimeAwards, lineUps, topArtists, wipeouts,
 } from '../src/data/alltime.js';
 
 /**
@@ -126,6 +126,32 @@ describe('all-time figures, on the real seasons', () => {
     expect(life.get('chattiest').podium[0].value).toBe(perSeason((m) => m.players.map((p) => [p, m.votes.filter((v) => v.voter === p && v.comment).length])));
     expect(life.get('pressure-cooker').podium[0].value).toBe(perSeason((m) => deadHeatWins(deadHeats(m)).map((d) => [d.player, d.wins])));
     expect(life.get('no-show').podium[0].value).toBe(perSeason((m) => computeAwards(m).find((a) => a.key === 'no-show').absences.rows.map((d) => [d.player, d.value])));
+  });
+
+  it('hands out spoons, falls and kisses that agree with the results', () => {
+    const life = new Map(lifetimeAwards(at).map((a) => [a.key, a]));
+    expect(life.get('wooden-spoon').podium[0].value).toBe(Math.max(...playerNumbers(at).map((r) => r.lasts)));
+    for (const { model } of editions) {
+      for (const f of heroesToZero(model)) {
+        const rank = (r) => model.subsByRound.get(r).find((s) => s.submitter === f.player).rank;
+        expect(rank(f.round)).toBe(1);
+        expect(rank(f.next)).toBe(Math.max(...model.subsByRound.get(f.next).map((s) => s.rank)));
+      }
+      for (const k of kissesOfDeath(model)) expect(k.doomed).toBeLessThanOrEqual(k.rounds);
+    }
+  });
+
+  it('marks every song named in wipeouts.csv, and only those', () => {
+    const { rounds, players } = wipeouts(at);
+    const named = editions.flatMap(({ season, model }) => [...model.wipeouts.players].map((k) => `${season}|${k}`)).sort();
+    expect(rounds.flatMap((r) => r.out.map((e) => `${r.season}|${r.round}|${e.submitter}`)).sort()).toEqual(named);
+    expect(players.reduce((t, d) => t + d.out, 0)).toBe(named.length);
+  });
+
+  it('lists winless artists by number of entries', () => {
+    const { winless } = topArtists(at);
+    for (const a of winless.slice(0, 5)) expect(at.entries.some((e) => matchKey(e.artist) === matchKey(a.artist) && e.rank === 1)).toBe(false);
+    expect(winless[0].count).toBeGreaterThanOrEqual(winless[1].count);
   });
 
   it('gives everyone an archetype for each season they played', () => {

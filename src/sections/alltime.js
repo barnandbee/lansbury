@@ -3,7 +3,7 @@ import { el, svg, clear, onResize } from '../util/dom.js';
 import { num, one, plural, ordinal, pct } from '../util/format.js';
 import {
   buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, topArtists, records,
-  lifetimeAwards, lineUps, mergedTitles, MIN_SONGS,
+  lifetimeAwards, lineUps, mergedTitles, MIN_SONGS, wipeouts,
 } from '../data/alltime.js';
 import { seasonHref } from '../data/seasons.js';
 import { applyPlayerColours, colourVar } from '../theme/colours.js';
@@ -15,12 +15,12 @@ import { renderScrabble } from './scrabble.js';
 const joinAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const share = (x) => `${(x * 100).toFixed(1)}%`;
 
-export function renderAllTime({ seasons, editions, currentPlayers }) {
+export function renderAllTime({ seasons, editions, settings = {}, currentPlayers }) {
   const at = buildAllTime(editions);
   applyPlayerColours(at, currentPlayers);
   at.roundHref = (e) => seasonHref(seasons, e.season, `rounds/${e.round}`);
   const ctx = {
-    at,
+    at, settings,
     /** Link to a round in its own season. */
     roundLink: (e, text = `${e.season} round ${e.round}`) => el('a', { href: at.roundHref(e) }, text),
     seasonLink: (season, text = season, hash = '') => el('a', { href: seasonHref(seasons, season, hash) }, text),
@@ -43,7 +43,7 @@ export function renderAllTime({ seasons, editions, currentPlayers }) {
   return { nodes: [renderFront(ctx), ...build.map(([id]) => sections[id].node)], sections };
 }
 
-function renderFront({ at }) {
+function renderFront({ at, settings }) {
   const artists = topArtists(at);
   const top = artists.top[0];
   const live = at.honours.filter((h) => !h.complete);
@@ -53,7 +53,10 @@ function renderFront({ at }) {
 
   // The most-entered act is the story, and a better one if they keep losing.
   const the = top && /^the /i.test(top.artist);
-  const headline = !top ? 'Every season, added together'
+  // A headline from data/all-time.csv runs for as long as its artist is top of the list without a win.
+  const written = top && !top.wins && settings.headline && settings['headline artist'] === top.artist;
+  const headline = written ? settings.headline
+    : !top ? 'Every season, added together'
     : top.wins ? `${top.artist}: ${plural(top.count, 'song')}, ${plural(top.wins, 'win')}`
       : `${top.artist} ${the ? 'have' : 'has'} never won a round`;
   const standfirst = [
@@ -328,14 +331,14 @@ function renderBest({ at, roundLink }) {
 
 /* ------------------------------------------------------------------ awards */
 
-function renderLifetime({ at, seasonLink }) {
+function renderLifetime({ at, seasonLink, roundLink }) {
   const { node, body } = sectionShell({
     id: 'lifetime',
     kicker: 'All time · The Lansburys',
     title: 'Lifetime achievement awards',
     standfirst: 'For services to the league, good and bad. Ties are shared.',
   });
-  body.append(awardGrid(at, lifetimeAwards(at)),
+  body.append(awardGrid(at, lifetimeAwards(at)), wipeoutHall(at, roundLink),
     el('section', { class: 'lineup', 'aria-labelledby': 'years-title' },
       el('h3', { class: 'lineup__title', id: 'years-title' }, 'The Line-Up through the years'),
       el('p', { class: 'award__def' }, 'Everyone’s archetype in each season they’ve played.'),
@@ -345,6 +348,29 @@ function renderLifetime({ at, seasonLink }) {
             sprite(t.key),
             el('div', null, el('p', { class: 'years__name' }, t.name), seasonLink(t.season, t.season, `players/${encodeURIComponent(player)}`)))))))))));
   return { node };
+}
+
+/** Every wipeout round, and everybody who has been caught by one. */
+function wipeoutHall(at, roundLink) {
+  const { rounds, players } = wipeouts(at);
+  if (!rounds.length) return null;
+  const caught = players.filter((d) => d.out);
+  return el('section', { class: 'hall', 'aria-labelledby': 'hall-title' },
+    el('h3', { class: 'lineup__title', id: 'hall-title' }, '🌊 The Wipeout Hall of Fame'),
+    el('p', { class: 'award__def' }, 'Rounds where one wrong choice was meant to cost you everything. The songs below broke the rule.'),
+    el('div', { class: 'lair' },
+      el('div', { class: 'lair-card' }, el('h4', null, 'Wipeout rounds'),
+        el('ul', { class: 'repeats' }, rounds.map((r) => el('li', null,
+          el('p', null, el('strong', null, r.theme)),
+          el('p', { class: 'meta' }, roundLink(r), ` · ${r.out.length ? `${num(r.out.length)} of ${plural(r.songs, 'song')} wiped out` : `all ${num(r.songs)} survived`}`),
+          r.out.map((e) => el('p', { class: 'hall__song' }, playerTag(at, e.submitter), `: ${e.track} — ${e.artist} `, spotifyLink(e.spotifyLink), ` · ${plural(e.points, 'pt')}`)))))),
+      el('div', { class: 'lair-card' }, el('h4', null, 'Times wiped out'),
+        caught.length ? el('ol', { class: 'tally' }, [...caught].sort((a, b) => b.out - a.out).map((d) => el('li', null,
+          el('span', { class: 'word-list__rank' }, String(1 + caught.filter((o) => o.out > d.out).length)),
+          el('div', { class: 'tally__main' }, playerTag(at, d.player), el('div', { class: 'tally__detail' }, `in ${plural(d.played, 'wipeout round')}`)),
+          el('span', { class: 'tally__figure' }, num(d.out))))) : el('p', { class: 'muted' }, 'Nobody, so far.'),
+        caught.length < players.length ? el('p', { class: 'lair-note' }, 'Never been caught: ',
+          joinAnd(players.filter((d) => !d.out).map((d) => `${at.displayName(d.player)} (${plural(d.played, 'round')})`)), '.') : null)));
 }
 
 /* ---------------------------------------------------------- old favourites */
@@ -373,7 +399,9 @@ function renderRepeats({ at, roundLink }) {
     el('p', { class: 'lair-foot' }, 'Different versions of a song by the same artist count together.'));
 
   const artists = topArtists(at);
-  const winless = artists.top.filter((a) => !a.wins);
+  const WINLESS = 5;
+  const winless = artists.winless.slice(0, WINLESS);
+  const level = artists.winless.slice(WINLESS).filter((a) => a.count === winless[winless.length - 1].count);
   const artistsCard = el('div', { class: 'lair-card' },
     el('h3', null, 'Most-entered artists'),
     el('ol', { class: 'tally' }, artists.top.map((a, i) => el('li', null,
@@ -383,8 +411,15 @@ function renderRepeats({ at, roundLink }) {
           ? `most often from ${joinAnd(a.fans.filter((f) => f[1] === a.fans[0][1]).map((f) => at.displayName(f[0])))} (${a.fans[0][1]})`
           : `from ${plural(a.fans.length, 'different player')}`}`)),
       el('span', { class: 'tally__figure' }, num(a.count))))),
-    winless.length ? el('p', { class: 'lair-note' }, `Still without a round win: ${joinAnd(winless.map((a) => `${a.artist} (${plural(a.count, 'try', 'tries')})`))}.`) : null,
-    artists.alsoTied ? el('p', { class: 'lair-foot' }, `${plural(artists.alsoTied, 'more artist')} ${artists.alsoTied === 1 ? 'is' : 'are'} level with the last on the list.`) : null);
+    artists.alsoTied ? el('p', { class: 'lair-foot' }, `${plural(artists.alsoTied, 'more artist')} ${artists.alsoTied === 1 ? 'is' : 'are'} level with the last on the list.`) : null,
+    winless.length ? el('h3', { class: 'lair-second' }, 'Always the Bridesmaid') : null,
+    winless.length ? el('p', { class: 'lair-sub' }, 'Artists with the most entries who have never won a round.') : null,
+    winless.length ? el('ol', { class: 'tally' }, winless.map((a) => el('li', null,
+      el('span', { class: 'word-list__rank' }, String(1 + winless.filter((o) => o.count > a.count).length)),
+      el('div', { class: 'tally__main' }, el('strong', null, a.artist),
+        el('div', { class: 'tally__detail' }, 'Best finish: ', ordinal(a.best.rank), ', ', roundLink(a.best), ` with “${a.best.track}”`)),
+      el('span', { class: 'tally__figure' }, num(a.count), el('span', { class: 'visually-hidden' }, ' entries'))))) : null,
+    level.length ? el('p', { class: 'lair-foot' }, `Also on ${winless[winless.length - 1].count}: ${joinAnd(level.map((a) => a.artist))}.`) : null);
 
   body.append(el('div', { class: 'lair' }, songsCard, artistsCard));
   return { node };

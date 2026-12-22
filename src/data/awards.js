@@ -64,6 +64,43 @@ export function deadHeats(model) {
   }).filter((d) => d.level.length > 1);
 }
 
+/** Songs that finished last in their round, joint last places included. */
+export const lastPlaces = (model) => model.scoredRounds.flatMap((round) => {
+  const songs = model.subsByRound.get(round) || [];
+  const lowest = Math.max(...songs.map((s) => s.rank));
+  return songs.length > 1 && lowest > 1 ? songs.filter((s) => s.rank === lowest) : [];
+});
+
+/** Times a player won a round and then came last in the very next one: [{ player, round, next }]. */
+export function heroesToZero(model) {
+  const last = new Set(lastPlaces(model).map((s) => `${s.round}|${s.submitter}`));
+  return model.scoredRounds.slice(0, -1).flatMap((round, i) => {
+    const next = model.scoredRounds[i + 1];
+    return (model.subsByRound.get(round) || []).filter((s) => s.rank === 1 && last.has(`${next}|${s.submitter}`))
+      .map((s) => ({ player: s.submitter, round, next }));
+  });
+}
+
+/**
+ * How each voter's favourites got on: rounds they voted in, and rounds where their top song finished
+ * in the bottom half. With joint favourites, all of them have to.
+ */
+export function kissesOfDeath(model) {
+  const by = new Map(model.players.map((player) => [player, { player, rounds: 0, doomed: 0 }]));
+  for (const round of model.scoredRounds) {
+    const songs = new Map((model.subsByRound.get(round) || []).map((s) => [s.id, s]));
+    const ballots = new Map();
+    for (const v of model.votesByRound.get(round) || []) if (v.points > 0) ballots.set(v.voter, [...(ballots.get(v.voter) || []), v]);
+    for (const [voter, votes] of ballots) {
+      const best = Math.max(...votes.map((v) => v.points));
+      const d = by.get(voter);
+      d.rounds += 1;
+      if (votes.filter((v) => v.points === best).every((v) => songs.get(v.id)?.rank > songs.size / 2)) d.doomed += 1;
+    }
+  }
+  return [...by.values()].filter((d) => d.rounds);
+}
+
 /** Dead heats won and entered, per player who has won at least one, best first. */
 export function deadHeatWins(heats) {
   const by = new Map();
@@ -226,6 +263,28 @@ export function computeAwards(model) {
   out.push(podiumAward('most-wins', 'Serial Winner', 'Most rounds won.', profiles, (p) => p.wins.length, (p, v) => ({
     player: p.player, figure: n(v, 'win'), detail: `${n(p.podiums.length, 'podium')} in ${n(p.roundsPlayed, 'round')}`,
   }), { minValue: 0 }));
+
+  // 12c. Last places, wins followed by last place, and doomed favourites
+  {
+    const lasts = lastPlaces(model);
+    out.push(podiumAward('wooden-spoon', 'The Wooden Spoon', 'Most last places in a round, joint ones included.', profiles, (p) => lasts.filter((s) => s.submitter === p.player).length, (p, v) => ({
+      player: p.player, figure: n(v, 'last place'), detail: `in ${n(p.roundsPlayed, 'round')}`,
+    }), { minValue: 0 }));
+
+    const falls = heroesToZero(model);
+    const { top } = winners(model.players.map((player) => ({ player, falls: falls.filter((f) => f.player === player) })).filter((d) => d.falls.length), (d) => d.falls.length);
+    if (top.length) {
+      out.push(award('hero-to-zero', 'Hero to Zero', 'Won a round, then came last in the very next one, most often.', top, (d) => ({
+        player: d.player, figure: d.falls.length === 1 ? 'once' : d.falls.length === 2 ? 'twice' : `${d.falls.length} times`,
+        detail: d.falls.map((f) => `won round ${f.round}, last in ${f.next}`).join('; '),
+      })));
+    }
+
+    const kisses = kissesOfDeath(model).filter((d) => d.rounds >= model.scoredRounds.length / 2);
+    out.push(podiumAward('kiss-of-death', 'Kiss of Death', 'Whose favourite song of the round most often finishes in the bottom half. Players who voted in at least half the rounds.', kisses, (d) => d.doomed / d.rounds, (d, v) => ({
+      player: d.player, figure: `${Math.round(v * 100)}% doomed`, detail: `${d.doomed} of ${n(d.rounds, 'round')}`,
+    }), { minValue: 0 }));
+  }
 
   // 12a. Weeks at number one: every player who ever led the overall standings
   {

@@ -62,6 +62,9 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
   }
   const roundList = [...roundMap.values()].sort((a, b) => a.round - b.round);
 
+  const wipedOut = new Set(wipeouts.filter((w) => w.player).map((w) => `${w.round}|${w.player}`));
+  for (const s of submissions) s.wipedOut = wipedOut.has(`${s.round}|${s.submitter}`);
+
   const subsByRound = new Map(roundList.map((r) => [r.round, []]));
   const subById = new Map();
   for (const s of submissions) {
@@ -141,7 +144,7 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
     // Wipeout rounds (any round named in wipeouts.csv) and who was wiped out in each.
     wipeouts: {
       rounds: [...new Set(wipeouts.map((w) => w.round))].sort((a, b) => a - b),
-      players: new Set(wipeouts.filter((w) => w.player).map((w) => `${w.round}|${w.player}`)),
+      players: wipedOut,
     },
     // The whole-season Spotify playlist, if data/season.csv names one.
     seasonPlaylist: (() => {
