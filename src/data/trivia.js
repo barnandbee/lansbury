@@ -277,7 +277,7 @@ const SYMBOLS = 'Wingdings';
 /**
  * Languages covered by the song titles. languages.csv tags the titles that aren't English.
  * A title tagged twice counts under both languages.
- * Titles that are only digits belong to no language, and titles with no letters or digits are Wingdings.
+ * Titles with no letters or digits are Wingdings; everything else, numbers included, is English.
  */
 export function titleLanguages(model) {
   const key = (track, artist) => `${track}|${artist}`.toLowerCase();
@@ -287,7 +287,6 @@ export function titleLanguages(model) {
   }
   const found = new Map();
   const add = (language, title) => found.set(language, [...(found.get(language) || []), title]);
-  const numbers = [];
   const doubles = [];
   let english = 0;
   for (const s of model.submissions) {
@@ -297,8 +296,7 @@ export function titleLanguages(model) {
       for (const language of tagged) add(language, title);
       if (tagged.length > 1) doubles.push(title);
     }
-    else if (/\p{L}/u.test(title)) english += 1;
-    else if (/\p{Nd}/u.test(title)) numbers.push(title);
+    else if (/[\p{L}\p{Nd}]/u.test(title)) english += 1;
     else add(SYMBOLS, title);
   }
   // A row with no track stands for one title, until a real one turns up in that language.
@@ -306,5 +304,5 @@ export function titleLanguages(model) {
   const others = [...found].map(([language, titles]) => ({ language, count: titles.length, titles: titles.filter(Boolean) }))
     .sort((a, b) => (a.language === INVENTED) - (b.language === INVENTED)
       || b.count - a.count || a.language.localeCompare(b.language));
-  return { english, others, numbers, doubles, languages: (english ? 1 : 0) + others.filter((d) => d.language !== INVENTED).length };
+  return { english, others, doubles, languages: (english ? 1 : 0) + others.filter((d) => d.language !== INVENTED).length };
 }

@@ -347,8 +347,9 @@ describe('languages covered', () => {
   it('accounts for every title', () => {
     const l = titleLanguages(m);
     const listed = l.others.reduce((a, d) => a + d.titles.length, 0);
-    expect(l.english + listed + l.numbers.length - l.doubles.length).toBe(m.submissions.length);
+    expect(l.english + listed - l.doubles.length).toBe(m.submissions.length);
     expect(l.others[0]).toMatchObject({ language: 'Spanish', count: 6 });
+    expect(l.english).toBe(451);
     expect(l.doubles).toEqual(['Hoppípolla']);
     expect(l.others.find((d) => d.language === 'Icelandic').count).toBe(1);
     expect(l.others[l.others.length - 1]).toMatchObject({ language: INVENTED, count: 3 });
