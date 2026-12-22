@@ -19,7 +19,7 @@ import { summary } from './data/stats.js';
 import { applyPlayerColours } from './theme/colours.js';
 import { initThemeToggle } from './theme/theme.js';
 import { el, clear } from './util/dom.js';
-import { roman } from './util/format.js';
+import { date, roman } from './util/format.js';
 import { renderFront } from './sections/front.js';
 import { renderRace } from './sections/race.js';
 import { renderRounds } from './sections/rounds.js';
@@ -104,7 +104,14 @@ function setUpMasthead(edition, model, year) {
   const { season, past } = edition;
   document.title = `The Lansbury Gazette · Lansbury League ${roman(year)}`;
   const first = model.rounds.find((r) => r.date)?.date;
-  if (past) document.getElementById('est').textContent = first ? `From the archives: ${first.getUTCFullYear()}` : 'From the archives';
+  if (past) {
+    // Past seasons get their own version of the masthead, so nobody mistakes them for this year.
+    document.getElementById('est').textContent = first ? `First printed ${date(first)}` : 'From the archives';
+    const masthead = document.getElementById('top');
+    masthead.classList.add('masthead--archive');
+    masthead.querySelector('.masthead__title').before(el('p', { class: 'archive-block' },
+      el('span', null, 'Archive'), ' ', el('span', { class: 'archive-block__year' }, String(year))));
+  }
   for (const a of document.querySelectorAll('.colophon a[href^="data/"]')) {
     a.setAttribute('href', a.getAttribute('href').replace('data/', `data/${season.path}`));
   }
