@@ -7,6 +7,7 @@ import {
 import { computeAwards } from '../src/data/awards.js';
 import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
 import { CHARACTERS } from '../src/data/lansbury.js';
+import { scoreText, scrabbleTops, layOut, VALUES } from '../src/data/scrabble.js';
 import { SPRITES, PIXELS } from '../src/data/sprites.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
 import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages, INVENTED } from '../src/data/trivia.js';
@@ -511,5 +512,30 @@ describe('wipeouts', () => {
   it('scores 0/1 for everyone else who played it, and 0/0 for those who sat it out', () => {
     for (const p of ['jonnyleslie89', 'Alex', 'coultoncm', 'bheaton10', 'Sean', 'James Spizer']) expect(score(p)).toBe('0/1');
     for (const p of ['Daniel Anselm', 'Olivia']) expect(score(p)).toBe('0/0');
+  });
+});
+
+describe('scrabbling for statistics', () => {
+  const m = loadRealModel();
+  it('uses the standard letter values', () => {
+    expect(Object.keys(VALUES).length).toBe(26);
+    expect(scoreText('Quizzed jukebox').wordScores).toEqual([35, 27]);
+    expect(scoreText('Hoppípolla').score).toBe(19);
+    expect(scoreText('MØ').score).toBe(4);
+    expect(scoreText('Galaxy 2 Galaxy')).toMatchObject({ score: 34, length: 13 });
+  });
+  it('ranks titles and bands that fit a board', () => {
+    const t = scrabbleTops(m);
+    expect(t.titles.map((d) => [d.text, d.score])).toEqual([
+      ['Jupiter Jazz', 45], ['Bloodbuzz Ohio', 39], ['Thank U Very Much', 34], ['Queen of Denmark', 33], ['Lumberjack Song', 32],
+    ]);
+    expect(t.artists.slice(0, 2).map((d) => [d.text, d.score])).toEqual([['Jenny And Johnny', 38], ['Buzzcocks', 37]]);
+  });
+  it('lays every tile out within the board', () => {
+    for (const d of scrabbleTops(m, { limit: 1000, maxTiles: Infinity }).titles) {
+      const rows = layOut(d.words);
+      expect(Math.max(...rows.map((r) => r.length))).toBeLessThanOrEqual(15);
+      expect(rows.flat().filter(Boolean).length).toBe(d.length);
+    }
   });
 });

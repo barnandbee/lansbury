@@ -602,6 +602,46 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .letter-strip__item.is-most .letter-strip__label, .letter-strip__item.is-least .letter-strip__label { font-weight: 800; }
 .letter-strip__item.is-none .letter-strip__label { color: var(--ink-3); text-decoration: line-through; }
 
+/* Scrabbling For Statistics. Tiles stay the colour of wood in every theme. */
+.lair-card.scrabble { grid-column: 1 / -1; padding-left: 0; padding-right: 0; border-left: 0; }
+.scrabble__layout { display: grid; gap: 18px 32px; }
+.scrabble__play { min-width: 0; scroll-margin: 64px 0 16px; }
+.scrabble__board {
+  display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 1px; padding: 1px;
+  background: var(--hair); border: 2px solid var(--ink); container-type: inline-size;
+}
+.scrabble__square { aspect-ratio: 1; background: var(--paper-2); min-width: 0; }
+.scrabble__square.is-shaded { background: color-mix(in oklab, var(--accent) 16%, var(--paper-2)); }
+.scrabble__tile {
+  position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 12%;
+  background: linear-gradient(150deg, #fbeccb, #ecd09a); color: #2a1f10;
+  box-shadow: inset 0 -0.35cqi 0 #c89d5a, inset 0 0 0 1px #d9b679;
+  font-family: var(--sans); font-weight: 700; font-size: 3.9cqi; line-height: 1; padding: 0 0.9cqi 0.5cqi 0;
+}
+.scrabble__tile sub { position: absolute; right: 9%; bottom: 13%; font-size: max(7px, 1.65cqi); font-weight: 700; line-height: 1; letter-spacing: -0.03em; }
+.scrabble__result { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 10px; }
+.scrabble__word { margin: 0; font-weight: 600; font-size: 1.1rem; line-height: 1.25; }
+.scrabble__sums { margin: 2px 0 0; font-family: var(--sans); font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.scrabble__total { font-family: var(--display); font-weight: 900; font-size: 2.2rem; line-height: 1; white-space: nowrap; font-variant-numeric: lining-nums; }
+.scrabble__total small { font-family: var(--sans); font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+.scrabble__picks { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.scrabble__list h4 { margin: 0 0 4px; }
+.scrabble__list ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hair); }
+.scrabble__list li { border-bottom: 1px dotted var(--hair); }
+.scrabble__list button {
+  display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 44px;
+  padding: 5px 8px 5px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.scrabble__list button:hover { background: var(--paper-2); }
+.scrabble__list button[aria-pressed="true"] { background: var(--paper-2); box-shadow: inset 3px 0 0 var(--ink); }
+.scrabble__name { font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.scrabble__detail { display: block; font-family: var(--sans); font-weight: 400; font-size: 12.5px; color: var(--ink-2); }
+@media (min-width: 820px) { .scrabble__layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+@media (prefers-reduced-motion: no-preference) {
+  .scrabble__tile { animation: tile-drop 0.22s ease-out backwards; animation-delay: calc(min(var(--n), 40) * 22ms); }
+}
+@keyframes tile-drop { from { opacity: 0; transform: translateY(-40%) rotate(-7deg); } }
+
 /* -------------------------------------------------------------- spark bars */
 .spark { display: block; width: 100%; height: 72px; }
 .spark text { font-family: var(--sans); font-size: 10px; fill: var(--ink-2); }

@@ -4,6 +4,7 @@ import { num, plural } from '../util/format.js';
 import { titleWords, initials, zerosGiven, winGaps, withoutPenalties, pointsPerVote, titleLanguages, ALPHABET } from '../data/trivia.js';
 import { colourVar } from '../theme/colours.js';
 import { sectionShell, playerTag, songRef } from './common.js';
+import { renderScrabble } from './scrabble.js';
 
 const list = (items) => items.map((d) => `${d.letter} (${num(d.count)})`).join(', ');
 const joinAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
@@ -152,7 +153,7 @@ export function renderLair(model) {
       'Judged on the title, whatever the song is sung in. Mixed titles, names and places count as English.',
       lang.doubles.length ? ` The exception is ${joinAnd(lang.doubles)}, counted twice because the lyrics mix both.` : ''));
 
-  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard, languagesCard));
+  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard, languagesCard, renderScrabble(model)));
   return { node };
 }
 

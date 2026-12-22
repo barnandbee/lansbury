@@ -120,7 +120,7 @@
   text-wrap: balance;
 }
 [data-theme="acid"] .front__headline { font-weight: 400; font-size: clamp(2.8rem, 9vw, 5.4rem); line-height: 0.95; }
-[data-theme="acid"] :is(h3, .tile__value, .stat__value, .profile__name, .round-head__title, .archetype__name, .award__title, .lineup__title, .lineup__name, .song__rank, .lair-facts dd, .word-list__rank, .tally__figure, .whatif__pos, .podium__block, .attendance__num) { font-weight: 400; }
+[data-theme="acid"] :is(h3, .tile__value, .stat__value, .profile__name, .round-head__title, .archetype__name, .award__title, .lineup__title, .lineup__name, .song__rank, .lair-facts dd, .word-list__rank, .tally__figure, .scrabble__total, .whatif__pos, .podium__block, .attendance__num) { font-weight: 400; }
 [data-theme="acid"] :is(h3, .round-head__title, .archetype__name, .award__title, .lineup__title, .profile__name) { color: var(--pop); }
 [data-theme="acid"] :is(h3, .award__title) { font-size: 1.75rem; line-height: 1.05; }
 [data-theme="acid"] .lineup__name { font-size: 1.45rem; }
@@ -138,6 +138,9 @@
 [data-theme="acid"] .slider input[type="range"] { accent-color: var(--pop); }
 [data-theme="acid"] :is(.callout, .season-player iframe) { border-radius: 14px; }
 [data-theme="acid"] .cell { border-radius: 10px; }
+[data-theme="acid"] .scrabble__board { border-color: var(--pop); }
+[data-theme="acid"] .scrabble__square.is-shaded { background: color-mix(in oklab, var(--pop) 30%, var(--paper-2)); }
+[data-theme="acid"] .scrabble__list button[aria-pressed="true"] { box-shadow: inset 3px 0 0 var(--pop); }
 
 /* ---- marks that are plain ink on paper elsewhere */
 [data-theme="acid"] .podium:not(.podium--medals) .podium__block { background: var(--pop); color: var(--pop-ink); opacity: 1; }
