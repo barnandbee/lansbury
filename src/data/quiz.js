@@ -3,11 +3,19 @@
 import { allProfiles, finishCounts, summary } from './stats.js';
 import { archetypes, CATALOGUE } from './archetypes.js';
 import { titleWords } from './trivia.js';
-import { lastPlaces } from './awards.js';
-import { one, ordinal, plural } from '../util/format.js';
+import { ordinal, plural } from '../util/format.js';
 
 export const QUESTIONS = 10;
-const ABOUT_YOU = 7;
+
+/** How each question is answered. The scenes are in src/quiz/. No quiz uses the same one twice. */
+export const SCENES = {
+  'best-song': 'stage', 'win-count': 'drums', 'podium-count': 'drums',
+  'missed-votes': 'zither', 'comments-received': 'zither', 'comments-written': 'zither',
+  comment: 'leads', archetype: 'claw',
+  'biggest-fan': 'spotlight', favourite: 'desk', toughest: 'judges', nemesis: 'fight',
+  'worst-song': 'bin', 'won-round': 'envelopes', 'usual-place': 'piano',
+  'league-wins': 'turntable', 'league-missed': 'dog', 'league-word': 'balloons', 'league-song': 'crate',
+};
 const OPTIONS = 4;
 
 /* ---------------------------------------------------------- seeded shuffling */
@@ -42,6 +50,7 @@ function clearTop(items, value) {
 
 const uniqueBy = (list, key) => [...new Map(list.map((d) => [key(d), d])).values()];
 const songLabel = (s) => `${s.track} — ${s.artist}`;
+const songOption = (s) => ({ text: songLabel(s), track: s.track, artist: s.artist });
 const quote = (s) => `“${s.track}”`;
 
 /** Finishes above and below each other player, over the rounds both had a song in. */
@@ -68,9 +77,10 @@ export function closestRival(model, player) {
 /* ----------------------------------------------------------------- questions */
 
 /**
- * Every question that can be asked of a player. Each is { key, question, options, answer, reveal, quote? },
- * where options are { text, player? } and answer is the index of the right one. Questions without one
- * clear answer (a tie, too little to go on) are left out.
+ * Every question that can be asked of a player. Each is { key, scene, question, options, answer, reveal, quote? },
+ * where options are { text, player?, value? } and answer is the index of the right one. A question answered by
+ * sliding has `slide` ({ max, value, near, unit }) in place of options: anything within `near` is right.
+ * Questions without one clear answer (a tie, too little to go on) are left out.
  */
 function writeQuestions(model, player) {
   const profiles = allProfiles(model);
@@ -85,18 +95,26 @@ function writeQuestions(model, player) {
     const others = uniqueBy(wrong, (o) => o.text).filter((o) => o.text !== right.text).slice(0, OPTIONS - 1);
     if (others.length < 2) return;
     const options = inOrder ? [right, ...others].sort(inOrder) : shuffle([right, ...others], random);
-    out.push({ key, question, options, answer: options.indexOf(right), reveal, ...(said ? { quote: said } : {}) });
+    out.push({ key, scene: SCENES[key], question, options, answer: options.indexOf(right), reveal, ...(said ? { quote: said } : {}) });
   };
   const person = (p) => ({ text: name(p), player: p });
   /** Runners-up make the best wrong answers. */
-  const people = (cells, key) => cells.map((c) => person(c[key]));
-  const song = (s) => ({ text: songLabel(s) });
-  /** Four numbers in a row around the right one, which can be any of the four. */
-  const askNumber = (key, question, value, step, unit, reveal) => {
-    const at = Math.min(Math.floor(seeded(`${player}|${key}`)() * OPTIONS), Math.floor(value / step));
-    const values = Array.from({ length: OPTIONS }, (_, i) => value + (i - at) * step);
-    const options = values.map((v) => ({ text: unit(v), v }));
+  const people = (cells, key, value = () => undefined) => cells.map((c) => ({ ...person(c[key]), value: value(c) }));
+  const song = songOption;
+  /** Four numbers on an even scale. The right one is the closest to the answer, which may fall between two. */
+  const askClosest = (key, question, value, step, reveal) => {
+    const nearest = Math.round(value / step);
+    if (Math.abs(value - nearest * step) * 2 >= step) return; // halfway, so there'd be two right answers
+    const at = Math.min(Math.floor(seeded(`${player}|${key}`)() * OPTIONS), nearest);
+    const options = Array.from({ length: OPTIONS }, (_, i) => (nearest - at + i) * step).map((v) => ({ text: String(v), v }));
     ask(key, question, options[at], options.filter((_, i) => i !== at), reveal, { inOrder: (a, b) => a.v - b.v });
+  };
+  /** Slide to a number. The scale runs a little past the highest anyone in the league got. */
+  const askSlide = (key, question, value, highest, unit, reveal) => {
+    if (!value) return;
+    const step = highest > 200 ? 50 : 10;
+    const max = Math.ceil((highest * 1.05) / step) * step;
+    out.push({ key, scene: SCENES[key], question, slide: { max, value, near: Math.max(2, Math.round(max / 10)), unit }, reveal });
   };
 
   // Your songs
@@ -117,14 +135,13 @@ function writeQuestions(model, player) {
     const won = shuffle(me.wins, random)[0];
     ask('won-round', 'Which of these rounds did you win?', { text: won.theme }, shuffle(songs.filter((s) => s.rank > 1), random).map((s) => ({ text: s.theme })),
       `Round ${won.round}, with ${quote(won)}. ${me.wins.length === 1 ? 'It was your only win, so well remembered.' : `One of your ${me.wins.length} wins.`}`);
-    askNumber('win-count', 'How many rounds did you win?', me.wins.length, 1, (v) => String(v),
+    askClosest('win-count', 'How many rounds did you win?', me.wins.length, 1,
       `You won ${me.wins.length === 1 ? 'round' : 'rounds'} ${me.wins.map((s) => s.round).join(', ')}.`);
   }
-  const artist = clearTop(me.artists, (a) => a.count);
-  if (artist && artist.count > 1) {
-    ask('artist', 'Which artist did you enter most often?', { text: artist.artist }, me.artists.slice(1).map((a) => ({ text: a.artist })),
-      `${artist.artist}, ${plural(artist.count, 'time')}. The royalties are in the post.`);
-  }
+  const podiums = songs.filter((s) => s.rank <= 3).length;
+  const step = podiums >= 12 ? 5 : podiums >= 6 ? 3 : 2;
+  askClosest('podium-count', 'How many times did you finish in the top three?', podiums, step,
+    `${podiums} exactly. ${podiums >= 20 ? 'Your spot on the podium has a cushion.' : podiums >= 10 ? 'The podium knows your name.' : 'Quality over quantity.'}`);
   const places = finishCounts(model).rows.find((d) => d.player === player)?.counts.map((count, i) => ({ place: i + 1, count })) || [];
   const usual = clearTop(places, (d) => d.count);
   if (usual) {
@@ -132,11 +149,13 @@ function writeQuestions(model, player) {
       [...places].sort((a, b) => b.count - a.count).slice(1, 4).map((d) => ({ text: ordinal(d.place), v: d.place })),
       `You came ${ordinal(usual.place)} ${plural(usual.count, 'time')}. ${usual.place === 1 ? 'Show-off.' : usual.place <= 3 ? 'The podium has a dent in it.' : 'Everybody needs a home.'}`, { inOrder: (a, b) => a.v - b.v });
   }
-  if (me.penaltyPointsLost > 0) {
-    const step = Math.max(2, Math.round(me.penaltyPointsLost / 5));
-    askNumber('missed-votes', 'How many points did missed votes cost you?', me.penaltyPointsLost, step, (v) => String(v),
-      `${plural(me.penaltyPointsLost, 'point')} gone, from ${plural(me.penalties.length, 'missed vote')}. The dog has been spoken to.`);
-  }
+  const highest = (value) => Math.max(...profiles.map(value));
+  askSlide('missed-votes', 'How many points did missed votes cost you?', me.penaltyPointsLost, highest((p) => p.penaltyPointsLost), 'points',
+    `${plural(me.penaltyPointsLost, 'point')}, from ${plural(me.penalties.length, 'missed vote')}. The dog has been spoken to.`);
+  askSlide('comments-received', 'How many comments did your songs get?', me.commentsReceived, highest((p) => p.commentsReceived), 'comments',
+    `${plural(me.commentsReceived, 'comment')}. Some of them were even about the song.`);
+  askSlide('comments-written', 'How many comments did you write on other people’s songs?', me.commentsGiven, highest((p) => p.commentsGiven), 'comments',
+    `${plural(me.commentsGiven, 'comment')}. ${me.commentsGiven >= 200 ? 'The Letters page can’t keep up.' : me.commentsGiven >= 60 ? 'A respectable postbag.' : 'You choose your moments.'}`);
 
   // You and the others
   const fan = clearTop(me.fans, (c) => c.points);
@@ -147,14 +166,14 @@ function writeQuestions(model, player) {
   const regulars = me.fans.filter((c) => c.sharedRounds >= me.fans.reduce((m, d) => Math.max(m, d.sharedRounds), 0) / 2);
   const tough = clearTop(regulars, (c) => -c.perRound);
   if (tough) {
-    ask('toughest', 'Who was hardest to impress, giving you the fewest points a round?', person(tough.voter),
-      people([...regulars].sort((a, b) => a.perRound - b.perRound).slice(1), 'voter'),
-      `${name(tough.voter)} averaged ${one(tough.perRound)} points a round for your songs. Nothing personal, presumably.`);
+    ask('toughest', 'Who was hardest to impress, giving you the fewest points a round?', { ...person(tough.voter), value: tough.perRound },
+      people([...regulars].sort((a, b) => a.perRound - b.perRound).slice(1), 'voter', (c) => c.perRound),
+      `${name(tough.voter)} averaged ${tough.perRound.toFixed(2)} points a round for your songs. Nothing personal, presumably.`);
   }
   const favourite = clearTop(me.favourites, (c) => c.points);
   if (favourite) {
     const back = me.fans.find((c) => c.voter === favourite.submitter)?.points ?? 0;
-    ask('favourite', 'Whose songs did you give the most points to?', person(favourite.submitter), people(me.favourites.slice(1), 'submitter'),
+    ask('favourite', 'Whose songs did you give the most points to?', { ...person(favourite.submitter), value: favourite.points }, people(me.favourites.slice(1), 'submitter', (c) => c.points),
       `You gave ${name(favourite.submitter)} ${plural(favourite.points, 'point')} and got ${back} back. ${back >= favourite.points ? 'A sound investment.' : back >= favourite.points * 0.9 ? 'Close enough to even.' : 'Love isn’t always fair.'}`);
   }
   const met = rivals(model, player);
@@ -162,12 +181,6 @@ function writeQuestions(model, player) {
   if (nemesis) {
     ask('nemesis', 'Who finished above you in the most rounds?', person(nemesis.player), people([...met].sort((a, b) => b.above - a.above).slice(1), 'player'),
       `${name(nemesis.player)} beat you in ${nemesis.above} of your ${plural(nemesis.met, 'round')} together.`);
-  }
-  const given = model.votes.filter((v) => v.voter === player && v.points > 0);
-  const top = clearTop(given, (v) => v.points);
-  if (top) {
-    ask('top-vote', 'Which song got your biggest score of the year?', song(top), [...given].sort((a, b) => b.points - a.points).slice(1, 4).map(song),
-      `You gave ${quote(top)} ${plural(top.points, 'point')} in round ${top.round}. ${name(top.submitter)} entered it and is still telling people.`);
   }
   const said = pickComment(model, player);
   if (said) {
@@ -178,8 +191,8 @@ function writeQuestions(model, player) {
   const type = archetypes(model).get(player);
   if (type) {
     const usable = CATALOGUE.filter((a) => a.key !== type.key && !a.part);
-    ask('archetype', 'Last one. Which archetype did the Gazette give you?', { text: type.name },
-      shuffle(usable, seeded(`${player}|types`)).map((a) => ({ text: a.name })), `${type.name}. ${type.tagline}`);
+    ask('archetype', 'Last one. Which archetype did the Gazette give you?', { text: type.name, sprite: type.key },
+      shuffle(usable, seeded(`${player}|types`)).map((a) => ({ text: a.name, sprite: a.key })), `${type.name}. ${type.tagline}`);
   }
 
   return out;
@@ -218,37 +231,24 @@ function leagueQuestions(model, player) {
     const others = uniqueBy(wrong, (o) => o.text).filter((o) => o.text !== right.text).slice(0, OPTIONS - 1);
     if (others.length < 2) return;
     const options = shuffle([right, ...others], seeded(`${player}|${key}`));
-    out.push({ key, question, options, answer: options.indexOf(right), reveal, league: true });
+    out.push({ key, scene: SCENES[key], question, options, answer: options.indexOf(right), reveal, league: true });
   };
   const askPerson = (key, question, value, reveal) => {
     const rows = model.players.map((p) => ({ player: p, value: value(p) })).sort((a, b) => b.value - a.value);
     const top = clearTop(rows, (d) => d.value);
-    if (top && top.value > 0) ask(key, question, { text: name(top.player), player: top.player }, rows.slice(1).map((d) => ({ text: name(d.player), player: d.player })), reveal(top, rows[1]));
+    if (top && top.value > 0) ask(key, question, { text: name(top.player), player: top.player }, rows.slice(1).map((d) => ({ text: name(d.player), player: d.player })), reveal(top));
   };
 
   askPerson('league-wins', 'Who won the most rounds this year?', (p) => scored.filter((s) => s.submitter === p && s.rank === 1).length,
-    (d, next) => `${name(d.player)}, with ${d.value}. ${name(next.player)} managed ${next.value}.`);
-  askPerson('league-comments', 'Who wrote the most comments on other people’s songs?', (p) => model.votes.filter((v) => v.voter === p && v.comment).length,
-    (d) => `${name(d.player)}, with ${plural(d.value, 'comment')}. The Letters page thanks them.`);
-  const lasts = lastPlaces(model);
-  askPerson('league-lasts', 'Who came last most often?', (p) => lasts.filter((s) => s.submitter === p).length,
-    (d) => `${name(d.player)}, ${plural(d.value, 'time')}, joint last places included. Somebody has to hold the table up.`);
+    (d) => `${name(d.player)}, with ${d.value}. The mantelpiece is groaning.`);
   askPerson('league-missed', 'Who missed the most votes?', (p) => scored.filter((s) => s.submitter === p && s.didNotVote).length,
     (d) => `${name(d.player)}, with ${plural(d.value, 'missed vote')}. The dog ate them.`);
 
   const best = clearTop(scored, (s) => s.points);
   if (best && best.submitter !== player) {
     const winners = scored.filter((s) => s.rank === 1).sort((a, b) => b.points - a.points);
-    ask('league-song', 'Which song scored the most points all year?', { text: songLabel(best) }, winners.slice(1).map((s) => ({ text: songLabel(s) })),
+    ask('league-song', 'Which song scored the most points all year?', songOption(best), winners.slice(1).map(songOption),
       `${quote(best)}, ${plural(best.points, 'point')} in round ${best.round}. ${name(best.submitter)} entered it.`);
-  }
-  const artists = new Map();
-  for (const s of scored) artists.set(s.artist, (artists.get(s.artist) || 0) + 1);
-  const rows = [...artists].map(([artist, count]) => ({ artist, count })).sort((a, b) => b.count - a.count || a.artist.localeCompare(b.artist));
-  const artist = clearTop(rows, (d) => d.count);
-  if (artist) {
-    ask('league-artist', 'Which artist did the league enter most often?', { text: artist.artist }, rows.slice(1).map((d) => ({ text: d.artist })),
-      `${artist.artist}, with ${plural(artist.count, 'song')}. ${scored.some((s) => s.artist === artist.artist && s.rank === 1) ? 'At least one of them won.' : 'None of them won.'}`);
   }
   const words = titleWords(model).top;
   const word = clearTop(words, (d) => d.count);
@@ -259,24 +259,29 @@ function leagueQuestions(model, player) {
   return out;
 }
 
+/** Start somewhere different for each player, so that between them the league sees everything. */
+const from = (list, start) => list.map((_, i) => list[(start + i) % list.length]);
+
 /** The quiz for one player: seven questions on their year, three on the league's, in a set running order. */
 export function buildQuiz(model, player) {
   const mine = new Map(writeQuestions(model, player).map((q) => [q.key, q]));
+  const place = [...model.players].sort((a, b) => a.localeCompare(b)).indexOf(player);
+  const have = (keys) => keys.filter((k) => mine.has(k));
+  const drums = from(have(['win-count', 'podium-count']), place)[0];
+  const counts = from(have(['comments-received', 'missed-votes', 'comments-written']), place);
+  const zither = counts.find((k) => mine.get(k).slide.value >= mine.get(k).slide.max / 5) || counts[0]; // not all at one end
+  const pool = ['biggest-fan', 'nemesis', 'favourite', 'worst-song', 'toughest', 'usual-place', 'won-round'];
+  // Some answers give away how many rounds you won.
+  const spoils = (k) => drums === 'win-count' && (k === 'won-round' || (k === 'usual-place' && mine.get(k)?.options[mine.get(k).answer].v === 1));
+  const extras = from(pool, place * 2).filter((k) => mine.has(k) && !spoils(k));
+  const league = from(leagueQuestions(model, player), place);
+
+  const running = [mine.get('best-song'), mine.get(extras[0]), league[0], mine.get(drums), mine.get('comment'),
+    league[1], mine.get(zither), mine.get(extras[1]), league[2]].filter(Boolean);
+  const spare = extras.slice(2).map((k) => mine.get(k)); // in case something had no clear answer
   const last = mine.get('archetype');
-  mine.delete('archetype');
-  const always = ['best-song', 'biggest-fan', 'comment', 'favourite'].filter((k) => mine.has(k));
-  const rest = shuffle([...mine.keys()].filter((k) => !always.includes(k)), seeded(`${player}|pick`));
-  const chosen = [...always, ...rest].slice(0, ABOUT_YOU - (last ? 1 : 0));
-  // Regular questions and extras take turns.
-  const extras = chosen.filter((k) => !always.includes(k));
-  const you = [];
-  always.forEach((k, i) => { you.push(mine.get(k)); if (extras[i]) you.push(mine.get(extras[i])); });
-  extras.slice(always.length).forEach((k) => you.push(mine.get(k)));
-  const league = shuffle(leagueQuestions(model, player), seeded(`${player}|league`)).slice(0, QUESTIONS - ABOUT_YOU);
-  const quiz = [...you];
-  [2, 5, 8].forEach((at, i) => { if (league[i]) quiz.splice(at, 0, league[i]); });
-  if (last) quiz.push(last);
-  return quiz;
+  while (running.length < QUESTIONS - (last ? 1 : 0) && spare.length) running.push(spare.shift());
+  return last ? [...running, last] : running;
 }
 
 /* ------------------------------------------------------------------- results */

@@ -2,6 +2,8 @@
 import { el, clear } from '../util/dom.js';
 import { plural, ordinal } from '../util/format.js';
 import { copyText } from '../util/copy.js';
+import { setSound, sfx, soundOn } from '../util/sound.js';
+import { SCENES } from '../quiz/scenes.js';
 import { buildQuiz, shareText, verdict, yearInReview } from '../data/quiz.js';
 import { seasonHref } from '../data/seasons.js';
 import { colourVar } from '../theme/colours.js';
@@ -45,6 +47,12 @@ export function renderQuiz({ model, seasons, season }) {
     }, results[i] === true ? '✓' : results[i] === false ? '✗' : '')));
   }
 
+  function soundButton() {
+    const label = () => `Sound: ${soundOn() ? 'on' : 'off'}`;
+    const button = el('button', { type: 'button', class: 'quiz__sound', onclick: () => { setSound(!soundOn()); button.textContent = label(); } }, label());
+    return button;
+  }
+
   function play(player) {
     const quiz = buildQuiz(model, player);
     const results = [];
@@ -54,22 +62,41 @@ export function renderQuiz({ model, seasons, season }) {
       const heading = el('h2', { class: 'quiz__question', id: 'quiz-question', tabindex: '-1' }, q.question);
       const reveal = el('div', { class: 'quiz__reveal', role: 'status' });
       const strip = el('div', null, pips(results, quiz.length, i));
-      const buttons = q.options.map((o, k) => el('button', { type: 'button', class: 'quiz__option', onclick: () => answer(k) },
-        o.player ? el('span', { class: 'swatch', style: `color:${colourVar(model, o.player)}`, 'aria-hidden': 'true' }) : null,
-        el('span', { class: 'quiz__text' }, o.text)));
+      let locked = false;
+      const ctx = {
+        q, player,
+        locked: () => locked,
+        colour: (p) => colourVar(model, p),
+        person: (p) => model.players.indexOf(p),
+        pick: (cls, children, onclick) => el('button', { type: 'button', class: `pick ${cls}`, onclick }, children),
+        /** Answer once, after whatever the scene wants to do first. */
+        choose: async (k, theatre) => {
+          if (locked) return;
+          locked = true;
+          scene.node.classList.add('is-locked');
+          await theatre?.();
+          if (scene.node.isConnected) answer(k);
+        },
+      };
+      const scene = SCENES[q.scene](ctx);
 
       function answer(k) {
-        const right = k === q.answer;
+        const off = q.slide ? Math.abs(k - q.slide.value) : 0;
+        const right = q.slide ? off <= q.slide.near : k === q.answer;
         results[i] = right;
-        buttons.forEach((b, j) => {
+        scene.picks?.forEach((b, j) => {
           b.disabled = true;
-          if (j === q.answer) { b.classList.add('is-right'); b.append(el('span', { class: 'quiz__mark' }, '✓ Correct')); }
-          else if (j === k) { b.classList.add('is-wrong'); b.append(el('span', { class: 'quiz__mark' }, '✗ Your answer')); }
+          if (j === q.answer) { b.classList.add('is-right'); b.append(el('span', { class: 'pick__mark' }, '✓ Correct')); }
+          else if (j === k) { b.classList.add('is-wrong'); b.append(el('span', { class: 'pick__mark' }, '✗ Your answer')); }
         });
+        scene.node.classList.add('is-answered', right ? 'is-won' : 'is-lost');
+        scene.reveal?.(k, right);
+        (right ? sfx.right : sfx.wrong)();
         clear(strip).append(pips(results, quiz.length));
         const last = i === quiz.length - 1;
         const next = el('button', { type: 'button', class: 'btn btn--solid', onclick: () => (last ? finish(player, results) : ask(i + 1)) }, last ? 'See how you did' : 'Next question');
-        reveal.append(el('p', null, el('strong', null, right ? 'Correct. ' : 'Not quite. '), q.reveal), next);
+        const verdict = !right ? 'Not quite. ' : off ? 'Close enough. ' : q.slide ? 'Spot on. ' : 'Correct. ';
+        reveal.append(el('p', null, el('strong', null, verdict), off ? `You said ${k}. It was ` : '', q.reveal), next);
         next.focus({ preventScroll: true });
         next.scrollIntoView({ block: 'nearest' });
       }
@@ -78,7 +105,8 @@ export function renderQuiz({ model, seasons, season }) {
         el('div', { class: 'quiz__progress' }, el('p', null, `${model.displayName(player)} · Question ${i + 1} of ${quiz.length}`), strip),
         heading,
         q.quote ? el('blockquote', { class: 'quiz__quote' }, `“${q.quote}”`) : null,
-        el('ul', { class: 'quiz__options', 'aria-labelledby': 'quiz-question' }, buttons.map((b) => el('li', null, b))),
+        el('div', { class: 'quiz__how' }, el('p', { class: 'quiz__hint' }, scene.hint), soundButton()),
+        el('div', { role: 'group', 'aria-labelledby': 'quiz-question' }, scene.node),
         reveal,
       ].filter(Boolean), heading);
     }

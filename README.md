@@ -68,6 +68,8 @@ Scoring always uses the `Points` column in `submissions.csv`, which is already z
 
 `data/seasons.csv` lists the seasons (`Season,Folder,Quiz`). The first row is the current one, whose files sit in `data/` itself. To add a past season, put its CSVs (same names and columns as above) in a folder such as `data/2025/` and add a row, `2025,2025`. `Quiz` set to `Open` on the first row adds a Quiz tab next to it; until then the quiz can only be reached at `?season=quiz`. Season tabs appear at the top of the page once there's more than one, and `?season=2025` links straight to a season. Players who are also in the current season keep their colour.
 
+The quiz (`src/data/quiz.js`) asks each player ten questions, each answered a different way: sending a song to centre stage, hitting a snare drum, sliding along a zither and so on. `SCENES` in that file says which question gets which scene, and the scenes are in `src/quiz/scenes.js`. Each is built on ordinary buttons and sliders, so dragging is always optional. Sound effects play only when something is pressed and can be turned off.
+
 The last tab, **All time** (`?season=all`), adds every season together: how close each one was, everyone's numbers (filterable by season), head-to-heads, best songs, lifetime awards and more. It includes the current season's finished rounds. Voters have had 10, 15 or 20 points to give over the years, so it never adds up raw points across seasons; songs are ranked by their share of the points given out in their round (`src/data/alltime.js`). `data/all-time.csv` can give it a `Headline` about a `Headline artist`, which runs for as long as that artist is the most-entered one without a win.
 
 ### Updating after round 50 (or for next year's league)
@@ -134,6 +136,7 @@ data/                 CSVs (read at runtime, copied into the build), with a fold
 src/data/             parsing, model, validation, stats and awards: no DOM, tested in Node
 src/charts/           race chart
 src/sections/         one module per page section
+src/quiz/             the quiz's scenes: the different ways to answer a question
 src/theme/            player colours, the theme toggle and the Acid Jazz theme
 src/styles.css        the broadsheet look
 tests/                validation and stats tests (Vitest)

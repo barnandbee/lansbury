@@ -74,7 +74,7 @@
 
 /* ---- shapes */
 [data-theme="synth"] :is(.segmented, .btn, select.select, .archive-tools input[type="search"]) { border-width: 2px; }
-[data-theme="synth"] :is(.btn, .quiz__name, .quiz__option) { border-radius: 8px; }
+[data-theme="synth"] :is(.btn, .quiz__name) { border-radius: 8px; }
 [data-theme="synth"] .btn { box-shadow: 3px 3px 0 var(--ink); }
 [data-theme="synth"] .btn:active { translate: 2px 2px; box-shadow: 1px 1px 0 var(--ink); }
 @media (max-width: 560px) {

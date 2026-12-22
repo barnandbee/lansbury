@@ -87,7 +87,7 @@
 [data-theme="metal"] .standfirst { font-style: normal; }
 
 /* ---- shapes: nothing has a rounded corner */
-[data-theme="metal"] :is(.segmented, .segmented button, .btn, .chip, select.select, input[type="search"], .callout, .cell, .podium__block, iframe, .quiz__name, .quiz__option) { border-radius: 0; }
+[data-theme="metal"] :is(.segmented, .segmented button, .btn, .chip, select.select, input[type="search"], .callout, .cell, .podium__block, iframe, .quiz__name) { border-radius: 0; }
 [data-theme="metal"] .btn { border-width: 2px; }
 @media (max-width: 560px) {
   [data-theme="metal"] .masthead__title { font-size: 15.4vw; margin: 24px 0 26px; text-shadow: 2px 2px 0 #b8400f, 4px 4px 0 #0a0908; }

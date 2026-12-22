@@ -29,6 +29,7 @@ import '@fontsource/jost/400-italic.css';
 import '@fontsource/jost/600.css';
 import '@fontsource/jost/800-italic.css';
 import './styles.css';
+import './quiz/scenes.css';
 import './theme/acid-jazz.css';
 import './theme/loud.css';
 import './theme/nu-metal.css';

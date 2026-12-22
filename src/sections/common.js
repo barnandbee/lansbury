@@ -73,8 +73,8 @@ function pixelArt(rows) {
     [...paths].map(([fill, d]) => svg('path', { d, fill })));
 }
 
-/** Rows of colour letters from sprites.js as SVG. */
-export const pixels = (rows) => pixelArt(rows.map((r) => [...r].map((c) => PIXELS[c])));
+/** Rows of colour letters from sprites.js as SVG. `extra` adds letters, or changes them. */
+export const pixels = (rows, extra = {}) => pixelArt(rows.map((r) => [...r].map((c) => extra[c] || PIXELS[c])));
 
 /** A gold, silver or bronze medal for places 1 to 3. */
 export const medal = (place) => el('span', { class: 'podium__medal' }, pixelArt(drawMedal(place)));
