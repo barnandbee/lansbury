@@ -1077,11 +1077,10 @@ button.clue-tile[aria-pressed="true"] { border-color: #ffd640; box-shadow: 0 0 0
 @media (min-width: 700px) { .runners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1060px) { .runners { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .runner { display: flex; flex-direction: column; padding: 14px 16px; border: 1px solid var(--hair); border-top: 6px solid var(--player); }
-.runner--doubtful { border-style: dashed; border-top-style: dashed; }
+.runner--mystery { border-style: dashed; }
 .runner__head { display: flex; align-items: center; gap: 12px; }
 .runner__name { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.runner__odds { flex: none; margin: 0; font-family: var(--label); font-weight: 500; font-size: 1.5rem; line-height: 1; font-variant-numeric: lining-nums; }
-.runner--doubtful .runner__odds { font-size: 1rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.runner__status { flex: none; margin: 0; font-family: var(--label); font-weight: 500; font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
 .runner__verdict { flex: 1; margin: 10px 0 12px; }
 .runner { min-width: 0; }
 .runner__facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 0; padding-top: 8px; border-top: 1px solid var(--hair); }

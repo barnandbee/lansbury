@@ -4,18 +4,19 @@ import { num, ordinal, plural, roman } from '../util/format.js';
 import { buildAllTime } from '../data/alltime.js';
 import { archetypes } from '../data/archetypes.js';
 import { racecard, FORM } from '../data/preview.js';
+import { QUESTION } from '../data/quiz-sprites.js';
+import { seasonHref } from '../data/seasons.js';
 import { applyPlayerColours, colourVar } from '../theme/colours.js';
-import { sectionShell, playerTag, sprite, mastheadBlock } from './common.js';
+import { sectionShell, playerTag, sprite, pixels, mastheadBlock } from './common.js';
 
-export function renderPreview({ upcoming, preview, editions, currentPlayers }) {
+export function renderPreview({ seasons, upcoming, preview, editions, currentPlayers }) {
   const at = buildAllTime(editions);
   applyPlayerColours(at, currentPlayers);
   const year = upcoming.season;
   const lastYear = at.honours[at.honours.length - 1];
   const runners = racecard(at, preview.runners);
-  const doubt = runners.find((r) => r.doubtful);
   const ctx = {
-    at, year, lastYear, runners, doubt, settings: preview.settings,
+    at, year, lastYear, seasons, runners, settings: preview.settings,
     types: archetypes(at.editions[at.editions.length - 1].model),
   };
 
@@ -23,7 +24,7 @@ export function renderPreview({ upcoming, preview, editions, currentPlayers }) {
   document.getElementById('est').textContent = 'Printed before a vote was cast';
   mastheadBlock('preview', 'Season preview', year);
   document.getElementById('dateline').textContent = `Lansbury League ${roman(Number(year)) || year} · Season about to begin`;
-  document.querySelector('.colophon p').textContent = 'Printed from last year’s results and a hunch. The odds are the Gazette’s own and no bets are being taken. No Spotify API was harmed.';
+  document.querySelector('.colophon p').textContent = 'Printed from last year’s results and a hunch. No Spotify API was harmed.';
 
   const build = [
     preview.settings.commentary ? ['commentary', 'Commentary', renderCommentary] : null,
@@ -36,9 +37,10 @@ export function renderPreview({ upcoming, preview, editions, currentPlayers }) {
   return { nodes: [renderFront(ctx), ...build.map(([id]) => sections[id].node)], sections };
 }
 
-function renderFront({ at, year, lastYear, runners, doubt, settings }) {
+function renderFront({ at, year, lastYear, runners, settings }) {
   const name = (p) => at.displayName(p);
-  const sure = runners.filter((r) => !r.doubtful).length;
+  const sure = runners.filter((r) => !r.unconfirmed && !r.mystery).length;
+  const maybe = [...runners.filter((r) => r.unconfirmed).map((r) => `maybe ${name(r.player)}`), ...(runners.some((r) => r.mystery) ? ['maybe someone new'] : [])];
   const tile = (label, value, note, isName = false) => el('div', { class: 'tile', role: 'listitem' },
     el('p', { class: 'tile__label' }, label),
     el('p', { class: `tile__value${isName ? ' tile__value--name' : ''}` }, value),
@@ -49,10 +51,10 @@ function renderFront({ at, year, lastYear, runners, doubt, settings }) {
     el('div', { class: 'tiles', role: 'list' },
       settings.starts ? tile('First round', settings.starts, settings['starts note']) : null,
       tile('Defending champion', lastYear.champions.map(name).join(' & '), `won ${lastYear.season} by ${plural(lastYear.gap, 'point')}`, true),
-      tile('Players', doubt ? `${sure} or ${sure + 1}` : String(sure), doubt ? `depending on ${name(doubt.player)}` : 'all expected back'),
+      tile('Players', maybe.length ? `${sure}+` : String(sure), maybe.length ? maybe.join(', ') : 'all expected back'),
       tile('Leader', 'Everyone', 'level on 0 points', true),
       tile('Rounds', `0 of ${lastYear.totalRounds}`, 'going by last season'),
-      tile('Songs to find', num(sure * lastYear.totalRounds), 'so start thinking')));
+      tile('Songs to find', num(sure * lastYear.totalRounds), 'at least, so start thinking')));
 }
 
 /** Same voice as the round-by-round commentary, before there are any rounds. */
@@ -63,7 +65,8 @@ function renderCommentary({ settings, year }, letter) {
   return { node };
 }
 
-function renderTable({ at, year, lastYear, runners }, letter) {
+function renderTable({ at, year, lastYear, runners: all }, letter) {
+  const runners = all.filter((r) => !r.mystery);
   const top = at.displayName(runners[0].player);
   const { node, body } = sectionShell({
     id: 'standing', kicker: `${letter} · The Table`, title: 'The table as it stands',
@@ -77,26 +80,28 @@ function renderTable({ at, year, lastYear, runners }, letter) {
         el('th', { scope: 'col', class: 'num' }, 'Points'), el('th', { scope: 'col', class: 'num' }, `In ${lastYear.season}`))),
       el('tbody', null, runners.map((r) => el('tr', null,
         el('td', { class: 'whatif__pos' }, '1='),
-        el('th', { scope: 'row' }, playerTag(at, r.player), r.doubtful ? el('span', { class: 'preview-doubt' }, ' if playing') : null),
+        el('th', { scope: 'row' }, playerTag(at, r.player), r.unconfirmed ? el('span', { class: 'preview-doubt' }, ' if they return') : null),
         el('td', { class: 'num whatif__total' }, '0'),
         el('td', { class: 'num whatif__muted' }, r.place ? ordinal(r.place) : 'new'))))),
     el('p', { class: 'preview-soon' }, 'The race, the rounds, the voting, the awards and the quiz will all appear here once there’s something to put in them.'));
   return { node };
 }
 
-function renderRunners({ at, lastYear, runners, types }, letter) {
+function renderRunners({ at, lastYear, runners, types, seasons }, letter) {
   const { node, body } = sectionShell({
     id: 'runners', kicker: `${letter} · The Form Guide`, title: 'Runners and riders',
-    standfirst: `The odds are the Gazette’s own guess. Form shows where each player finished in the last ${FORM} rounds of ${lastYear.season}, newest on the right. A dash means no song.`,
+    standfirst: [`Form shows where each player finished in the last ${FORM} rounds of ${lastYear.season}, newest on the right. A dash means no song. The “if everyone had played” places are estimates from `,
+      el('a', { href: seasonHref(seasons, lastYear.season, 'lair') }, 'the Statistician’s Lair'), '.'],
   });
   const fact = (label, value) => el('div', null, el('dt', null, label), el('dd', null, value));
-  body.append(el('ul', { class: 'runners' }, runners.map((r) => el('li', { class: `runner${r.doubtful ? ' runner--doubtful' : ''}`, style: `--player:${colourVar(at, r.player)}` },
+  body.append(el('ul', { class: 'runners' }, runners.map((r) => el('li', { class: `runner${r.mystery ? ' runner--mystery' : ''}`, style: `--player:${colourVar(at, r.player)}` },
     el('div', { class: 'runner__head' },
-      types.get(r.player) ? sprite(types.get(r.player).key) : null,
+      r.mystery ? el('span', { class: 'sprite', 'aria-hidden': 'true' }, pixels(QUESTION, { '#': '#f2d027' }))
+        : types.get(r.player) ? sprite(types.get(r.player).key) : null,
       el('h3', { class: 'runner__name' }, at.displayName(r.player)),
-      el('p', { class: 'runner__odds' }, el('span', { class: 'visually-hidden' }, r.doubtful ? 'Status: ' : 'Odds: '), r.doubtful ? 'Doubtful' : r.odds)),
+      r.unconfirmed ? el('p', { class: 'runner__status' }, 'If they return') : null),
     el('p', { class: 'runner__verdict' }, r.verdict),
-    el('dl', { class: 'runner__facts' },
+    r.mystery ? null : el('dl', { class: 'runner__facts' },
       fact(`In ${lastYear.season}`, r.place ? ordinal(r.place) : 'New'),
       fact('Wins', String(r.wins)),
       fact('Best year', Number.isFinite(r.best) ? ordinal(r.best) : '–'),

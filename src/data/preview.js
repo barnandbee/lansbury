@@ -7,7 +7,7 @@ const cell = (r, column) => String(r[column] ?? '').trim();
 /** How many rounds the form figures go back. */
 export const FORM = 5;
 
-/** The racecard, in alphabetical order. A player without a row in last season's results is a newcomer. */
+/** Everyone expected, in alphabetical order, with any mystery entrants last. */
 export function racecard(at, rows) {
   const lastYear = at.honours[at.honours.length - 1];
   const recent = at.rounds.filter((r) => r.season === lastYear.season).slice(-FORM);
@@ -17,8 +17,9 @@ export function racecard(at, rows) {
     const n = lately.get(player);
     return {
       player,
-      odds: cell(r, 'Odds'),
-      doubtful: /^doubtful$/i.test(cell(r, 'Status')),
+      unconfirmed: /^unconfirmed$/i.test(cell(r, 'Status')),
+      /** Somebody new whose name isn't known yet. */
+      mystery: /^new$/i.test(cell(r, 'Status')),
       verdict: cell(r, 'Verdict'),
       place: n?.place ?? null,
       points: n?.points ?? null,
@@ -27,5 +28,5 @@ export function racecard(at, rows) {
       /** Finishing position in each of last season's closing rounds, oldest first; null for no song. */
       form: recent.map((round) => round.entries.find((e) => e.submitter === player)?.rank ?? null),
     };
-  }).sort((a, b) => at.displayName(a.player).localeCompare(at.displayName(b.player), 'en', { sensitivity: 'base' }));
+  }).sort((a, b) => a.mystery - b.mystery || at.displayName(a.player).localeCompare(at.displayName(b.player), 'en', { sensitivity: 'base' }));
 }

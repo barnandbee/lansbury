@@ -4,6 +4,7 @@ import { parseCsv, typeSeason } from '../src/data/parse.js';
 import { readSeasons, readUpcoming, wantsPreview, pickSeason } from '../src/data/seasons.js';
 import { buildAllTime } from '../src/data/alltime.js';
 import { racecard } from '../src/data/preview.js';
+import { withoutPenalties } from '../src/data/trivia.js';
 
 describe('the season to come', () => {
   const list = 'Season,Folder,Quiz,Status\n2027,2027,,Preview\n2026,,Open,\n2025,2025,,\n';
@@ -32,12 +33,20 @@ describe.skipIf(!upcoming)('the preview in data/', () => {
     const settings = typeSeason(file('preview'));
     for (const key of ['headline', 'standfirst', 'commentary']) expect(settings[key], key).toBeTruthy();
   });
-  it('lists last season’s players in alphabetical order, each with odds or a doubt', () => {
+  it('lists last season’s players in alphabetical order, each with a verdict, and mentions them all in the commentary', () => {
     const last = at.editions[at.editions.length - 1].model;
-    expect(runners.map((r) => r.player).sort()).toEqual([...last.players].sort());
-    const names = runners.map((r) => at.displayName(r.player));
+    expect(runners.filter((r) => !r.mystery).map((r) => r.player).sort()).toEqual([...last.players].sort());
+    const names = runners.filter((r) => !r.mystery).map((r) => at.displayName(r.player));
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' })));
-    for (const r of runners) expect(Boolean(r.verdict) && (r.doubtful || /^\d+\/\d+$/.test(r.odds)), r.player).toBe(true);
+    for (const r of runners) expect(r.verdict, r.player).toBeTruthy();
+    if (runners.some((r) => r.mystery)) expect(runners[runners.length - 1].mystery).toBe(true);
+    const { commentary } = typeSeason(file('preview'));
+    expect(names.filter((n) => !commentary.includes(n))).toEqual([]);
+  });
+  it('quotes the full-season table correctly', () => {
+    if (at.seasons[at.seasons.length - 1] !== '2026') return;
+    const places = Object.fromEntries(withoutPenalties(at.editions[at.editions.length - 1].model).map((r) => [r.player, r.fullPlace]));
+    expect(places).toMatchObject({ coultoncm: 1, jonnyleslie89: 3, kevinpaldano: 4, bheaton10: 5, Alex: 7 });
   });
   it('works the form out from last season’s closing rounds', () => {
     if (at.seasons[at.seasons.length - 1] !== '2026') return;
