@@ -418,7 +418,8 @@ function renderRepeats({ at, roundLink }) {
       g.loyal ? el('em', null, ` · All ${at.displayName(g.loyal)}.`) : null));
   const often = groups.filter((g) => g.entries.length > 2);
   const twice = groups.filter((g) => g.entries.length === 2);
-  const wonAgain = groups.filter((g) => g.wins > 1).sort((a, b) => b.wins - a.wins);
+  // Most wins first, then the fewest entries needed to get them.
+  const wonAgain = groups.filter((g) => g.wins > 1).sort((a, b) => b.wins - a.wins || a.entries.length - b.entries.length);
 
   const songsCard = el('div', { class: 'lair-card' },
     el('h3', null, 'Three times or more'),
