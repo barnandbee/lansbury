@@ -16,6 +16,7 @@
   --good: #1a6e34;
   --accent-soft: #f6e3e0;
   --focus: #1f6fd1;
+  --heated: #ffb000;          /* heatmap: the closest rivalries */
   --seq-lo: #ece8df;          /* heatmap: zero */
   --seq-hi: #0e3d7e;          /* heatmap: most */
   --seq-ink-hi: #ffffff;
@@ -357,6 +358,7 @@ table.heatmap { border-collapse: separate; border-spacing: 2px; font-family: var
   color: var(--ink);
 }
 .cell.is-strong { color: var(--seq-ink-hi); }
+.cell--heated { background: var(--heated); color: #1a1408; }
 .cell:hover { outline: 2px solid var(--ink); outline-offset: 0; }
 .cell[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 0; }
 .cell--self { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--hair) 4px 5px); cursor: default; }
@@ -793,3 +795,10 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .hall .lair { margin-top: 12px; }
 .hall h4 { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin: 0 0 4px; text-transform: none; letter-spacing: normal; color: var(--ink); }
 .hall .hall__song { font-size: 15px; margin: 6px 0 0; }
+.legend-heated { width: 16px; height: 16px; border-radius: 3px; background: var(--heated); margin-left: 12px; }
+.legend-ramp { flex-wrap: wrap; }
+.heated { max-width: 34rem; margin: 18px 0 0; }
+.heated h3 { font-family: var(--display); font-size: 1.25rem; margin: 0 0 4px; }
+.heated__pair { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.controls .segmented + .segmented { margin-left: 0; }
+.tally--languages summary { cursor: pointer; font-weight: 600; color: var(--ink); }

@@ -12,7 +12,7 @@ It's a static site (Vite + plain JavaScript + a few d3 modules) that reads the l
 - **Players**: a profile for each player
 - **Awards**: end-of-season awards worked out from the data, plus an archetype for every player ("The Line-Up"), also shown on each profile. The catalogue is in `src/data/archetypes.js`, and the Angela Lansbury character that goes with each archetype is in `src/data/lansbury.js`. The 8-bit pictures are text grids in `src/data/sprites.js`, and the award badges are in `src/data/badges.js`
 - **Archive**: all submissions, searchable and sortable, with a button that copies every Spotify link (or just the ones matching a search) to paste into a playlist
-- **The Statistician's Lair**: relatively useless stats: common title words, zeros handed out, first letters of songs and artists, the longest wait between wins, the table if nobody had missed a vote, the most points per vote, the languages of the song titles, and the best Scrabble scores
+- **The Statistician's Lair**: relatively useless stats: common title words, zeros handed out, first letters of songs and artists, the longest wait between wins, the table if nobody had missed a vote, the most points per vote, the languages the songs are sung in, and the best Scrabble scores
 
 Nothing is hard-coded: replace the CSVs and the site updates.
 
@@ -58,7 +58,7 @@ All files are in `data/`, UTF-8 with a header row.
 | `round-notes.csv` | no | Extra notes shown on a round's page (`Round,Note`) |
 | `round-commentary.csv` | no | A short commentary per round (`Round,Commentary`), shown above the round's songs. The current text was written by AI from `node scripts/round-facts.mjs`, which prints each round's facts |
 | `wipeouts.csv` | no | Players wiped out in a wipeout round (`Round,Player`). Any round listed counts as a wipeout round, and a row with no player means everyone survived it; profiles show wiped out / wipeout rounds played, the songs are marked in their round, and the all-time page lists them |
-| `languages.csv` | no | Song titles that aren't in English (`Language,Track,Artist`, spelled as in `submissions.csv`). Anything not listed counts as English; a song listed under two languages counts for both. A row with only a language counts as one unnamed title |
+| `languages.csv` | no | Songs that aren't sung wholly in English (`Language,Track,Artist`, spelled as in `submissions.csv`). Anything not listed counts as English; a song that mixes languages has a row for each, `English` included. Instrumentals go under `No words at all`. A row with only a language counts as one unnamed title |
 | `season.csv` | no | Season settings as `Setting,Value`. `Season playlist` takes a Spotify playlist link, shown as a player at the top of the Archive. `Headline` and `Standfirst` are the front page for that season; without them the page works out a plain one. Add `Headline after round` (such as `49`) while a season is running, and the headline is dropped once a later round is in |
 
 Scoring always uses the `Points` column in `submissions.csv`, which is already zero when the submitter didn't vote.

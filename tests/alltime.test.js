@@ -4,7 +4,7 @@ import { modelFromTexts } from '../src/data/model.js';
 import { readSeasons } from '../src/data/seasons.js';
 import { computeAwards, deadHeats, deadHeatWins, heroesToZero, kissesOfDeath } from '../src/data/awards.js';
 import {
-  buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, records, matchKey, lifetimeAwards, lineUps, topArtists, wipeouts,
+  buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, records, matchKey, lifetimeAwards, lineUps, topArtists, wipeouts, closestRivalries, RIVAL_ROUNDS,
 } from '../src/data/alltime.js';
 
 /**
@@ -109,7 +109,7 @@ describe('all-time figures, on the real seasons', () => {
   it('lists one best song each, from rounds of a fair size', () => {
     const best = bestOfEachPlayer(at);
     expect(new Set(best.map((e) => e.submitter)).size).toBe(at.players.length);
-    expect(best[0]).toEqual(bestSongs(at, 1)[0]);
+    expect(best[0]).toEqual(bestSongs(at, 'share', 1)[0]);
     expect([...best, ...bestOfEachSeason(at)].every((e) => e.songs >= 5)).toBe(true);
     expect(bestOfEachSeason(at).map((e) => e.season)).toEqual([...at.seasons].reverse());
   });
@@ -126,6 +126,22 @@ describe('all-time figures, on the real seasons', () => {
     expect(life.get('chattiest').podium[0].value).toBe(perSeason((m) => m.players.map((p) => [p, m.votes.filter((v) => v.voter === p && v.comment).length])));
     expect(life.get('pressure-cooker').podium[0].value).toBe(perSeason((m) => deadHeatWins(deadHeats(m)).map((d) => [d.player, d.wins])));
     expect(life.get('no-show').podium[0].value).toBe(perSeason((m) => computeAwards(m).find((a) => a.key === 'no-show').absences.rows.map((d) => [d.player, d.value])));
+  });
+
+  it('ranks songs by plain points too', () => {
+    const top = bestSongs(at, 'points');
+    expect(top[0].points).toBe(Math.max(...at.entries.map((e) => e.points)));
+    expect(bestOfEachPlayer(at, 'points')).toHaveLength(at.players.length);
+    for (const e of bestOfEachSeason(at, 'points')) expect(e.points).toBe(Math.max(...at.entries.filter((x) => x.season === e.season).map((x) => x.points)));
+  });
+
+  it('finds the closest rivalries among players who have met often enough', () => {
+    const top = closestRivalries(at);
+    const gap = (c) => Math.abs(c.above - c.below) / c.met;
+    expect(top).toHaveLength(3);
+    expect(new Set(top.map((c) => [c.player, c.rival].sort().join('|'))).size).toBe(3);
+    const widest = gap(top[2]);
+    for (const c of headToHead(at).cells) if (c.met >= RIVAL_ROUNDS && gap(c) < widest) expect(top.some((t) => t.met === c.met && gap(t) === gap(c))).toBe(true);
   });
 
   it('hands out spoons, falls and kisses that agree with the results', () => {

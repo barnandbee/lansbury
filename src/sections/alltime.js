@@ -3,7 +3,7 @@ import { el, svg, clear, onResize } from '../util/dom.js';
 import { num, one, plural, ordinal, pct } from '../util/format.js';
 import {
   buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, topArtists, records,
-  lifetimeAwards, lineUps, mergedTitles, MIN_SONGS, wipeouts,
+  lifetimeAwards, lineUps, mergedTitles, MIN_SONGS, RIVAL_ROUNDS, closestRivalries, wipeouts,
 } from '../data/alltime.js';
 import { seasonHref } from '../data/seasons.js';
 import { applyPlayerColours, colourVar } from '../theme/colours.js';
@@ -33,7 +33,7 @@ export function renderAllTime({ seasons, editions, settings = {}, currentPlayers
   document.querySelector('.colophon p').textContent = `Printed from the Music League results of ${plural(at.seasons.length, 'season')}. No Spotify API was harmed.`;
 
   const build = [
-    ['honours', 'Season by Season', renderSeasons], ['table', 'The Numbers', renderNumbers], ['duels', 'Head to Head', renderDuels],
+    ['honours', 'Season by Season', renderSeasons], ['table', 'The Numbers', renderNumbers], ['duels', 'Rivalries', renderDuels],
     ['best', 'Best Songs', renderBest], ['lifetime', 'Awards', renderLifetime], ['repeats', 'Old Favourites', renderRepeats],
     ['records', 'The Lair', renderRecords],
   ];
@@ -196,9 +196,9 @@ function renderNumbers({ at }) {
     { key: 'seasons', label: 'Seasons', all: true },
     { key: 'rounds', label: 'Rounds' },
     { key: 'wins', label: 'Wins' },
-    { key: 'winRate', label: 'Win rate', show: (r) => pct(r.winRate) },
+    { key: 'winRate', label: 'Win rate', one: true, show: (r) => pct(r.winRate) },
     { key: 'podiums', label: 'Top 3' },
-    { key: 'averageFinish', label: 'Avg finish', best: 1, show: (r) => one(r.averageFinish) },
+    { key: 'averageFinish', label: 'Avg finish', best: 1, one: true, show: (r) => one(r.averageFinish) },
     { key: 'lasts', label: 'Last places' },
     { key: 'missedVotes', label: 'Missed votes' },
   ];
@@ -208,8 +208,7 @@ function renderNumbers({ at }) {
   const columns = () => COLUMNS.filter((c) => (season ? !c.all : !c.one));
   const table = el('table', { class: 'whatif alltime-table' });
   body.append(el('div', { class: 'chips', role: 'group', 'aria-label': 'Choose a season' }, chips.map((c) => c.b)),
-    el('div', { class: 'table-scroll' }, table),
-    el('p', { class: 'lair-foot' }, 'Seasons differ in size, so an average finish of third means more in a field of ten than in a field of five.'));
+    el('div', { class: 'table-scroll' }, table));
 
   function draw(focus) {
     for (const c of chips) c.b.setAttribute('aria-pressed', String(c.s === season));
@@ -243,10 +242,12 @@ function renderDuels({ at, seasonLink }) {
   const { node, body } = sectionShell({
     id: 'duels',
     kicker: 'All time · Head to Head',
-    title: 'Who finishes above whom',
-    standfirst: 'Read along a row: how often that player’s song finished above each rival’s, out of the rounds where both had one in. Tap a square for the record by season.',
+    title: 'The Heated Rivalry Section',
+    standfirst: 'Read along a row. Each figure is the percentage of rounds in which that player finished higher than the rival named at the top, counting only rounds they were both in. Tap a square for the record by season.',
   });
   const h = headToHead(at);
+  const heated = closestRivalries(at);
+  const isHeated = (a, b) => heated.some((c) => (c.player === a && c.rival === b) || (c.player === b && c.rival === a));
   const rates = h.cells.map((c) => c.rate);
   const [lo, hi] = [Math.min(...rates), Math.max(...rates)];
   const wrap = el('div', { class: 'heatmap-wrap' });
@@ -277,7 +278,7 @@ function renderDuels({ at, seasonLink }) {
   const order = [...at.players].sort((a, b) => name(a).localeCompare(name(b), 'en', { sensitivity: 'base' }));
   wrap.append(el('table', { class: 'heatmap' },
     el('caption', { class: 'visually-hidden' }, 'Percentage of shared rounds in which the row player finished above the column player'),
-    el('thead', null, el('tr', null, el('th', { class: 'corner', scope: 'col' }, 'above →'),
+    el('thead', null, el('tr', null, el('th', { class: 'corner', scope: 'col' }, '% higher than →'),
       order.map((p) => el('th', { scope: 'col', title: name(p) }, el('span', { style: `border-bottom:3px solid ${colourVar(at, p)}` }, short(p)))))),
     el('tbody', null, order.map((a) => el('tr', null, el('th', { scope: 'row', title: name(a) }, playerTag(at, a)),
       order.map((b) => {
@@ -288,15 +289,24 @@ function renderDuels({ at, seasonLink }) {
         }
         const t = hi > lo ? (c.rate - lo) / (hi - lo) : 0.5;
         const btn = el('button', {
-          type: 'button', class: `cell${t > 0.55 ? ' is-strong' : ''}`, style: `--t:${t.toFixed(3)}`, 'aria-pressed': 'false',
-          'aria-label': `${name(a)} finished above ${name(b)} in ${c.above} of ${plural(c.met, 'round')}, ${pct(c.rate)}`,
+          type: 'button', class: `cell${isHeated(a, b) ? ' cell--heated' : t > 0.55 ? ' is-strong' : ''}`, style: `--t:${t.toFixed(3)}`, 'aria-pressed': 'false',
+          'aria-label': `${name(a)} finished higher than ${name(b)} in ${c.above} of ${plural(c.met, 'round')}, ${pct(c.rate)}${isHeated(a, b) ? '. One of the closest rivalries' : ''}`,
           onclick: () => show(c, btn),
-        }, String(Math.round(c.rate * 100)));
+        }, pct(c.rate));
         buttons.push(btn);
         return el('td', null, btn);
       }))))));
   body.append(wrap,
-    el('div', { class: 'legend-ramp', 'aria-hidden': 'true' }, el('span', null, pct(lo)), el('span', { class: 'ramp' }), el('span', null, `${pct(hi)} of rounds`)),
+    el('div', { class: 'legend-ramp', 'aria-hidden': 'true' }, el('span', null, pct(lo)), el('span', { class: 'ramp' }), el('span', null, `${pct(hi)} of rounds finished higher`),
+      heated.length ? [el('span', { class: 'legend-heated' }), el('span', null, 'Closest rivalries')] : null),
+    heated.length ? el('div', { class: 'heated' },
+      el('h3', null, '🔥 Too close to call'),
+      el('ol', { class: 'tally' }, heated.map((c, i) => el('li', null,
+        el('span', { class: 'word-list__rank' }, String(i + 1)),
+        el('div', { class: 'tally__main' }, el('div', { class: 'heated__pair' }, playerTag(at, c.player), ' v ', playerTag(at, c.rival)),
+          el('div', { class: 'tally__detail' }, `${plural(c.met, 'round')} together${c.level ? `, ${num(c.level)} level` : ''}`)),
+        el('span', { class: 'tally__figure' }, `${num(c.above)}–${num(c.below)}`)))),
+      el('p', { class: 'lair-foot' }, `Closest records between players with at least ${RIVAL_ROUNDS} rounds together.`)) : null,
     detail);
   return { node };
 }
@@ -308,24 +318,31 @@ function renderBest({ at, roundLink }) {
     id: 'best',
     kicker: 'All time · Best Songs',
     title: 'Everyone’s finest hour',
-    standfirst: 'Ranked by share of the points given out in their round, because voters have had 10, 15 or 20 points to spend depending on the year.',
+    standfirst: 'Two ways to rank them. Share is the slice of its round’s points a song took, which suits the smaller early rounds. Points is the plain score, which suits recent seasons, with more voters and more to give.',
   });
   const views = [['Each player’s best', bestOfEachPlayer], ['Each season’s best', bestOfEachSeason], ['Top 10', bestSongs]];
   const list = el('ol', { class: 'tally tally--songs' });
-  const btns = views.map((v) => el('button', { type: 'button', onclick: () => draw(v) }, v[0]));
-  function draw(view) {
+  const measures = [['By share', 'share'], ['By points', 'points']];
+  let view = views[0];
+  let by = 'share';
+  const btns = views.map((v) => el('button', { type: 'button', onclick: () => { view = v; draw(); } }, v[0]));
+  const measureBtns = measures.map(([label, key]) => el('button', { type: 'button', onclick: () => { by = key; draw(); } }, label));
+  const foot = el('p', { class: 'lair-foot' });
+  function draw() {
     btns.forEach((b, i) => b.setAttribute('aria-pressed', String(views[i] === view)));
-    clear(list).append(...view[1](at).map((e, i) => el('li', null,
+    measureBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(measures[i][1] === by)));
+    foot.textContent = by === 'share' ? `Only rounds with at least ${MIN_SONGS} songs, because tiny rounds give everyone a big share.` : 'Songs level on points are split by their share of the round.';
+    clear(list).append(...view[1](at, by).map((e, i) => el('li', null,
       el('span', { class: 'word-list__rank' }, String(i + 1)),
       el('div', { class: 'tally__main' },
         el('span', { class: 'song-ref' }, el('span', { class: 't' }, e.track), ' — ', e.artist, ' ', spotifyLink(e.spotifyLink)),
         el('div', null, playerTag(at, e.submitter)),
-        el('div', { class: 'tally__detail' }, roundLink(e), ` · ${e.theme} · ${plural(e.points, 'point')}, ${plural(e.songs, 'song')} in`)),
-      el('span', { class: 'tally__figure' }, share(e.share)))));
+        el('div', { class: 'tally__detail' }, roundLink(e), ` · ${e.theme} · ${by === 'share' ? plural(e.points, 'point') : `${share(e.share)} of the points`}, ${plural(e.songs, 'song')} in`)),
+      el('span', { class: 'tally__figure' }, by === 'share' ? share(e.share) : num(e.points)))));
   }
-  body.append(el('div', { class: 'controls' }, el('div', { class: 'segmented', role: 'group', 'aria-label': 'Show' }, btns)), list,
-    el('p', { class: 'lair-foot' }, `Only rounds with at least ${MIN_SONGS} songs. Bigger rounds spread the points thinner, so songs from the busier recent seasons have it harder.`));
-  draw(views[0]);
+  body.append(el('div', { class: 'controls' }, el('div', { class: 'segmented', role: 'group', 'aria-label': 'Show' }, btns),
+    el('div', { class: 'segmented', role: 'group', 'aria-label': 'Rank by' }, measureBtns)), list, foot);
+  draw();
   return { node };
 }
 

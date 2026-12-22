@@ -272,11 +272,15 @@ export function pointsPerVote(model, limit = 5) {
 }
 
 export const INVENTED = 'Invented, meaningless phonetic syllables';
+export const NO_WORDS = 'No words at all';
 const SYMBOLS = 'Wingdings';
+const ENGLISH = 'English';
+/** Listed last, and not counted as languages. */
+const NOT_LANGUAGES = [NO_WORDS, INVENTED];
 
 /**
- * Languages covered by the song titles. languages.csv tags the titles that aren't English.
- * A title tagged twice counts under both languages.
+ * The languages the songs are sung in. languages.csv tags the songs that aren't wholly in English.
+ * A song tagged more than once counts under each language, English included if it's one of them.
  * Titles with no letters or digits are Wingdings; everything else, numbers included, is English.
  */
 export function titleLanguages(model) {
@@ -293,7 +297,10 @@ export function titleLanguages(model) {
     const title = cleanTitle(s.track);
     const tagged = tags.get(key(s.track, s.artist));
     if (tagged) {
-      for (const language of tagged) add(language, title);
+      for (const language of tagged) {
+        if (language === ENGLISH) english += 1;
+        else add(language, title);
+      }
       if (tagged.length > 1) doubles.push(title);
     }
     else if (/[\p{L}\p{Nd}]/u.test(title)) english += 1;
@@ -302,7 +309,7 @@ export function titleLanguages(model) {
   // A row with no track stands for one title, until a real one turns up in that language.
   for (const l of model.languages) if (!l.track && !found.has(l.language)) found.set(l.language, [null]);
   const others = [...found].map(([language, titles]) => ({ language, count: titles.length, titles: titles.filter(Boolean) }))
-    .sort((a, b) => (a.language === INVENTED) - (b.language === INVENTED)
+    .sort((a, b) => NOT_LANGUAGES.indexOf(a.language) - NOT_LANGUAGES.indexOf(b.language)
       || b.count - a.count || a.language.localeCompare(b.language));
-  return { english, others, doubles, languages: (english ? 1 : 0) + others.filter((d) => d.language !== INVENTED).length };
+  return { english, others, doubles, languages: (english ? 1 : 0) + others.filter((d) => !NOT_LANGUAGES.includes(d.language)).length };
 }

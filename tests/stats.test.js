@@ -11,7 +11,7 @@ import { scoreText, scrabbleTops, layOut, VALUES } from '../src/data/scrabble.js
 import { BADGES, FRAMES, drawBadge } from '../src/data/badges.js';
 import { SPRITES, PIXELS } from '../src/data/sprites.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
-import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages, INVENTED } from '../src/data/trivia.js';
+import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages, INVENTED, NO_WORDS } from '../src/data/trivia.js';
 
 const model = loadRealModel();
 
@@ -352,15 +352,17 @@ describe('languages covered', () => {
     const songs = new Set(m.submissions.map((s) => `${s.track}|${s.artist}`));
     expect(m.languages.filter((l) => l.track && !songs.has(`${l.track}|${l.artist}`))).toEqual([]);
   });
-  it('accounts for every title', () => {
+  it('accounts for every song', () => {
     const l = titleLanguages(m);
-    const listed = l.others.reduce((a, d) => a + d.titles.length, 0);
-    expect(l.english + listed - l.doubles.length).toBe(m.submissions.length);
-    expect(l.others[0]).toMatchObject({ language: 'Spanish', count: 6 });
-    expect(l.english).toBe(451);
-    expect(l.doubles).toEqual(['Hoppípolla']);
-    expect(l.others.find((d) => d.language === 'Icelandic').count).toBe(1);
-    expect(l.others[l.others.length - 1]).toMatchObject({ language: INVENTED, count: 3 });
+    const rows = m.languages.filter((d) => d.track);
+    const tagged = new Set(rows.map((d) => `${d.track}|${d.artist}`));
+    const songs = m.submissions.filter((x) => tagged.has(`${x.track}|${x.artist}`));
+    const mixed = rows.filter((d) => d.language === 'English').length;
+    expect(l.english).toBe(m.submissions.length - songs.length + mixed);
+    expect(l.others[0].language).toBe('Spanish');
+    expect(l.doubles).toEqual(expect.arrayContaining(['Hoppípolla', 'C.E.A.R.T.A']));
+    expect(l.others.slice(-2).map((d) => d.language)).toEqual([NO_WORDS, INVENTED]);
+    expect(l.languages).toBe(1 + l.others.length - 2);
     expect(l.others.find((d) => d.language === 'Olde English').titles).toEqual(['Greensleeves']);
     expect(l.others.find((d) => d.language === 'Wingdings').count).toBe(1);
   });

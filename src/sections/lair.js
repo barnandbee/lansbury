@@ -172,12 +172,19 @@ export function languagesCard(model) {
   const lang = titleLanguages(model);
   return el('div', { class: 'lair-card' },
     el('h3', null, 'Languages Covered'),
-    el('p', { class: 'lair-sub' }, `${num(lang.languages)} languages, going by song titles. English has ${plural(lang.english, 'title')}. The rest:`),
+    el('p', { class: 'lair-sub' }, `${num(lang.languages)} languages, going by what’s sung. English has ${plural(lang.english, 'song')}. The rest:`),
     el('ul', { class: 'tally tally--languages' }, lang.others.map((d) => el('li', null,
       el('span', { class: 'word-list__word' }, d.language),
-      el('span', { class: 'tally__detail' }, [...new Set(d.titles)].join(' · ')),
-      el('span', { class: 'tally__figure' }, num(d.count), el('span', { class: 'visually-hidden' }, d.count === 1 ? ' title' : ' titles'))))),
+      languageTitles([...new Set(d.titles)]),
+      el('span', { class: 'tally__figure' }, num(d.count), el('span', { class: 'visually-hidden' }, d.count === 1 ? ' song' : ' songs'))))),
     el('p', { class: 'lair-foot' },
-      'Judged on the title, whatever the song is sung in. Mixed titles, names and places count as English.',
-      lang.doubles.length ? ` The exception is ${joinAnd(lang.doubles)}, counted twice because the lyrics mix both.` : ''));
+      'Judged on the lyrics, whatever the title says. A stray foreign phrase doesn’t count.',
+      lang.doubles.length ? ` ${joinAnd([...new Set(lang.doubles)])} ${new Set(lang.doubles).size === 1 ? 'mixes' : 'mix'} languages, so ${new Set(lang.doubles).size === 1 ? 'it counts' : 'they count'} under each.` : ''));
+}
+
+/** Song titles in one language, folded away when there are a lot of them. */
+function languageTitles(titles) {
+  const list = titles.join(' · ');
+  return titles.length <= 12 ? el('span', { class: 'tally__detail' }, list)
+    : el('details', { class: 'tally__detail' }, el('summary', null, `Show all ${titles.length}`), list);
 }

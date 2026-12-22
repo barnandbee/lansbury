@@ -119,7 +119,7 @@ export function typeWipeouts(rows) {
     .filter((w) => w.round > 0);
 }
 
-/** Optional languages.csv: Language,Track,Artist. Titles not listed are English. A row with no track is one unnamed title. */
+/** Optional languages.csv: Language,Track,Artist. Songs not listed are in English. A row with no track is one unnamed title. */
 export function typeLanguages(rows) {
   return rows
     .map((r) => ({ language: str(r['Language']), track: str(r['Track']), artist: str(r['Artist']) }))

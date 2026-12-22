@@ -140,17 +140,30 @@ export function headToHead(at) {
   return { cells: [...cells.values()], get: (a, b) => cells.get(`${a}|${b}`) || null };
 }
 
-/** Rounds smaller than this are left out of the best-song lists. */
-export const MIN_SONGS = 5;
-const byShare = (at) => at.entries.filter((e) => e.songs >= MIN_SONGS).sort((a, b) => b.share - a.share || b.songs - a.songs);
-const firstOfEach = (list, key) => [...new Map(list.map((e) => [e[key], e]).reverse()).values()].sort((a, b) => b.share - a.share);
+/** Pairs need this many rounds together before they count as rivals. */
+export const RIVAL_ROUNDS = 100;
+/** The closest head-to-heads: smallest gap in finishes above each other, as a share of rounds together. */
+export function closestRivalries(at, limit = 3) {
+  const gap = (c) => Math.abs(c.above - c.below) / c.met;
+  return headToHead(at).cells.filter((c) => c.met >= RIVAL_ROUNDS && (c.above > c.below || (c.above === c.below && c.player < c.rival)))
+    .sort((a, b) => gap(a) - gap(b) || b.met - a.met).slice(0, limit);
+}
 
-/** Best songs by share of their round's points. */
-export const bestSongs = (at, limit = 10) => byShare(at).slice(0, limit);
+/** Rounds smaller than this are left out of the best-song lists when ranking by share. */
+export const MIN_SONGS = 5;
+const ORDER = {
+  share: (a, b) => b.share - a.share || b.songs - a.songs,
+  points: (a, b) => b.points - a.points || b.share - a.share,
+};
+const ranked = (at, by) => at.entries.filter((e) => by === 'points' || e.songs >= MIN_SONGS).sort(ORDER[by]);
+const firstOfEach = (list, key, by) => [...new Map(list.map((e) => [e[key], e]).reverse()).values()].sort(ORDER[by]);
+
+/** Best songs, by 'share' of their round's points or by the 'points' themselves. */
+export const bestSongs = (at, by = 'share', limit = 10) => ranked(at, by).slice(0, limit);
 /** Each player's best song, best first. */
-export const bestOfEachPlayer = (at) => firstOfEach(byShare(at), 'submitter');
+export const bestOfEachPlayer = (at, by = 'share') => firstOfEach(ranked(at, by), 'submitter', by);
 /** The best song of each season, newest season first. */
-export const bestOfEachSeason = (at) => firstOfEach(byShare(at), 'season').sort((a, b) => at.seasons.indexOf(b.season) - at.seasons.indexOf(a.season));
+export const bestOfEachSeason = (at, by = 'share') => firstOfEach(ranked(at, by), 'season', by).sort((a, b) => at.seasons.indexOf(b.season) - at.seasons.indexOf(a.season));
 
 /** Songs entered more than once, most often first. Different versions of a song count together. */
 export function repeatSongs(at) {
