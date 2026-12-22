@@ -97,3 +97,5 @@
   [data-theme="metal"] .theme-toggle { font-size: 14px; }
   [data-theme="metal"] :is(.front, .section)::after { width: 180px; height: 150px; }
 }
+
+[data-theme="metal"] .burst { --burst: #120e0c; --burst-ink: #ece5d6; --burst-pop: #f2d027; }

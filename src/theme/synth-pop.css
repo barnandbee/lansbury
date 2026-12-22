@@ -88,3 +88,6 @@
   [data-theme="synth"] .sitenav__list a { font-size: 12px; }
   [data-theme="synth"] :is(.front, .section)::after { display: none; }
 }
+
+[data-theme="synth"] .burst { --burst: #2a12a8; --burst-pop: #5df4ff; }
+[data-theme="synth"] .burst__words { font-family: 'Oswald', sans-serif; } /* Audiowide is too wide for it */

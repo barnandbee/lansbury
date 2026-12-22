@@ -165,3 +165,5 @@
   [data-theme="acid"] .theme-toggle { font-size: 13px; }
   [data-theme="acid"] :is(.front, .section)::after { width: 300px; height: 300px; right: -150px; }
 }
+
+[data-theme="acid"] .burst { --burst: #b3126f; --burst-pop: #ffe14d; }

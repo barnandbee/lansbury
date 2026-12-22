@@ -1,8 +1,26 @@
 // Front page: headline and season summary tiles.
-import { el } from '../util/dom.js';
+import { el, svg } from '../util/dom.js';
 import { num, plural } from '../util/format.js';
 
-export function renderFront(model, s) {
+/** A magazine-cover starburst: `n` points around a circle, as an SVG point list. */
+const burst = (n, outer, inner) => Array.from({ length: n * 2 }, (_, i) => {
+  const r = i % 2 ? inner : outer;
+  const a = (i * Math.PI) / n;
+  return `${(50 + r * Math.sin(a)).toFixed(2)},${(50 - r * Math.cos(a)).toFixed(2)}`;
+}).join(' ');
+
+/** Keep short hyphenated words like “ding-dong” on one line. */
+const unbroken = (text) => text.replace(/\S+-\S+/g, (w) => (w.length <= 12 ? w.replace(/-/g, '-\u2060') : w)); // word joiner: no break after the hyphen
+
+const quizSticker = () => el('a', { class: 'burst', href: '?season=quiz' },
+  svg('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true', focusable: 'false' },
+    svg('polygon', { class: 'burst__star', points: burst(20, 50, 43) }),
+    svg('circle', { class: 'burst__ring', cx: 50, cy: 50, r: 39 })),
+  el('span', { class: 'burst__words' },
+    el('span', null, 'Play the'), ' ', el('strong', null, 'Quiz'), ' ', el('span', null, 'now!')));
+
+/** `quiz` adds the sticker that links to it. */
+export function renderFront(model, s, { quiz = false } = {}) {
   const name = (p) => model.displayName(p);
   const leaders = s.leaders.map((r) => name(r.player));
   const remaining = s.remainingRounds;
@@ -48,7 +66,9 @@ export function renderFront(model, s) {
   for (const t of tiles.children) t.setAttribute('role', 'listitem');
 
   return el('section', { class: 'front', 'aria-labelledby': 'front-title' },
-    el('h2', { class: 'front__headline', id: 'front-title' }, headline),
-    standfirst ? el('p', { class: 'front__standfirst' }, standfirst) : null,
+    el('div', { class: `front__top${quiz ? ' front__top--burst' : ''}` },
+      el('h2', { class: 'front__headline', id: 'front-title' }, unbroken(headline)),
+      quiz ? quizSticker() : null,
+      standfirst ? el('p', { class: 'front__standfirst' }, standfirst) : null),
     tiles);
 }

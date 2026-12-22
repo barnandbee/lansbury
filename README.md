@@ -67,7 +67,7 @@ Scoring always uses the `Points` column in `submissions.csv`, which is already z
 
 ### Past seasons
 
-`data/seasons.csv` lists the seasons (`Season,Folder,Quiz`). The first row is the current one, whose files sit in `data/` itself. To add a past season, put its CSVs (same names and columns as above) in a folder such as `data/2025/` and add a row, `2025,2025`. `Quiz` set to `Open` on the first row adds a Quiz tab next to it; until then the quiz can only be reached at `?season=quiz`. Season tabs appear at the top of the page once there's more than one, and `?season=2025` links straight to a season. Players who are also in the current season keep their colour.
+`data/seasons.csv` lists the seasons (`Season,Folder,Quiz`). The first row is the current one, whose files sit in `data/` itself. To add a past season, put its CSVs (same names and columns as above) in a folder such as `data/2025/` and add a row, `2025,2025`. `Quiz` set to `Open` on the first row adds the quiz's icon after the last season and a sticker beside the front page headline; until then the quiz can only be reached at `?season=quiz`. Season tabs appear at the top of the page once there's more than one, and `?season=2025` links straight to a season. Players who are also in the current season keep their colour.
 
 The quiz (`src/data/quiz.js`) asks each player ten questions, each answered a different way: sending a song to centre stage, hitting a snare drum, sliding along a zither and so on. `SCENES` in that file says which question gets which scene, and the scenes are in `src/quiz/scenes.js`. Each is built on ordinary buttons and sliders, so dragging is always optional. Sound effects play only when something is pressed and can be turned off.
 

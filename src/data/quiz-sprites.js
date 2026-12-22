@@ -2,6 +2,23 @@
 // to person: C (their colour), H (hair), S (skin) and '.' for see-through. Edit them by eye.
 const grid = (s) => s.trim().split('\n').map((r) => r.trim());
 
+/** The quiz's tab: a quiz card with a question mark cut out of it. '#' takes the colour of the text around it. */
+export const QUESTION = grid(`
+.###########.
+#############
+####.....####
+###..###..###
+###..###..###
+#######..####
+######..#####
+#####..######
+#####..######
+#############
+#####..######
+#####..######
+#############
+.###########.`);
+
 /** Four acts waiting in the wings: one for each song. */
 export const ACTS = [grid(`
 ................

@@ -165,7 +165,9 @@ button, input, select { font: inherit; color: inherit; }
 .seasons a:hover { text-decoration: underline; }
 .seasons a[aria-current] { background: var(--paper); color: var(--ink); }
 .seasons__now { font-weight: 400; }
-.seasons__quiz a:not([aria-current]) { text-decoration: underline; text-underline-offset: 3px; }
+.seasons__quiz { display: flex; }
+.seasons__quiz a { display: flex; align-items: center; padding-block: 0; }
+.seasons__quiz svg { display: block; flex: none; width: 19.5px; height: 21px; }
 .seasons__all { border-left: 1px solid color-mix(in srgb, var(--paper) 35%, transparent); margin-left: 4px; padding-left: 4px; }
 @media (max-width: 560px) {
   /* Room for five seasons and the all-time tab side by side. */
@@ -177,6 +179,7 @@ button, input, select { font: inherit; color: inherit; }
   .seasons ul:has(.seasons__quiz) .seasons__all { margin-left: 2px; padding-left: 2px; }
   .seasons__now { display: none; }
 }
+@media (max-width: 350px) { .seasons { font-size: 12px; } .seasons ul:has(.seasons__quiz) a { padding-inline: 4px; } }
 
 /* ------------------------------------------------------------------ nav */
 .sitenav {
@@ -237,6 +240,31 @@ h4 { font-family: var(--label); font-size: 14px; font-weight: 500; letter-spacin
   line-height: 1.04; margin: 0 0 10px; text-wrap: balance;
 }
 .front__standfirst { font-size: 1.12rem; color: var(--ink-2); margin: 0 0 22px; max-width: 44em; }
+/* The quiz sticker: beside the headline, or tucked into the text under it on a phone. */
+.burst {
+  --burst: #c4161c; --burst-ink: #ffffff; --burst-pop: #ffe04a;
+  position: relative; display: grid; place-items: center; width: 122px; aspect-ratio: 1; border-radius: 50%;
+  color: var(--burst-ink); text-decoration: none; transform: rotate(10deg);
+}
+.burst svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.28)); }
+.burst__star { fill: var(--burst); }
+.burst__ring { fill: none; stroke: var(--burst-pop); stroke-width: 1; }
+.burst__words { position: relative; display: grid; justify-items: center; font-family: var(--label); font-weight: 500; font-size: 15px; line-height: 1.1; letter-spacing: 0.04em; text-transform: uppercase; }
+.burst__words strong { font-weight: inherit; font-size: 2.2em; line-height: 1; letter-spacing: 0.02em; color: var(--burst-pop); }
+@media (max-width: 759px) {
+  .front__top--burst { display: flow-root; }
+  .front__top--burst .burst { float: right; margin: 2px -4px 6px 12px; shape-outside: circle(50%); }
+}
+@media (min-width: 760px) {
+  .front__top--burst { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 32px; align-items: start; }
+  .front__top--burst :is(.front__headline, .front__standfirst) { grid-column: 1; }
+  .front__top--burst .burst { grid-area: 1 / 2 / 3 / 3; align-self: center; width: 190px; margin-bottom: 22px; }
+  .front__top--burst .burst__words { font-size: 23px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .burst { transition: transform 0.18s ease-out; }
+  .burst:hover { transform: rotate(-4deg) scale(1.06); }
+}
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
 @media (min-width: 640px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }

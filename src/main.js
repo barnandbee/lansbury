@@ -52,8 +52,9 @@ import { renderArchive } from './sections/archive.js';
 import { renderLair } from './sections/lair.js';
 import { renderAllTime } from './sections/alltime.js';
 import { setNameplate } from './sections/nameplate.js';
-import { mastheadBlock } from './sections/common.js';
+import { mastheadBlock, pixels } from './sections/common.js';
 import { renderQuiz } from './sections/quiz.js';
+import { QUESTION } from './data/quiz-sprites.js';
 import { seasonHref, wantsQuiz } from './data/seasons.js';
 
 initThemeToggle(document.getElementById('theme-toggle'));
@@ -109,7 +110,7 @@ async function start() {
   }
 
   const sections = {};
-  main.append(renderFront(model, s));
+  main.append(renderFront(model, s, { quiz: !edition.past && edition.seasons[0].quizOpen }));
   const build = [
     ['race', renderRace], ['rounds', renderRounds], ['votes', renderVotes],
     ['players', renderPlayers], ['awards', renderAwards], ['archive', renderArchive],
@@ -151,12 +152,13 @@ function seasonTabs({ seasons, season, allTime, quiz }) {
   if (seasons.length < 2) return;
   const tabs = document.getElementById('seasons');
   tabs.hidden = false;
-  // The quiz sits next to the season it's about, once seasons.csv says it's open.
+  // The quiz sits after the seasons, as an icon, once seasons.csv says it's open.
   const quizTab = seasons[0].quizOpen || quiz
-    ? el('li', { class: 'seasons__quiz' }, el('a', { href: '?season=quiz', 'aria-current': quiz ? 'page' : null }, 'Quiz')) : null;
-  clear(tabs.querySelector('ul')).append(...seasons.flatMap((s, i) => [el('li', null,
+    ? el('li', { class: 'seasons__quiz' }, el('a', { href: '?season=quiz', 'aria-current': quiz ? 'page' : null, 'aria-label': `${seasons[0].season} quiz`, title: 'Quiz' },
+      pixels(QUESTION, { '#': 'currentColor' }))) : null;
+  clear(tabs.querySelector('ul')).append(...seasons.map((s, i) => el('li', null,
     el('a', { href: seasonHref(seasons, s.season), 'aria-current': s === season ? 'page' : null },
-      s.season, i ? null : el('span', { class: 'seasons__now' }, ' this year'))), i ? null : quizTab].filter(Boolean)),
+      s.season, i ? null : el('span', { class: 'seasons__now' }, ' this year')))), ...(quizTab ? [quizTab] : []),
   el('li', { class: 'seasons__all' }, el('a', { href: '?season=all', 'aria-current': allTime ? 'page' : null }, 'All time')));
 }
 
