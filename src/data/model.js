@@ -137,7 +137,7 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
     // Wipeout rounds (any round named in wipeouts.csv) and who was wiped out in each.
     wipeouts: {
       rounds: [...new Set(wipeouts.map((w) => w.round))].sort((a, b) => a - b),
-      players: new Set(wipeouts.map((w) => `${w.round}|${w.player}`)),
+      players: new Set(wipeouts.filter((w) => w.player).map((w) => `${w.round}|${w.player}`)),
     },
     // The whole-season Spotify playlist, if data/season.csv names one.
     seasonPlaylist: (() => {

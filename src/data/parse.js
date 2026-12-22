@@ -111,11 +111,11 @@ export function typeCommentary(rows) {
     .filter((c) => c.round > 0 && c.text);
 }
 
-/** Optional wipeouts.csv: Round,Player. Each row is a player wiped out in a wipeout round. */
+/** Optional wipeouts.csv: Round,Player. Each row is a player wiped out in a wipeout round; a blank player means everyone survived it. */
 export function typeWipeouts(rows) {
   return rows
     .map((r) => ({ round: int(r['Round']), player: str(r['Player']) }))
-    .filter((w) => w.round > 0 && w.player);
+    .filter((w) => w.round > 0);
 }
 
 /** Optional languages.csv: Language,Track,Artist. Titles not listed are English. A row with no track is one unnamed title. */

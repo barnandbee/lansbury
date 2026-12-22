@@ -125,6 +125,12 @@ button, input, select { font: inherit; color: inherit; }
 .seasons a:hover { text-decoration: underline; }
 .seasons a[aria-current] { background: var(--paper); color: var(--ink); }
 .seasons__now { font-weight: 400; }
+@media (max-width: 560px) {
+  /* Room for five seasons side by side. */
+  .seasons__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .seasons { position: relative; }
+  .seasons a { padding: 11px 9px; }
+}
 
 /* ------------------------------------------------------------------ nav */
 .sitenav {

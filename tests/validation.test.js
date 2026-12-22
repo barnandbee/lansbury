@@ -32,6 +32,13 @@ describe.skipIf(!sameLeague)(`final totals after round ${expected.round} (Lansbu
 });
 
 describe('seasons', () => {
+  it.each(seasons)('has commentary for every finished round, and language tags that match real songs: $season', ({ path }) => {
+    const m = loadRealModel(path);
+    expect(m.scoredRounds.filter((r) => !m.commentary.has(r))).toEqual([]);
+    const songs = new Set(m.submissions.map((x) => `${x.track}|${x.artist}`));
+    expect(m.languages.filter((l) => l.track && !songs.has(`${l.track}|${l.artist}`))).toEqual([]);
+    expect([...m.wipeouts.players].filter((w) => !m.didSubmit(Number(w.split('|')[0]), w.split('|')[1]))).toEqual([]);
+  });
   it('reads the points per voter from the votes', () => {
     const expectedBallots = { 2022: 10, 2023: 10, 2024: 15, 2025: 15, 2026: 20 };
     for (const s of seasons) expect([s.season, loadRealModel(s.path).ballotPoints]).toEqual([s.season, expectedBallots[s.season]]);
