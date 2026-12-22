@@ -51,6 +51,7 @@ import { renderAwards } from './sections/awards.js';
 import { renderArchive } from './sections/archive.js';
 import { renderLair } from './sections/lair.js';
 import { renderAllTime } from './sections/alltime.js';
+import { renderPreview } from './sections/preview.js';
 import { setNameplate } from './sections/nameplate.js';
 import { mastheadBlock, pixels } from './sections/common.js';
 import { renderQuiz } from './sections/quiz.js';
@@ -74,9 +75,9 @@ async function start() {
     return;
   }
 
-  if (edition.allTime) {
+  if (edition.allTime || edition.preview) {
     seasonTabs(edition);
-    const page = renderAllTime(edition);
+    const page = edition.preview ? renderPreview(edition) : renderAllTime(edition);
     clear(main).append(...page.nodes);
     setupRouting(page.sections);
     setupNavHighlight();
@@ -147,19 +148,22 @@ function setUpMasthead(edition, model, year) {
   seasonTabs(edition);
 }
 
-/** The bar along the top: one tab per season, then the all-time page. Hidden when there's only one season. */
-function seasonTabs({ seasons, season, allTime, quiz }) {
-  if (seasons.length < 2) return;
+/** The bar along the top: the season to come, one tab per season, then the all-time page. Hidden when there's only one season. */
+function seasonTabs({ seasons, upcoming, season, allTime, quiz, preview }) {
+  if (seasons.length < 2 && !upcoming) return;
   const tabs = document.getElementById('seasons');
   tabs.hidden = false;
+  tabs.classList.toggle('seasons--many', Boolean(upcoming));
   // The quiz sits after the seasons, as an icon, once seasons.csv says it's open.
   const quizTab = seasons[0].quizOpen || quiz
     ? el('li', { class: 'seasons__quiz' }, el('a', { href: '?season=quiz', 'aria-current': quiz ? 'page' : null, 'aria-label': `${seasons[0].season} quiz`, title: 'Quiz' },
       pixels(QUESTION, { '#': 'currentColor' }))) : null;
-  clear(tabs.querySelector('ul')).append(...seasons.map((s, i) => el('li', null,
+  const next = upcoming ? el('li', null, el('a', { href: `?season=${encodeURIComponent(upcoming.season)}`, 'aria-current': preview ? 'page' : null },
+    upcoming.season, el('span', { class: 'seasons__now' }, ' preview'))) : null;
+  clear(tabs.querySelector('ul')).append(...(next ? [next] : []), ...seasons.map((s, i) => el('li', null,
     el('a', { href: seasonHref(seasons, s.season), 'aria-current': s === season ? 'page' : null },
-      s.season, i ? null : el('span', { class: 'seasons__now' }, ' this year')))), ...(quizTab ? [quizTab] : []),
-  el('li', { class: 'seasons__all' }, el('a', { href: '?season=all', 'aria-current': allTime ? 'page' : null }, 'All time')));
+      s.season, i || upcoming ? null : el('span', { class: 'seasons__now' }, ' this year')))), ...(quizTab ? [quizTab] : []),
+  el('li', { class: 'seasons__all' }, el('a', { href: '?season=all', 'aria-current': allTime ? 'page' : null }, 'All', el('span', { class: 'seasons__time' }, ' time'))));
 }
 
 function parseHash() {

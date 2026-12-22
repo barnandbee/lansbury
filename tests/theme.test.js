@@ -14,10 +14,11 @@ const contrast = (a, b) => {
   const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
-// "[data-theme="acid"] :is(#race, #honours) { --above: …; --paper: #07403d; --pop: #d4f534; … }". The second id is on the all-time page.
-const sections = [...css.matchAll(/\[data-theme="acid"\] (?::is\()?#(\w+)(?:, #(\w+)\))?\s+\{([^}]*)\}/g)].map(([, id, allTime, body]) => ({
+// "[data-theme="acid"] :is(#race, #honours) { --above: …; --paper: #07403d; --pop: #d4f534; … }". The second id is on the all-time page, and the third on the preview of a new season.
+const sections = [...css.matchAll(/\[data-theme="acid"\] (?::is\()?#(\w+)(?:, #(\w+)(?:, #(\w+))?\))?\s+\{([^}]*)\}/g)].map(([, id, allTime, preview, body]) => ({
   id,
   allTime,
+  preview,
   above: body.match(/--above: ([^;]+);/)[1],
   paper: body.match(/--paper: (#\w{6})/)[1],
   pop: body.match(/--pop: (#\w{6})/)[1],
@@ -30,6 +31,7 @@ describe('acid jazz theme', () => {
   });
   it('melts each section into the one above it, and covers the all-time page', () => {
     expect(sections.map((s) => s.allTime)).toEqual(['honours', 'table', 'duels', 'best', 'lifetime', 'repeats', 'records']);
+    expect(sections.map((s) => s.preview).filter(Boolean)).toEqual(['commentary', 'standing', 'runners', 'missing']);
     sections.slice(1).forEach((s, i) => expect(s.above, `above #${s.id}`).toBe(sections[i].paper));
   });
   it('keeps player colours, headings, alerts and text readable on every ground', () => {
@@ -52,15 +54,16 @@ describe.each([
   { theme: 'synth', file: 'synth-pop', step: 'light', ink: '#1b1038', alert: '#a3121c', good: '#0f6130' },
 ])('$file theme', ({ theme, file, step, ink, alert, good }) => {
   const text = readFileSync(new URL(`../src/theme/${file}.css`, import.meta.url), 'utf8');
-  const grounds = [...text.matchAll(new RegExp(`\\[data-theme="${theme}"\\] :is\\(#(\\w+), #(\\w+)\\)\\s+\\{ --paper: (#\\w{6}); --pop: (#\\w{6}); \\}`, 'g'))];
-  it('gives every section on both kinds of page its own ground', () => {
+  const grounds = [...text.matchAll(new RegExp(`\\[data-theme="${theme}"\\] :is\\(#(\\w+), #(\\w+)(?:, #(\\w+))?\\)\\s+\\{ --paper: (#\\w{6}); --pop: (#\\w{6}); \\}`, 'g'))];
+  it('gives every section on every kind of page its own ground', () => {
     expect(grounds.map((g) => g[1])).toEqual(['race', 'rounds', 'votes', 'players', 'awards', 'archive', 'lair']);
     expect(grounds.map((g) => g[2])).toEqual(['honours', 'table', 'duels', 'best', 'lifetime', 'repeats', 'records']);
-    expect(new Set(grounds.map((g) => g[3])).size).toBe(7);
+    expect(grounds.map((g) => g[3]).filter(Boolean)).toEqual(['commentary', 'standing', 'runners', 'missing']);
+    expect(new Set(grounds.map((g) => g[4])).size).toBe(7);
   });
   it('keeps player colours, headings, alerts and text readable on every ground', () => {
     for (const c of [ink, alert, good]) expect(text).toContain(c);
-    for (const [, id, , paper, pop] of grounds) {
+    for (const [, id, , , paper, pop] of grounds) {
       for (const slot of PALETTE) expect(contrast(slot[step], paper), `${slot.name} on #${id}`).toBeGreaterThanOrEqual(3);
       expect(contrast(pop, paper), `pop on #${id}`).toBeGreaterThanOrEqual(4.5);
       expect(contrast(ink, paper), `ink on #${id}`).toBeGreaterThanOrEqual(7);

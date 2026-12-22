@@ -115,6 +115,7 @@ button, input, select { font: inherit; color: inherit; }
 .masthead--archive { background: color-mix(in oklab, #c9a24a 17%, var(--paper)); }
 .masthead--quiz { background: color-mix(in oklab, #7a4fb5 14%, var(--paper)); }
 .masthead--compendium { background: color-mix(in oklab, #3f7f8c 15%, var(--paper)); }
+.masthead--preview { background: color-mix(in oklab, #3e8a4f 16%, var(--paper)); }
 
 /* Past mastheads, one per year. The louder themes keep their own logo throughout. */
 .nameplate__shield { display: none; }
@@ -180,6 +181,8 @@ button, input, select { font: inherit; color: inherit; }
   .seasons__now { display: none; }
 }
 @media (max-width: 350px) { .seasons { font-size: 12px; } .seasons ul:has(.seasons__quiz) a { padding-inline: 4px; } }
+@media (max-width: 350px) { .seasons--many ul:has(.seasons__quiz) a { padding-inline: 3.5px; } }
+@media (max-width: 420px) { .seasons--many .seasons__time { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 
 /* ------------------------------------------------------------------ nav */
 .sitenav {
@@ -1058,3 +1061,48 @@ button.clue-tile[aria-pressed="true"] { border-color: #ffd640; box-shadow: 0 0 0
 .year__facts dt { font-family: var(--label); font-size: 13.5px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-2); }
 .year__facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .year__facts dd span.year__note { display: block; font-weight: 400; font-size: 15px; color: var(--ink-2); }
+
+/* The preview of a season that hasn't started */
+@media (min-width: 1100px) { .front--preview .tile__value--name { font-size: 1.4rem; margin-inline-end: -10px; } }
+.preview-talk { max-width: 68ch; font-size: 1.12rem; line-height: 1.6; }
+@media (min-width: 980px) { .preview-talk { max-width: none; columns: 2; column-gap: 40px; column-rule: 1px solid var(--hair); } .preview-talk p { break-inside: avoid; } }
+.preview-talk p { margin: 0 0 14px; }
+.whatif--preview { max-width: 560px; font-size: 15px; }
+.whatif--preview th, .whatif--preview td { padding-block: 8px; }
+.whatif--preview .whatif__pos { font-family: var(--sans); }
+.whatif--preview .who { display: inline-flex; }
+.preview-doubt { font-weight: 400; font-style: italic; color: var(--ink-2); }
+.preview-soon { margin: 18px 0 14px; max-width: 46em; font-style: italic; color: var(--ink-2); }
+.runners { display: grid; gap: 16px; margin: 0 0 20px; padding: 0; list-style: none; }
+@media (min-width: 700px) { .runners { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1060px) { .runners { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.runner { display: flex; flex-direction: column; padding: 14px 16px; border: 1px solid var(--hair); border-top: 6px solid var(--player); }
+.runner--doubtful { border-style: dashed; border-top-style: dashed; }
+.runner__head { display: flex; align-items: center; gap: 12px; }
+.runner__name { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.runner__odds { flex: none; margin: 0; font-family: var(--label); font-weight: 500; font-size: 1.5rem; line-height: 1; font-variant-numeric: lining-nums; }
+.runner--doubtful .runner__odds { font-size: 1rem; letter-spacing: 0.05em; text-transform: uppercase; }
+.runner__verdict { flex: 1; margin: 10px 0 12px; }
+.runner { min-width: 0; }
+.runner__facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 0; padding-top: 8px; border-top: 1px solid var(--hair); }
+.runner__facts dt, .case__facts dt { font-family: var(--label); font-size: 13px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+.runner__facts dd { margin: 0; font-weight: 600; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.case { display: grid; gap: 24px; margin-bottom: 20px; }
+[data-theme="synth"] .runner__facts dt { font-size: 11px; letter-spacing: 0; }
+@media (min-width: 800px) { .case { grid-template-columns: 290px minmax(0, 1fr); gap: 36px; align-items: start; } }
+.case__poster { padding: 16px; border: 3px double var(--ink); text-align: center; }
+.case__stamp { margin: 0 0 12px; font-family: var(--label); font-weight: 500; font-size: 1.35rem; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; }
+.case__photo { display: grid; place-items: center; height: 150px; background: var(--paper-2); border: 1px solid var(--hair); color: var(--ink-2); }
+.case__photo svg { width: 78px; height: 84px; }
+.case__name { margin: 10px 0 8px; font-family: var(--display); font-weight: 900; font-size: 1.9rem; line-height: 1.1; }
+.case__facts { margin: 0; text-align: left; }
+.case__facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px dotted var(--hair); }
+.case__facts dd { margin: 0; font-weight: 600; text-align: right; }
+.exhibits { margin: 0; padding: 0; list-style: none; }
+.exhibit { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-top: 1px solid var(--hair); }
+.exhibit p { margin: 0; }
+.exhibit__tag { display: grid; place-items: center; width: 38px; height: 38px; background: var(--ink); color: var(--paper); font-family: var(--label); font-weight: 500; font-size: 1.15rem; }
+.exhibit__note { font-style: italic; }
+.exhibit__meta { font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
+.case__verdict { margin-top: 8px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.case__verdict p { margin: 0 0 8px; }

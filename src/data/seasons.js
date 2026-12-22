@@ -1,13 +1,25 @@
-// Which seasons there are, from data/seasons.csv (`Season,Folder`). Pure functions.
-// The first row is the current season. `Quiz` set to Open on that row puts the quiz tab on every page. A blank folder means the files sit in data/ itself.
+// Which seasons there are, from data/seasons.csv (`Season,Folder,Quiz,Status`). Pure functions.
+// The first row is the current season, not counting one whose `Status` is Preview: that one hasn't started. `Quiz` set to Open on that row puts the quiz tab on every page. A blank folder means the files sit in data/ itself.
 import { parseCsv } from './parse.js';
 
+const cell = (r, column) => String(r[column] ?? '').trim();
+const isPreview = (r) => /^preview$/i.test(cell(r, 'Status'));
+const toSeason = (r) => ({ season: cell(r, 'Season'), folder: cell(r, 'Folder'), path: cell(r, 'Folder') ? `${cell(r, 'Folder')}/` : '' });
+const usable = (s) => s.season && /^[\w-]*$/.test(s.folder);
+
 export function readSeasons(text) {
-  return parseCsv(text || '')
-    .map((r) => ({ season: String(r.Season ?? '').trim(), folder: String(r.Folder ?? '').trim(), quizOpen: /^open$/i.test(String(r.Quiz ?? '').trim()) }))
-    .filter((s) => s.season && /^[\w-]*$/.test(s.folder))
-    .map((s) => ({ ...s, path: s.folder ? `${s.folder}/` : '' }));
+  return parseCsv(text || '').filter((r) => !isPreview(r))
+    .map((r) => ({ ...toSeason(r), quizOpen: /^open$/i.test(cell(r, 'Quiz')) }))
+    .filter(usable);
 }
+
+/** The season that's coming next, or null. It has a preview page and no results. */
+export function readUpcoming(text) {
+  return parseCsv(text || '').filter(isPreview).map(toSeason).find((s) => usable(s) && s.folder) || null;
+}
+
+/** Whether the address asks for the preview (?season=2027). */
+export const wantsPreview = (upcoming, search = '') => Boolean(upcoming) && new URLSearchParams(search).get('season') === upcoming.season;
 
 /** The season asked for in the address (?season=2025), or the current one. */
 export function pickSeason(seasons, search = '') {

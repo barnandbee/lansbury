@@ -1,7 +1,7 @@
 // Browser-only: fetch the CSVs at runtime. Everything else in src/data is DOM-free.
 import { modelFromTexts } from './model.js';
 import { parseCsv, typeSeason, typeStandings } from './parse.js';
-import { readSeasons, pickSeason, wantsAllTime } from './seasons.js';
+import { readSeasons, readUpcoming, pickSeason, wantsAllTime, wantsPreview } from './seasons.js';
 
 const REQUIRED = ['rounds', 'submissions', 'votes', 'standings'];
 const OPTIONAL = { players: 'players', notes: 'round-notes', season: 'season', commentary: 'round-commentary', wipeouts: 'wipeouts', languages: 'languages', quiz: 'quiz', names: 'names' };
@@ -23,14 +23,23 @@ const DATA = `${import.meta.env.BASE_URL}data/`;
 /**
  * Load the season named in the address (or the current one), along with the list of seasons and,
  * for a past season, who plays in the current one, so that returning players keep their colour.
- * ?season=all loads every season instead, as `editions`.
+ * ?season=all loads every season instead, as `editions`. So does the preview of a season that hasn't
+ * started, which is written from how the others went.
  */
 export async function loadSeason(search = location.search) {
-  const seasons = readSeasons(await fetchText(`${DATA}seasons.csv`, true).catch(() => ''));
+  const list = await fetchText(`${DATA}seasons.csv`, true).catch(() => '');
+  const seasons = readSeasons(list);
+  const upcoming = readUpcoming(list);
+  const everySeason = () => Promise.all(seasons.map(async (s) => ({ season: s.season, model: await loadModel(`${DATA}${s.path}`) })));
+  if (wantsPreview(upcoming, search)) {
+    const rows = async (name) => parseCsv(await fetchText(`${DATA}${upcoming.path}${name}.csv`, true).catch(() => ''));
+    const [editions, settings, runners, caseFile] = await Promise.all([everySeason(), rows('preview'), rows('runners'), rows('case-file')]);
+    return { seasons, upcoming, preview: { settings: typeSeason(settings), runners, caseFile }, editions, currentPlayers: editions[0].model.players };
+  }
   if (wantsAllTime(seasons, search)) {
-    const editions = await Promise.all(seasons.map(async (s) => ({ season: s.season, model: await loadModel(`${DATA}${s.path}`) })));
+    const editions = await everySeason();
     const settings = typeSeason(parseCsv(await fetchText(`${DATA}all-time.csv`, true).catch(() => '')));
-    return { seasons, allTime: true, editions, settings, currentPlayers: editions[0].model.players };
+    return { seasons, upcoming, allTime: true, editions, settings, currentPlayers: editions[0].model.players };
   }
   const season = pickSeason(seasons, search);
   const past = seasons.length > 0 && season !== seasons[0];
@@ -40,7 +49,7 @@ export async function loadSeason(search = location.search) {
   ]);
   const names = past ? typeStandings(parseCsv(current)).map((s) => s.player) : model.players;
   const currentPlayers = [...new Set(names)].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
-  return { model, seasons, season, past, currentPlayers };
+  return { model, seasons, upcoming, season, past, currentPlayers };
 }
 
 export async function loadModel(base = DATA) {

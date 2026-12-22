@@ -67,7 +67,17 @@ Scoring always uses the `Points` column in `submissions.csv`, which is already z
 
 ### Past seasons
 
-`data/seasons.csv` lists the seasons (`Season,Folder,Quiz`). The first row is the current one, whose files sit in `data/` itself. To add a past season, put its CSVs (same names and columns as above) in a folder such as `data/2025/` and add a row, `2025,2025`. `Quiz` set to `Open` on the first row adds the quiz's icon after the last season and a sticker beside the front page headline; until then the quiz can only be reached at `?season=quiz`. Season tabs appear at the top of the page once there's more than one, and `?season=2025` links straight to a season. Players who are also in the current season keep their colour.
+`data/seasons.csv` lists the seasons (`Season,Folder,Quiz,Status`). The first row is the current one, whose files sit in `data/` itself. To add a past season, put its CSVs (same names and columns as above) in a folder such as `data/2025/` and add a row, `2025,2025`. `Quiz` set to `Open` on the first row adds the quiz's icon after the last season and a sticker beside the front page headline; until then the quiz can only be reached at `?season=quiz`. Season tabs appear at the top of the page once there's more than one, and `?season=2025` links straight to a season. Players who are also in the current season keep their colour.
+
+### The season to come
+
+A row in `data/seasons.csv` with `Status` set to `Preview`, such as `2027,2027,,Preview`, adds a tab and a preview page (`?season=2027`) for a season with no results yet. The site still opens on the current season. The words are in that folder:
+
+- `preview.csv` (`Setting,Value`): `Headline`, `Standfirst`, `Starts`, `Starts note` and `Commentary` (a blank line starts a new paragraph).
+- `runners.csv` (`Player,Odds,Status,Verdict`): one row per expected player. `Status` set to `Doubtful` replaces the odds and gives that player the missing person section. Finishing places, round wins and form are worked out from earlier seasons.
+- `case-file.csv` (`Round,Note`): the doubtful player's songs from last season, by round, with a line about each.
+
+When the season starts, move the CSVs in `data/` into a folder for the finished season (`data/2026/`), put the new ones in `data/`, and change the top rows to `2027,,,` and `2026,2026,,`. The preview folder can then go.
 
 The quiz (`src/data/quiz.js`) asks each player ten questions, each answered a different way: sending a song to centre stage, hitting a snare drum, sliding along a zither and so on. `SCENES` in that file says which question gets which scene, and the scenes are in `src/quiz/scenes.js`. Each is built on ordinary buttons and sliders, so dragging is always optional. Sound effects play only when something is pressed and can be turned off.
 
