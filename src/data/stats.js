@@ -282,3 +282,17 @@ export function uniqueLinks(list) {
   }
   return out;
 }
+
+/**
+ * How often each player finished in each position: counts[0] is wins, counts[1] seconds and so on.
+ * Joint places count for everyone in them. `places` runs to the lowest finish anyone had.
+ */
+export function finishCounts(model) {
+  const scored = model.submissions.filter((s) => s.rank && model.scoredRounds.includes(s.round));
+  const places = Math.max(0, ...scored.map((s) => s.rank));
+  const rows = model.players.map((player) => {
+    const own = scored.filter((s) => s.submitter === player);
+    return { player, rounds: own.length, counts: Array.from({ length: places }, (_, i) => own.filter((s) => s.rank === i + 1).length) };
+  }).filter((d) => d.rounds);
+  return { places, rows };
+}

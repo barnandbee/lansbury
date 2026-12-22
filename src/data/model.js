@@ -151,6 +151,8 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
       const id = spotifyPlaylistId(season['season playlist']);
       return id ? { id, url: `https://open.spotify.com/playlist/${id}`, embed: `https://open.spotify.com/embed/playlist/${id}` } : null;
     })(),
+    // Which nameplate this season's paper ran with (see src/sections/nameplate.js).
+    masthead: (season.masthead || '').trim().toLowerCase(),
     // A front page written for this season. If it's tied to a round, it only runs while that's the latest one.
     frontPage: season.headline && (!season['headline after round'] || Number(season['headline after round']) === lastScoredRound)
       ? { headline: season.headline, standfirst: season.standfirst || '' } : null,

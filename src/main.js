@@ -4,6 +4,10 @@ import '@fontsource/playfair-display/700.css';
 import '@fontsource/playfair-display/900.css';
 import '@fontsource/oswald/500.css';
 import '@fontsource-variable/libre-franklin';
+// The old mastheads. Browsers only fetch the one that's on the page.
+import '@fontsource/jost/800.css';
+import '@fontsource/anton/400.css';
+import '@fontsource/unifrakturcook/700.css';
 import '@fontsource/spicy-rice/400.css';
 import '@fontsource/londrina-solid/400.css';
 import '@fontsource/sansita/400.css';
@@ -29,6 +33,7 @@ import { renderAwards } from './sections/awards.js';
 import { renderArchive } from './sections/archive.js';
 import { renderLair } from './sections/lair.js';
 import { renderAllTime } from './sections/alltime.js';
+import { setNameplate } from './sections/nameplate.js';
 import { mastheadBlock } from './sections/common.js';
 import { seasonHref } from './data/seasons.js';
 
@@ -110,6 +115,7 @@ function setUpMasthead(edition, model, year) {
     document.getElementById('est').textContent = first ? `First printed ${date(first)}` : 'From the archives';
     mastheadBlock('archive', 'Archive', String(year));
   }
+  setNameplate(model.masthead);
   for (const a of document.querySelectorAll('.colophon a[href^="data/"]')) {
     a.setAttribute('href', a.getAttribute('href').replace('data/', `data/${season.path}`));
   }

@@ -1,7 +1,7 @@
 // Section D: player profiles.
 import { el, svg, clear, onResize } from '../util/dom.js';
 import { num, one, plural, pct, ordinal } from '../util/format.js';
-import { allProfiles } from '../data/stats.js';
+import { allProfiles, finishCounts } from '../data/stats.js';
 import { archetypes } from '../data/archetypes.js';
 import { colourVar } from '../theme/colours.js';
 import { sectionShell, playerTag, songRef, setHash, synchronicity, sprite } from './common.js';
@@ -43,7 +43,7 @@ export function renderPlayers(model) {
     return b;
   });
   const view = el('div', { class: 'profile', 'aria-live': 'polite' });
-  body.append(chips, view);
+  body.append(finishes(model, profiles), chips, view);
 
   function show(player, { updateHash = false } = {}) {
     const p = byPlayer.get(player) || profiles.find((x) => x.name === player);
@@ -212,4 +212,22 @@ export function renderPlayers(model) {
 
   show(current);
   return { node, show: (arg) => show(arg) };
+}
+
+/** Where everyone finished: one stack of blocks per position, one block per round. */
+function finishes(model, profiles) {
+  const { places, rows } = finishCounts(model);
+  if (!rows.length) return null;
+  const byPlayer = new Map(rows.map((d) => [d.player, d]));
+  return el('section', { class: 'finishes', 'aria-labelledby': 'finishes-title' },
+    el('h3', { id: 'finishes-title' }, 'Where everyone finished'),
+    el('p', { class: 'finishes__intro' }, 'One block for every round finished in that position. Joint places count for everyone in them, and only the busiest rounds have the lowest positions.'),
+    el('table', { class: 'finishes__table' },
+      el('thead', null, el('tr', null, el('th', { scope: 'col' }, el('span', { class: 'visually-hidden' }, 'Player')),
+        Array.from({ length: places }, (_, i) => el('th', { scope: 'col' }, ordinal(i + 1))))),
+      el('tbody', null, profiles.filter((p) => byPlayer.has(p.player)).map((p) => el('tr', { style: `--player:${colourVar(model, p.player)}` },
+        el('th', { scope: 'row' }, playerTag(model, p.player)),
+        byPlayer.get(p.player).counts.map((c) => el('td', null, c
+          ? [el('span', { class: 'finishes__count' }, num(c)), el('span', { class: 'finishes__stack', style: `--n:${c}`, 'aria-hidden': 'true' })]
+          : el('span', { class: 'visually-hidden' }, '0'))))))));
 }

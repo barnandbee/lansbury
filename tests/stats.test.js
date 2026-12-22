@@ -4,6 +4,8 @@ import { modelFromTexts } from '../src/data/model.js';
 import {
   summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows, uniqueLinks, playerProfile,
 } from '../src/data/stats.js';
+import { finishCounts } from '../src/data/stats.js';
+import { NAMEPLATES } from '../src/sections/nameplate.js';
 import { computeAwards } from '../src/data/awards.js';
 import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
 import { CHARACTERS } from '../src/data/lansbury.js';
@@ -587,5 +589,27 @@ describe('award badges', () => {
       }));
       expect(drawBadge(key).flat().includes(undefined), key).toBe(false);
     }
+  });
+});
+
+describe('finishing positions', () => {
+  it.each(['', '2025/', '2024/', '2023/', '2022/'])('counts every scored song once (%s)', (path) => {
+    const model = loadRealModel(path);
+    const { places, rows } = finishCounts(model);
+    const scored = model.submissions.filter((s) => s.rank && model.scoredRounds.includes(s.round));
+    expect(rows.reduce((t, d) => t + d.counts.reduce((a, b) => a + b, 0), 0)).toBe(scored.length);
+    for (const d of rows) {
+      expect(d.counts).toHaveLength(places);
+      expect(d.counts[0]).toBe(scored.filter((s) => s.submitter === d.player && s.rank === 1).length);
+    }
+  });
+});
+
+describe('mastheads', () => {
+  it('gives each past season its own logo and leaves this year alone', () => {
+    const past = ['2025/', '2024/', '2023/', '2022/'].map((path) => loadRealModel(path).masthead);
+    expect(new Set(past).size).toBe(4);
+    for (const m of past) expect(NAMEPLATES).toContain(m);
+    expect(loadRealModel().masthead).toBe('');
   });
 });
