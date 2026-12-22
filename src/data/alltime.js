@@ -142,11 +142,15 @@ export function headToHead(at) {
 
 /** Pairs need this many rounds together before they count as rivals. */
 export const RIVAL_ROUNDS = 25;
-/** The closest head-to-heads: smallest gap in finishes above each other, as a share of rounds together. */
-export function closestRivalries(at, limit = 3) {
+/**
+ * The closest head-to-heads: smallest gap in finishes above each other, as a share of rounds together.
+ * Pairs level with the last place are all included.
+ */
+export function closestRivalries(at, limit = 5) {
   const gap = (c) => Math.abs(c.above - c.below) / c.met;
-  return headToHead(at).cells.filter((c) => c.met >= RIVAL_ROUNDS && (c.above > c.below || (c.above === c.below && c.player < c.rival)))
-    .sort((a, b) => gap(a) - gap(b) || b.met - a.met).slice(0, limit);
+  const pairs = headToHead(at).cells.filter((c) => c.met >= RIVAL_ROUNDS && (c.above > c.below || (c.above === c.below && c.player < c.rival)))
+    .sort((a, b) => gap(a) - gap(b) || b.met - a.met);
+  return pairs.map((c) => ({ ...c, place: 1 + pairs.filter((o) => gap(o) < gap(c)).length })).filter((c) => c.place <= limit);
 }
 
 /** Rounds smaller than this are left out of the best-song lists when ranking by share. */

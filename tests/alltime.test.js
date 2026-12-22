@@ -138,9 +138,10 @@ describe('all-time figures, on the real seasons', () => {
   it('finds the closest rivalries among players who have met often enough', () => {
     const top = closestRivalries(at);
     const gap = (c) => Math.abs(c.above - c.below) / c.met;
-    expect(top).toHaveLength(3);
-    expect(new Set(top.map((c) => [c.player, c.rival].sort().join('|'))).size).toBe(3);
-    const widest = gap(top[2]);
+    expect(top.length).toBeGreaterThanOrEqual(5);
+    expect(top.every((c) => c.place <= 5)).toBe(true);
+    expect(new Set(top.map((c) => [c.player, c.rival].sort().join('|'))).size).toBe(top.length);
+    const widest = gap(top[top.length - 1]);
     for (const c of headToHead(at).cells) if (c.met >= RIVAL_ROUNDS && gap(c) < widest) expect(top.some((t) => t.met === c.met && gap(t) === gap(c))).toBe(true);
   });
 
