@@ -424,11 +424,16 @@ describe('joining after the first round', () => {
   it('is not counted as a miss', () => {
     expect(playerProfile(model, 'Alex')).toMatchObject({ joinedAfter: 1, missedRounds: [], roundsPlayed: 19, roundsAvailable: 20 });
     expect(roundDetail(model, 1).absent).not.toContain('Alex');
-    expect(roundDetail(model, 1).notYetJoined).toEqual(['Alex']);
+    expect(roundDetail(model, 1).notYetJoined).toEqual(['Alex', 'bheaton10']);
+    expect(roundDetail(model, 2).notYetJoined).toEqual(['bheaton10']);
     const awards = computeAwards(model);
     expect(awards.find((a) => a.key === 'no-show').absences.rows.map((d) => d.player)).not.toContain('Alex');
     expect(awards.find((a) => a.key === 'ever-present').attendance.rows.find((d) => d.player === 'Alex'))
       .toMatchObject({ rounds: 19, note: 'Joined after round 1. Voted every round too' });
+  });
+  it('still counts rounds missed after joining', () => {
+    expect(playerProfile(model, 'bheaton10')).toMatchObject({ joinedAfter: 9, roundsPlayed: 2, missedRounds: [11, 13, 14, 15, 16, 17, 18, 19, 20] });
+    expect(computeAwards(model).find((a) => a.key === 'no-show').absences.rows.find((d) => d.player === 'bheaton10')).toMatchObject({ value: 9, joinedAfter: 9 });
   });
   it('changes nothing for a season without players.csv', () => {
     expect(loadRealModel().players.every((p) => loadRealModel().joinedAfter(p) === 0)).toBe(true);

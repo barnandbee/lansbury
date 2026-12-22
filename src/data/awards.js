@@ -293,7 +293,8 @@ export function computeAwards(model) {
     if (missers.length) {
       out.push({
         key: 'no-show', title: 'Dog Ate My Entire Music League App',
-        definition: 'Rounds without a song submitted. Each square is a round; the filled ones got away.',
+        definition: 'Rounds without a song submitted. Each square is a round; the filled ones got away.'
+          + (missers.some((d) => model.joinedAfter(d.player)) ? ' Outlined ones were before they joined.' : ''),
         absences: {
           rounds,
           rows: missers.map((d) => ({ ...d, joinedAfter: model.joinedAfter(d.player), figure: `${d.value} ${d.value === 1 ? 'week' : 'weeks'} missed` })),
