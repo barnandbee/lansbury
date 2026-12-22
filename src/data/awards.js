@@ -213,7 +213,7 @@ export function computeAwards(model) {
           player: d.player,
           value: d.value,
           figure: n(d.value, 'round'),
-          detail: `${d.value === 1 ? 'Round' : 'Rounds'} ${d.spells.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ')}${current.includes(d.player) ? ' · top now' : ''}`,
+          detail: `${d.value === 1 ? 'Round' : 'Rounds'} ${d.spells.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(', ')}${current.includes(d.player) ? (model.lastScoredRound === model.totalRounds ? ' · finished top' : ' · top now') : ''}`,
         })),
         entries: [], extra: [], more: 0,
       });

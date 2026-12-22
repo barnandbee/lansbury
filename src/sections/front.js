@@ -32,7 +32,7 @@ export function renderFront(model, s) {
     note ? el('p', { class: 'tile__note' }, note) : null);
 
   const tiles = el('div', { class: 'tiles', role: 'list' },
-    tile('Leader', leaders.join(' & ') || '–', s.leaders[0] ? `${num(s.leaders[0].total)} points` : '', leaders.join(' & ').length > 9),
+    tile(remaining ? 'Leader' : leaders.length > 1 ? 'Champions' : 'Champion', leaders.join(' & ') || '–', s.leaders[0] ? `${num(s.leaders[0].total)} points` : '', leaders.join(' & ').length > 9),
     tile('Margin', s.second ? `${num(s.gap)} pts` : '–', s.second ? `over ${name(s.second.player)}` : ''),
     tile('Rounds', `${s.lastScoredRound} of ${s.totalRounds}`, remaining ? `${plural(remaining, 'round')} left` : 'season complete'),
     tile('Songs', num(s.songs), `by ${plural(s.players, 'player')}, ${num(s.artists)} artists`),

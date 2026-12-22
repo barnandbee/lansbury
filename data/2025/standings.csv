@@ -1,0 +1,451 @@
+After round,Player,Submitted,Did not vote,Round points,Total points,Position
+1,Alex,Yes,No,17,17,3
+1,bewm2,Yes,No,12,12,7
+1,bheaton10,Yes,No,17,17,3
+1,Daniel Anselm,Yes,No,15,15,5
+1,Georgia MH,Yes,No,8,8,9
+1,James Spizer,Yes,No,13,13,6
+1,jonnyleslie89,Yes,No,22,22,1
+1,Olivia,Yes,No,12,12,7
+1,Sean,Yes,No,19,19,2
+2,Alex,Yes,No,17,34,3
+2,bewm2,Yes,No,19,31,4
+2,bheaton10,Yes,No,14,31,4
+2,Daniel Anselm,Yes,No,9,24,7
+2,Georgia MH,Yes,No,19,27,6
+2,James Spizer,Yes,No,8,21,8
+2,jonnyleslie89,Yes,No,13,35,2
+2,Olivia,Yes,No,7,19,9
+2,Sean,Yes,No,29,48,1
+3,Alex,Yes,No,12,46,6
+3,bewm2,Yes,No,20,51,2
+3,bheaton10,Yes,No,17,48,3
+3,Daniel Anselm,Yes,No,9,33,9
+3,Georgia MH,Yes,No,20,47,4
+3,James Spizer,Yes,No,15,36,7
+3,jonnyleslie89,Yes,No,12,47,4
+3,Olivia,Yes,No,16,35,8
+3,Sean,Yes,No,14,62,1
+4,Alex,Yes,No,19,65,4
+4,bewm2,Yes,No,19,70,1
+4,bheaton10,Yes,No,19,67,2
+4,Daniel Anselm,Yes,No,14,47,9
+4,Georgia MH,Yes,No,15,62,5
+4,James Spizer,Yes,No,15,51,8
+4,jonnyleslie89,Yes,No,10,57,6
+4,Olivia,Yes,No,19,54,7
+4,Sean,Yes,No,5,67,2
+5,Alex,Yes,No,12,77,4
+5,bewm2,Yes,No,16,86,1
+5,bheaton10,Yes,No,18,85,2
+5,Daniel Anselm,Yes,No,14,61,9
+5,Georgia MH,Yes,No,8,70,8
+5,James Spizer,Yes,No,20,71,7
+5,jonnyleslie89,Yes,No,15,72,6
+5,Olivia,Yes,No,21,75,5
+5,Sean,Yes,No,11,78,3
+6,Alex,Yes,No,12,89,4
+6,bewm2,Yes,No,21,107,1
+6,bheaton10,Yes,No,17,102,3
+6,Daniel Anselm,Yes,No,17,78,9
+6,Georgia MH,Yes,No,10,80,8
+6,James Spizer,Yes,No,11,82,6
+6,jonnyleslie89,Yes,No,9,81,7
+6,Olivia,Yes,No,28,103,2
+6,Sean,Yes,No,10,88,5
+7,Alex,Yes,No,9,98,6
+7,bewm2,Yes,No,19,126,1
+7,bheaton10,Yes,No,11,113,3
+7,Daniel Anselm,Yes,No,15,93,9
+7,Georgia MH,Yes,No,18,98,6
+7,James Spizer,Yes,No,18,100,4
+7,jonnyleslie89,Yes,No,16,97,8
+7,Olivia,Yes,No,18,121,2
+7,Sean,Yes,No,11,99,5
+8,Alex,Yes,No,13,111,7
+8,bewm2,Yes,No,14,140,2
+8,bheaton10,Yes,No,10,123,4
+8,Daniel Anselm,Yes,No,10,103,9
+8,Georgia MH,Yes,No,16,114,5
+8,James Spizer,Yes,No,12,112,6
+8,jonnyleslie89,Yes,No,28,125,3
+8,Olivia,Yes,No,22,143,1
+8,Sean,Yes,No,10,109,8
+9,Alex,Yes,No,10,121,7
+9,bewm2,Yes,No,16,156,1
+9,bheaton10,Yes,No,14,137,3
+9,Daniel Anselm,Yes,No,14,117,8
+9,Georgia MH,Yes,No,18,132,5
+9,James Spizer,Yes,Yes,0,112,9
+9,jonnyleslie89,Yes,No,11,136,4
+9,Olivia,Yes,No,7,150,2
+9,Sean,Yes,No,13,122,6
+10,Alex,Yes,No,22,143,6
+10,bewm2,Yes,No,14,170,1
+10,bheaton10,Yes,No,15,152,4
+10,Daniel Anselm,Yes,No,13,130,8
+10,Georgia MH,Yes,No,23,155,3
+10,James Spizer,Yes,No,2,114,9
+10,jonnyleslie89,Yes,No,16,152,4
+10,Olivia,Yes,No,16,166,2
+10,Sean,Yes,No,14,136,7
+11,Alex,Yes,No,17,160,6
+11,bewm2,Yes,No,10,180,2
+11,bheaton10,Yes,No,16,168,3
+11,Daniel Anselm,Yes,No,15,145,8
+11,Georgia MH,Yes,No,9,164,5
+11,James Spizer,Yes,No,22,136,9
+11,jonnyleslie89,Yes,No,14,166,4
+11,Olivia,Yes,No,18,184,1
+11,Sean,Yes,No,14,150,7
+12,Alex,Yes,No,19,179,6
+12,bewm2,Yes,No,17,197,2
+12,bheaton10,Yes,No,18,186,3
+12,Daniel Anselm,Yes,No,6,151,8
+12,Georgia MH,Yes,No,22,186,3
+12,James Spizer,Yes,No,7,143,9
+12,jonnyleslie89,Yes,No,15,181,5
+12,Olivia,Yes,No,15,199,1
+12,Sean,Yes,No,16,166,7
+13,Alex,Yes,No,21,200,5
+13,bewm2,Yes,No,14,211,2
+13,bheaton10,Yes,No,13,199,6
+13,Daniel Anselm,Yes,No,13,164,8
+13,Georgia MH,Yes,No,19,205,3
+13,James Spizer,Yes,No,9,152,9
+13,jonnyleslie89,Yes,No,20,201,4
+13,Olivia,Yes,No,13,212,1
+13,Sean,Yes,No,13,179,7
+14,Alex,Yes,No,14,214,6
+14,bewm2,Yes,No,11,222,2
+14,bheaton10,Yes,No,16,215,5
+14,Daniel Anselm,Yes,No,15,179,8
+14,Georgia MH,Yes,No,16,221,3
+14,James Spizer,Yes,No,16,168,9
+14,jonnyleslie89,Yes,No,17,218,4
+14,Olivia,Yes,No,11,223,1
+14,Sean,Yes,No,19,198,7
+15,Alex,Yes,No,20,234,4
+15,bewm2,Yes,No,15,237,1
+15,bheaton10,Yes,No,18,233,5
+15,Daniel Anselm,Yes,No,17,196,8
+15,Georgia MH,Yes,No,15,236,3
+15,James Spizer,Yes,No,14,182,9
+15,jonnyleslie89,Yes,No,10,228,6
+15,Olivia,Yes,No,14,237,1
+15,Sean,Yes,No,12,210,7
+16,Alex,Yes,No,11,245,5
+16,bewm2,Yes,No,20,257,1
+16,bheaton10,Yes,No,20,253,2
+16,Daniel Anselm,Yes,No,18,214,8
+16,Georgia MH,Yes,No,17,253,2
+16,James Spizer,Yes,No,14,196,9
+16,jonnyleslie89,Yes,No,13,241,6
+16,Olivia,Yes,No,14,251,4
+16,Sean,Yes,No,8,218,7
+17,Alex,Yes,No,12,257,5
+17,bewm2,Yes,No,18,275,1
+17,bheaton10,Yes,No,21,274,2
+17,Daniel Anselm,Yes,No,7,221,8
+17,Georgia MH,Yes,No,10,263,4
+17,James Spizer,Yes,No,19,215,9
+17,jonnyleslie89,Yes,No,14,255,6
+17,Olivia,Yes,No,15,266,3
+17,Sean,Yes,No,19,237,7
+18,Alex,Yes,No,19,276,3
+18,bewm2,Yes,No,11,286,1
+18,bheaton10,No,No,0,274,4
+18,Daniel Anselm,Yes,No,9,230,9
+18,Georgia MH,Yes,No,8,271,5
+18,James Spizer,Yes,No,17,232,8
+18,jonnyleslie89,Yes,No,15,270,6
+18,Olivia,Yes,No,15,281,2
+18,Sean,Yes,No,26,263,7
+19,Alex,Yes,No,14,290,3
+19,bewm2,Yes,No,8,294,1
+19,bheaton10,No,No,0,274,7
+19,Daniel Anselm,Yes,No,26,256,8
+19,Georgia MH,Yes,No,8,279,6
+19,James Spizer,Yes,No,19,251,9
+19,jonnyleslie89,Yes,No,15,285,4
+19,Olivia,Yes,No,13,294,1
+19,Sean,Yes,No,17,280,5
+20,Alex,Yes,No,19,309,2
+20,bewm2,Yes,No,20,314,1
+20,bheaton10,Yes,No,16,290,6
+20,Daniel Anselm,Yes,No,12,268,8
+20,Georgia MH,Yes,No,13,292,5
+20,James Spizer,Yes,No,4,255,9
+20,jonnyleslie89,Yes,No,16,301,3
+20,Olivia,Yes,Yes,0,294,4
+20,Sean,Yes,No,1,281,7
+21,Alex,Yes,No,10,319,2
+21,bewm2,Yes,No,14,328,1
+21,bheaton10,Yes,No,26,316,4
+21,Daniel Anselm,Yes,No,23,291,8
+21,Georgia MH,Yes,No,5,297,6
+21,James Spizer,Yes,No,18,273,9
+21,jonnyleslie89,Yes,No,18,319,2
+21,Olivia,Yes,No,5,299,5
+21,Sean,Yes,No,16,297,6
+22,Alex,Yes,No,20,339,2
+22,bewm2,Yes,No,22,350,1
+22,bheaton10,Yes,No,13,329,4
+22,Daniel Anselm,Yes,No,9,300,7
+22,Georgia MH,Yes,No,9,306,5
+22,James Spizer,Yes,No,18,291,9
+22,jonnyleslie89,Yes,No,20,339,2
+22,Olivia,No,No,0,299,8
+22,Sean,Yes,No,9,306,5
+23,Alex,Yes,No,25,364,2
+23,bewm2,Yes,No,16,366,1
+23,bheaton10,Yes,No,15,344,4
+23,Daniel Anselm,Yes,No,5,305,9
+23,Georgia MH,Yes,No,17,323,5
+23,James Spizer,Yes,No,16,307,8
+23,jonnyleslie89,Yes,No,14,353,3
+23,Olivia,Yes,No,14,313,7
+23,Sean,Yes,No,13,319,6
+24,Alex,Yes,No,7,371,3
+24,bewm2,Yes,No,11,377,1
+24,bheaton10,Yes,No,10,354,4
+24,Daniel Anselm,Yes,No,13,318,8
+24,Georgia MH,Yes,No,14,337,6
+24,James Spizer,Yes,No,9,316,9
+24,jonnyleslie89,Yes,No,21,374,2
+24,Olivia,Yes,No,25,338,5
+24,Sean,Yes,Yes,0,319,7
+25,Alex,Yes,No,24,395,2
+25,bewm2,Yes,No,22,399,1
+25,bheaton10,Yes,No,2,356,5
+25,Daniel Anselm,Yes,No,3,321,9
+25,Georgia MH,Yes,No,16,353,6
+25,James Spizer,Yes,No,21,337,7
+25,jonnyleslie89,Yes,No,18,392,3
+25,Olivia,Yes,No,26,364,4
+25,Sean,Yes,No,3,322,8
+26,Alex,Yes,No,12,407,3
+26,bewm2,Yes,No,21,420,1
+26,bheaton10,No,No,0,356,6
+26,Daniel Anselm,No,No,0,321,9
+26,Georgia MH,Yes,No,13,366,5
+26,James Spizer,Yes,No,14,351,7
+26,jonnyleslie89,Yes,No,16,408,2
+26,Olivia,Yes,No,15,379,4
+26,Sean,Yes,No,14,336,8
+27,Alex,Yes,No,19,426,2
+27,bewm2,Yes,No,15,435,1
+27,bheaton10,Yes,No,17,373,6
+27,Daniel Anselm,Yes,No,14,335,9
+27,Georgia MH,Yes,No,20,386,5
+27,James Spizer,Yes,No,14,365,7
+27,jonnyleslie89,Yes,No,13,421,3
+27,Olivia,Yes,No,15,394,4
+27,Sean,Yes,No,8,344,8
+28,Alex,Yes,No,16,442,2
+28,bewm2,Yes,No,16,451,1
+28,bheaton10,Yes,No,12,385,6
+28,Daniel Anselm,Yes,No,15,350,8
+28,Georgia MH,Yes,No,15,401,4
+28,James Spizer,Yes,No,13,378,7
+28,jonnyleslie89,Yes,No,15,436,3
+28,Olivia,Yes,No,3,397,5
+28,Sean,Yes,Yes,0,344,9
+29,Alex,Yes,No,18,460,2
+29,bewm2,Yes,No,15,466,1
+29,bheaton10,Yes,No,12,397,7
+29,Daniel Anselm,Yes,No,13,363,8
+29,Georgia MH,Yes,No,16,417,4
+29,James Spizer,Yes,No,23,401,6
+29,jonnyleslie89,Yes,No,17,453,3
+29,Olivia,Yes,No,17,414,5
+29,Sean,Yes,No,4,348,9
+30,Alex,Yes,No,17,477,2
+30,bewm2,Yes,No,17,483,1
+30,bheaton10,Yes,No,13,410,7
+30,Daniel Anselm,Yes,No,13,376,8
+30,Georgia MH,Yes,No,9,426,4
+30,James Spizer,Yes,No,15,416,6
+30,jonnyleslie89,Yes,No,17,470,3
+30,Olivia,Yes,No,9,423,5
+30,Sean,Yes,No,25,373,9
+31,Alex,Yes,No,10,487,3
+31,bewm2,Yes,No,12,495,1
+31,bheaton10,Yes,No,17,427,7
+31,Daniel Anselm,Yes,No,12,388,8
+31,Georgia MH,Yes,No,19,445,4
+31,James Spizer,Yes,No,15,431,6
+31,jonnyleslie89,Yes,No,20,490,2
+31,Olivia,Yes,No,15,438,5
+31,Sean,Yes,No,15,388,8
+32,Alex,Yes,No,12,499,3
+32,bewm2,Yes,No,21,516,1
+32,bheaton10,Yes,No,20,447,5
+32,Daniel Anselm,Yes,No,12,400,8
+32,Georgia MH,Yes,No,15,460,4
+32,James Spizer,Yes,No,7,438,7
+32,jonnyleslie89,Yes,No,18,508,2
+32,Olivia,Yes,No,4,442,6
+32,Sean,Yes,Yes,0,388,9
+33,Alex,Yes,No,15,514,3
+33,bewm2,Yes,No,18,534,1
+33,bheaton10,Yes,No,14,461,5
+33,Daniel Anselm,Yes,No,15,415,8
+33,Georgia MH,Yes,No,13,473,4
+33,James Spizer,Yes,No,11,449,7
+33,jonnyleslie89,Yes,No,12,520,2
+33,Olivia,Yes,No,19,461,5
+33,Sean,Yes,No,18,406,9
+34,Alex,Yes,No,12,526,3
+34,bewm2,Yes,No,16,550,1
+34,bheaton10,Yes,No,14,475,5
+34,Daniel Anselm,Yes,No,17,432,8
+34,Georgia MH,Yes,No,13,486,4
+34,James Spizer,Yes,No,19,468,6
+34,jonnyleslie89,Yes,No,13,533,2
+34,Olivia,No,No,0,461,7
+34,Sean,Yes,No,16,422,9
+35,Alex,Yes,No,11,537,3
+35,bewm2,Yes,No,24,574,1
+35,bheaton10,Yes,No,11,486,6
+35,Daniel Anselm,Yes,No,12,444,8
+35,Georgia MH,Yes,No,17,503,4
+35,James Spizer,Yes,No,19,487,5
+35,jonnyleslie89,Yes,No,14,547,2
+35,Olivia,Yes,No,11,472,7
+35,Sean,Yes,No,16,438,9
+36,Alex,Yes,No,14,551,3
+36,bewm2,Yes,No,18,592,1
+36,bheaton10,Yes,No,16,502,5
+36,Daniel Anselm,Yes,No,11,455,8
+36,Georgia MH,Yes,No,17,520,4
+36,James Spizer,Yes,No,6,493,7
+36,jonnyleslie89,Yes,No,14,561,2
+36,Olivia,Yes,No,24,496,6
+36,Sean,Yes,No,15,453,9
+37,Alex,Yes,No,19,570,3
+37,bewm2,Yes,No,18,610,1
+37,bheaton10,Yes,No,16,518,5
+37,Daniel Anselm,Yes,No,7,462,9
+37,Georgia MH,Yes,No,8,528,4
+37,James Spizer,Yes,No,20,513,6
+37,jonnyleslie89,Yes,No,20,581,2
+37,Olivia,Yes,No,12,508,7
+37,Sean,Yes,No,15,468,8
+38,Alex,Yes,No,19,589,3
+38,bewm2,Yes,No,16,626,1
+38,bheaton10,Yes,No,12,530,5
+38,Daniel Anselm,Yes,No,12,474,9
+38,Georgia MH,Yes,No,23,551,4
+38,James Spizer,Yes,No,13,526,6
+38,jonnyleslie89,Yes,No,11,592,2
+38,Olivia,Yes,No,15,523,7
+38,Sean,Yes,No,14,482,8
+39,Alex,Yes,No,13,602,2
+39,bewm2,Yes,No,8,634,1
+39,bheaton10,Yes,Yes,0,530,6
+39,Daniel Anselm,Yes,No,10,484,9
+39,Georgia MH,Yes,No,10,561,4
+39,James Spizer,Yes,No,12,538,5
+39,jonnyleslie89,Yes,No,10,602,2
+39,Olivia,Yes,Yes,0,523,7
+39,Sean,Yes,No,7,489,8
+40,Alex,Yes,No,12,614,3
+40,bewm2,Yes,No,17,651,1
+40,bheaton10,Yes,No,23,553,5
+40,Daniel Anselm,Yes,No,16,500,8
+40,Georgia MH,Yes,No,17,578,4
+40,James Spizer,Yes,No,8,546,6
+40,jonnyleslie89,Yes,No,18,620,2
+40,Olivia,Yes,No,13,536,7
+40,Sean,Yes,No,11,500,8
+41,Alex,Yes,No,16,630,3
+41,bewm2,Yes,No,13,664,1
+41,bheaton10,Yes,No,15,568,5
+41,Daniel Anselm,Yes,No,19,519,8
+41,Georgia MH,Yes,No,16,594,4
+41,James Spizer,Yes,No,10,556,6
+41,jonnyleslie89,Yes,No,15,635,2
+41,Olivia,Yes,No,16,552,7
+41,Sean,Yes,No,15,515,9
+42,Alex,Yes,No,15,645,3
+42,bewm2,Yes,No,7,671,1
+42,bheaton10,Yes,No,15,583,5
+42,Daniel Anselm,Yes,Yes,0,519,9
+42,Georgia MH,Yes,No,9,603,4
+42,James Spizer,Yes,Yes,0,556,6
+42,jonnyleslie89,Yes,No,11,646,2
+42,Olivia,Yes,Yes,0,552,7
+42,Sean,Yes,No,9,524,8
+43,Alex,Yes,No,16,661,3
+43,bewm2,Yes,No,17,688,1
+43,bheaton10,Yes,No,17,600,5
+43,Daniel Anselm,Yes,No,20,539,8
+43,Georgia MH,Yes,No,12,615,4
+43,James Spizer,Yes,No,15,571,6
+43,jonnyleslie89,Yes,No,17,663,2
+43,Olivia,No,No,0,552,7
+43,Sean,Yes,No,6,530,9
+44,Alex,Yes,No,12,673,3
+44,bewm2,Yes,No,17,705,1
+44,bheaton10,Yes,No,16,616,4
+44,Daniel Anselm,Yes,No,11,550,8
+44,Georgia MH,Yes,Yes,0,615,5
+44,James Spizer,Yes,No,7,578,6
+44,jonnyleslie89,Yes,No,15,678,2
+44,Olivia,No,No,0,552,7
+44,Sean,Yes,No,13,543,9
+45,Alex,Yes,No,10,683,3
+45,bewm2,Yes,No,15,720,1
+45,bheaton10,Yes,No,10,626,5
+45,Daniel Anselm,Yes,No,17,567,7
+45,Georgia MH,Yes,No,23,638,4
+45,James Spizer,Yes,No,11,589,6
+45,jonnyleslie89,Yes,No,9,687,2
+45,Olivia,Yes,No,14,566,8
+45,Sean,Yes,Yes,0,543,9
+46,Alex,Yes,No,10,693,3
+46,bewm2,Yes,No,19,739,1
+46,bheaton10,Yes,No,21,647,4
+46,Daniel Anselm,Yes,No,18,585,7
+46,Georgia MH,Yes,No,9,647,4
+46,James Spizer,Yes,No,10,599,6
+46,jonnyleslie89,Yes,No,15,702,2
+46,Olivia,Yes,No,11,577,8
+46,Sean,Yes,No,22,565,9
+47,Alex,Yes,No,12,705,3
+47,bewm2,Yes,No,17,756,1
+47,bheaton10,Yes,No,24,671,4
+47,Daniel Anselm,Yes,No,11,596,7
+47,Georgia MH,Yes,No,17,664,5
+47,James Spizer,Yes,No,16,615,6
+47,jonnyleslie89,Yes,No,14,716,2
+47,Olivia,No,No,0,577,8
+47,Sean,Yes,No,9,574,9
+48,Alex,Yes,No,17,722,3
+48,bewm2,Yes,No,16,772,1
+48,bheaton10,Yes,No,17,688,4
+48,Daniel Anselm,Yes,No,20,616,7
+48,Georgia MH,Yes,No,13,677,5
+48,James Spizer,Yes,No,5,620,6
+48,jonnyleslie89,Yes,No,16,732,2
+48,Olivia,Yes,No,18,595,8
+48,Sean,Yes,No,13,587,9
+49,Alex,Yes,No,19,741,3
+49,bewm2,Yes,No,11,783,1
+49,bheaton10,Yes,No,9,697,4
+49,Daniel Anselm,Yes,Yes,0,616,7
+49,Georgia MH,Yes,No,10,687,5
+49,James Spizer,No,No,0,620,6
+49,jonnyleslie89,Yes,No,20,752,2
+49,Olivia,Yes,No,6,601,8
+49,Sean,No,No,0,587,9
+50,Alex,Yes,No,8,749,3
+50,bewm2,Yes,No,19,802,1
+50,bheaton10,Yes,No,17,714,4
+50,Daniel Anselm,Yes,No,11,627,7
+50,Georgia MH,Yes,No,14,701,5
+50,James Spizer,Yes,No,13,633,6
+50,jonnyleslie89,Yes,No,14,766,2
+50,Olivia,Yes,No,13,614,8
+50,Sean,Yes,No,26,613,9

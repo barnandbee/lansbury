@@ -101,7 +101,9 @@ export function renderPlayers(model) {
         p.roundsVoted === p.roundsPlayed ? `points a round · voted every round` : `points a round, over the ${p.roundsVoted} rounds they also voted in`),
       stat('No-vote penalties', `${p.penalties.length}`, p.penalties.length ? `${plural(p.penaltyPointsLost, 'point')} wiped (rounds ${p.penalties.join(', ')})` : 'always voted'),
       stat('Comments received', num(p.commentsReceived), `and ${num(p.commentsGiven)} written`),
-      stat('Wipeouts', `${p.wipedOut.length}/${p.wipeoutRounds.length}`, wipeoutNote(p)),
+      // A finished season with no wipeout rounds has nothing to show here.
+      model.wipeouts.rounds.length || model.lastScoredRound < model.totalRounds
+        ? stat('Wipeouts', `${p.wipedOut.length}/${p.wipeoutRounds.length}`, wipeoutNote(p)) : null,
       stat('Voting style', p.style ? STYLE_TEXT[p.style.label] : '–', p.style ? `${one(p.style.songsPerRound)} songs a round` : '')));
 
     // Season strip
