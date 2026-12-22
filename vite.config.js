@@ -7,7 +7,7 @@ const DATA_DIR = resolve(import.meta.dirname, 'data');
 /**
  * The CSVs live in /data (not /public) so they're easy to find and replace.
  * This plugin serves them in dev and copies them into the build as-is, so the
- * site always reads whatever CSVs are in the repo at build time.
+ * site always reads whatever CSVs are in the repo at build time. Past seasons sit in folders.
  */
 function leagueData() {
   return {
@@ -15,7 +15,7 @@ function leagueData() {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = decodeURIComponent((req.url || '').split('?')[0]);
-        const m = url.match(/\/data\/([^/]+\.csv)$/);
+        const m = url.match(/\/data\/((?:[\w-]+\/)?[^/]+\.csv)$/);
         if (!m) return next();
         const file = resolve(DATA_DIR, m[1]);
         if (!file.startsWith(DATA_DIR) || !existsSync(file)) {
@@ -29,9 +29,9 @@ function leagueData() {
     },
     generateBundle() {
       if (!existsSync(DATA_DIR)) return;
-      for (const name of readdirSync(DATA_DIR)) {
+      for (const name of readdirSync(DATA_DIR, { recursive: true })) {
         if (extname(name) !== '.csv') continue;
-        this.emitFile({ type: 'asset', fileName: `data/${name}`, source: readFileSync(resolve(DATA_DIR, name)) });
+        this.emitFile({ type: 'asset', fileName: `data/${name.replaceAll('\\', '/')}`, source: readFileSync(resolve(DATA_DIR, name)) });
       }
     },
   };

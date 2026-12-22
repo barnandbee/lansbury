@@ -63,6 +63,10 @@ All files are in `data/`, UTF-8 with a header row.
 
 Scoring always uses the `Points` column in `submissions.csv`, which is already zero when the submitter didn't vote.
 
+### Past seasons
+
+`data/seasons.csv` lists the seasons (`Season,Folder`). The first row is the current one, whose files sit in `data/` itself. To add a past season, put its CSVs (same names and columns as above) in a folder such as `data/2025/` and add a row, `2025,2025`. Season tabs appear at the top of the page once there's more than one, and `?season=2025` links straight to a season. Players who are also in the current season keep their colour.
+
 ### Updating after round 50 (or for next year's league)
 
 1. Export the four CSVs from Music League again, with the same file names and columns.
@@ -116,7 +120,7 @@ The button in the nav cycles Auto (follows the device), Light, Dark and Acid Jaz
 ## Project layout
 
 ```
-data/                 CSVs (read at runtime, copied into the build)
+data/                 CSVs (read at runtime, copied into the build), with a folder per past season
 src/data/             parsing, model, validation, stats and awards: no DOM, tested in Node
 src/charts/           race chart
 src/sections/         one module per page section

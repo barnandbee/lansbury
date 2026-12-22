@@ -1,12 +1,15 @@
 // One colour per player, the same in every chart.
 //
 // 11 hue families, each with a light, a dark and an Acid Jazz step. Players get slots in
-// alphabetical order of username, so a player's colour never depends on the standings.
+// alphabetical order of username, so a player's colour never depends on the standings. In a past
+// season, anyone who also plays in the current one keeps that colour.
 // Override any player with a `Colour` column in data/players.csv.
 //
 // No 11-colour palette keeps every pair distinct for colour-blind readers, so colour is
 // never the only cue: every chart also names players directly (line-end labels, legends,
 // readouts) and supports tap-to-highlight.
+import { colourSlots } from '../data/seasons.js';
+
 export const PALETTE = [
   // Order checked with the dataviz palette validator: every adjacent pair clears the
   // colour-blind (ΔE ≥ 8) and normal-vision (ΔE ≥ 15) floors in every theme, and every
@@ -32,13 +35,14 @@ export function colourVar(model, player) {
 }
 
 /** Write the player colours as CSS custom properties so they follow the theme. */
-export function applyPlayerColours(model) {
+export function applyPlayerColours(model, currentPlayers) {
+  const slots = colourSlots(model.players, currentPlayers);
   const light = [];
   const dark = [];
   const acid = [];
   model.players.forEach((p, i) => {
     const custom = model.playerMeta.get(p)?.colour;
-    const slot = PALETTE[i] || OVERFLOW;
+    const slot = PALETTE[slots[i]] || OVERFLOW;
     const l = custom && HEX.test(custom) ? custom : slot.light;
     const d = custom && HEX.test(custom) ? custom : slot.dark;
     const a = custom && HEX.test(custom) ? custom : slot.acid;

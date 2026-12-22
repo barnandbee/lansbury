@@ -153,7 +153,8 @@ export function renderLair(model) {
       'Judged on the title, whatever the song is sung in. Mixed titles, names and places count as English.',
       lang.doubles.length ? ` The exception is ${joinAnd(lang.doubles)}, counted twice because the lyrics mix both.` : ''));
 
-  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard, languagesCard, renderScrabble(model)));
+  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard,
+    model.languages.length ? languagesCard : null, renderScrabble(model)));
   return { node };
 }
 

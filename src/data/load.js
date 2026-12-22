@@ -1,5 +1,7 @@
 // Browser-only: fetch the CSVs at runtime. Everything else in src/data is DOM-free.
 import { modelFromTexts } from './model.js';
+import { parseCsv, typeStandings } from './parse.js';
+import { readSeasons, pickSeason } from './seasons.js';
 
 const REQUIRED = ['rounds', 'submissions', 'votes', 'standings'];
 const OPTIONAL = { players: 'players', notes: 'round-notes', season: 'season', commentary: 'round-commentary', wipeouts: 'wipeouts', languages: 'languages' };
@@ -16,7 +18,26 @@ async function fetchText(url, optional) {
   return text;
 }
 
-export async function loadModel(base = `${import.meta.env.BASE_URL}data/`) {
+const DATA = `${import.meta.env.BASE_URL}data/`;
+
+/**
+ * Load the season named in the address (or the current one), along with the list of seasons and,
+ * for a past season, who plays in the current one, so that returning players keep their colour.
+ */
+export async function loadSeason(search = location.search) {
+  const seasons = readSeasons(await fetchText(`${DATA}seasons.csv`, true).catch(() => ''));
+  const season = pickSeason(seasons, search);
+  const past = seasons.length > 0 && season !== seasons[0];
+  const [model, current] = await Promise.all([
+    loadModel(`${DATA}${season.path}`),
+    past ? fetchText(`${DATA}${seasons[0].path}standings.csv`, true).catch(() => '') : '',
+  ]);
+  const names = past ? typeStandings(parseCsv(current)).map((s) => s.player) : model.players;
+  const currentPlayers = [...new Set(names)].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base' }));
+  return { model, seasons, season, past, currentPlayers };
+}
+
+export async function loadModel(base = DATA) {
   const entries = await Promise.all([
     ...REQUIRED.map(async (name) => [name, await fetchText(`${base}${name}.csv`, false)]),
     ...Object.entries(OPTIONAL).map(async ([key, file]) => [key, await fetchText(`${base}${file}.csv`, true).catch(() => '')]),

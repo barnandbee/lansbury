@@ -1,16 +1,17 @@
 // Prints a compact fact sheet for each round, used to write data/round-commentary.csv.
-// Usage: node scripts/round-facts.mjs [from] [to]
+// Usage: node scripts/round-facts.mjs [from] [to] [--season=2025]
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { modelFromTexts } from '../src/data/model.js';
 
-const dir = fileURLToPath(new URL('../data/', import.meta.url));
+const season = process.argv.find((a) => a.startsWith('--season='))?.slice(9);
+const dir = fileURLToPath(new URL(season ? `../data/${season}/` : '../data/', import.meta.url));
 const read = (f) => (existsSync(dir + f) ? readFileSync(dir + f, 'utf8') : '');
 const model = modelFromTexts({
   rounds: read('rounds.csv'), submissions: read('submissions.csv'), votes: read('votes.csv'),
   standings: read('standings.csv'), players: read('players.csv'), notes: read('round-notes.csv'),
 });
-const [from = 1, to = model.lastScoredRound] = process.argv.slice(2).map(Number);
+const [from = 1, to = model.lastScoredRound] = process.argv.slice(2).filter((a) => !a.startsWith('--')).map(Number);
 const name = (p) => model.displayName(p);
 const clip = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 

@@ -13,7 +13,7 @@ import '@fontsource/sansita/700-italic.css';
 import './styles.css';
 import './theme/acid-jazz.css';
 
-import { loadModel } from './data/load.js';
+import { loadSeason } from './data/load.js';
 import { checkConsistency } from './data/validate.js';
 import { summary } from './data/stats.js';
 import { applyPlayerColours } from './theme/colours.js';
@@ -34,8 +34,10 @@ initThemeToggle(document.getElementById('theme-toggle'));
 async function start() {
   const main = document.getElementById('main');
   let model;
+  let edition;
   try {
-    model = await loadModel();
+    edition = await loadSeason();
+    model = edition.model;
   } catch (err) {
     clear(main).append(el('div', { class: 'error', role: 'alert' },
       el('h2', { class: 'section__title' }, 'Stop the presses'),
@@ -44,9 +46,10 @@ async function start() {
     return;
   }
 
-  applyPlayerColours(model);
+  applyPlayerColours(model, edition.currentPlayers);
   const s = summary(model);
-  const year = model.rounds[0]?.date?.getUTCFullYear?.() || new Date().getFullYear();
+  const year = Number(edition.season.season) || model.rounds[0]?.date?.getUTCFullYear?.() || new Date().getFullYear();
+  setUpMasthead(edition, model, year);
   document.getElementById('dateline').textContent = [
     `Lansbury League ${roman(year)}`,
     s.lastScoredRound ? `Standings after round ${s.lastScoredRound} of ${s.totalRounds}` : 'Season about to begin',
@@ -83,6 +86,22 @@ async function start() {
 
   setupRouting(sections);
   setupNavHighlight();
+}
+
+/** Season tabs (once there's more than one), and the parts of the page shell that change with the season. */
+function setUpMasthead({ seasons, season, past }, model, year) {
+  document.title = `The Lansbury Gazette · Lansbury League ${roman(year)}`;
+  const first = model.rounds.find((r) => r.date)?.date;
+  if (past) document.getElementById('est').textContent = first ? `From the archives: ${first.getUTCFullYear()}` : 'From the archives';
+  for (const a of document.querySelectorAll('.colophon a[href^="data/"]')) {
+    a.setAttribute('href', a.getAttribute('href').replace('data/', `data/${season.path}`));
+  }
+  if (seasons.length < 2) return;
+  const tabs = document.getElementById('seasons');
+  tabs.hidden = false;
+  clear(tabs.querySelector('ul')).append(...seasons.map((s, i) => el('li', null,
+    el('a', { href: i ? `?season=${encodeURIComponent(s.season)}` : './', 'aria-current': s === season ? 'page' : null },
+      s.season, i ? null : el('span', { class: 'seasons__now' }, ' this year')))));
 }
 
 function parseHash() {
