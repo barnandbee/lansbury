@@ -271,24 +271,32 @@ export function pointsPerVote(model, limit = 5) {
   return rows.filter((r) => r.place <= limit).map((r, _, top) => ({ ...r, tied: top.some((o) => o !== r && o.place === r.place) }));
 }
 
-export const NO_LANGUAGE = 'No known language';
+export const INVENTED = 'Invented, meaningless phonetic syllables';
 const SYMBOLS = 'Wingdings';
 
 /**
  * Languages covered by the song titles. languages.csv tags the titles that aren't English.
+ * A title tagged twice counts under both languages.
  * Titles that are only digits belong to no language, and titles with no letters or digits are Wingdings.
  */
 export function titleLanguages(model) {
   const key = (track, artist) => `${track}|${artist}`.toLowerCase();
-  const tags = new Map(model.languages.filter((l) => l.track).map((l) => [key(l.track, l.artist), l.language]));
+  const tags = new Map();
+  for (const l of model.languages) {
+    if (l.track) tags.set(key(l.track, l.artist), [...(tags.get(key(l.track, l.artist)) || []), l.language]);
+  }
   const found = new Map();
   const add = (language, title) => found.set(language, [...(found.get(language) || []), title]);
   const numbers = [];
+  const doubles = [];
   let english = 0;
   for (const s of model.submissions) {
     const title = cleanTitle(s.track);
-    const language = tags.get(key(s.track, s.artist));
-    if (language) add(language, title);
+    const tagged = tags.get(key(s.track, s.artist));
+    if (tagged) {
+      for (const language of tagged) add(language, title);
+      if (tagged.length > 1) doubles.push(title);
+    }
     else if (/\p{L}/u.test(title)) english += 1;
     else if (/\p{Nd}/u.test(title)) numbers.push(title);
     else add(SYMBOLS, title);
@@ -296,7 +304,7 @@ export function titleLanguages(model) {
   // A row with no track stands for one title, until a real one turns up in that language.
   for (const l of model.languages) if (!l.track && !found.has(l.language)) found.set(l.language, [null]);
   const others = [...found].map(([language, titles]) => ({ language, count: titles.length, titles: titles.filter(Boolean) }))
-    .sort((a, b) => (a.language === NO_LANGUAGE) - (b.language === NO_LANGUAGE)
+    .sort((a, b) => (a.language === INVENTED) - (b.language === INVENTED)
       || b.count - a.count || a.language.localeCompare(b.language));
-  return { english, others, numbers, languages: (english ? 1 : 0) + others.filter((d) => d.language !== NO_LANGUAGE).length };
+  return { english, others, numbers, doubles, languages: (english ? 1 : 0) + others.filter((d) => d.language !== INVENTED).length };
 }

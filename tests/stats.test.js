@@ -9,7 +9,7 @@ import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
 import { CHARACTERS } from '../src/data/lansbury.js';
 import { SPRITES, PIXELS } from '../src/data/sprites.js';
 import { parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
-import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages } from '../src/data/trivia.js';
+import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages, INVENTED } from '../src/data/trivia.js';
 
 const model = loadRealModel();
 
@@ -347,8 +347,11 @@ describe('languages covered', () => {
   it('accounts for every title', () => {
     const l = titleLanguages(m);
     const listed = l.others.reduce((a, d) => a + d.titles.length, 0);
-    expect(l.english + listed + l.numbers.length).toBe(m.submissions.length);
+    expect(l.english + listed + l.numbers.length - l.doubles.length).toBe(m.submissions.length);
     expect(l.others[0]).toMatchObject({ language: 'Spanish', count: 6 });
+    expect(l.doubles).toEqual(['Hoppípolla']);
+    expect(l.others.find((d) => d.language === 'Icelandic').count).toBe(1);
+    expect(l.others[l.others.length - 1]).toMatchObject({ language: INVENTED, count: 3 });
     expect(l.others.find((d) => d.language === 'Olde English').titles).toEqual(['Greensleeves']);
     expect(l.others.find((d) => d.language === 'Wingdings').count).toBe(1);
   });

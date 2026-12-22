@@ -149,7 +149,8 @@ export function renderLair(model) {
       el('span', { class: 'tally__detail' }, d.titles.join(' · ')),
       el('span', { class: 'tally__figure' }, num(d.count), el('span', { class: 'visually-hidden' }, d.count === 1 ? ' title' : ' titles'))))),
     el('p', { class: 'lair-foot' },
-      'Judged on the title alone, whatever the song is sung in. Mixed titles, names and places count as English.',
+      'Judged on the title, whatever the song is sung in. Mixed titles, names and places count as English.',
+      lang.doubles.length ? ` The exception is ${joinAnd(lang.doubles)}, counted twice because the lyrics mix both.` : '',
       lang.numbers.length ? ` ${lang.numbers.length === 1 ? 'One title is' : `${num(lang.numbers.length)} titles are`} only a number (${joinAnd(lang.numbers)}), so ${lang.numbers.length === 1 ? 'it counts' : 'they count'} for nobody.` : ''));
 
   body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard, languagesCard));
