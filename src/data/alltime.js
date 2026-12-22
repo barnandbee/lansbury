@@ -181,6 +181,28 @@ export function repeatSongs(at) {
     .sort((a, b) => b.entries.length - a.entries.length || sum(b.entries, (e) => e.share) - sum(a.entries, (e) => e.share));
 }
 
+/**
+ * Repeat songs whose luck turned: `comebacks` finished last and then won on a later entry, `falls` won and
+ * then finished last. Each is { ...song, from, to }. `nearly` is the best later finish by a song that had
+ * been last, for when nothing has gone all the way.
+ */
+export function turnarounds(at) {
+  const songs = repeatSongs(at);
+  const turn = (before, after) => songs.flatMap((g) => {
+    const i = g.entries.findIndex(before);
+    const to = i < 0 ? null : g.entries.slice(i + 1).find(after);
+    return to ? [{ ...g, from: g.entries.slice(0, g.entries.indexOf(to)).filter(before).pop(), to }] : [];
+  });
+  const isLast = (e) => e.last;
+  const won = (e) => e.rank === 1;
+  const later = songs.flatMap((g) => {
+    const i = g.entries.findIndex(isLast);
+    return i < 0 ? [] : g.entries.slice(i + 1).filter((e) => !e.last).map((to) => ({ ...g, from: g.entries[i], to }));
+  });
+  const best = Math.min(...later.map((d) => d.to.rank));
+  return { comebacks: turn(isLast, won), falls: turn(won, isLast), nearly: later.filter((d) => d.to.rank === best) };
+}
+
 /** Artists entered most often, with ties at the cut-off counted rather than listed. */
 export function topArtists(at, limit = 10) {
   const groups = new Map();
@@ -188,11 +210,17 @@ export function topArtists(at, limit = 10) {
   const all = [...groups.values()].map((g) => {
     const by = new Map();
     for (const e of g) by.set(e.submitter, (by.get(e.submitter) || 0) + 1);
-    return { artist: g[0].artist, count: g.length, wins: g.filter((e) => e.rank === 1).length, best: [...g].sort((a, b) => a.rank - b.rank || b.share - a.share)[0], fans: [...by].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])) };
+    return { artist: g[0].artist, count: g.length, wins: g.filter((e) => e.rank === 1).length, won: g.filter((e) => e.rank === 1), best: [...g].sort((a, b) => a.rank - b.rank || b.share - a.share)[0], fans: [...by].sort((a, b) => b[1] - a[1] || byName(a[0], b[0])) };
   }).sort((a, b) => b.count - a.count || b.wins - a.wins || byName(a.artist, b.artist));
   const top = all.slice(0, limit);
   const winless = all.filter((a) => !a.wins);
-  return { total: all.length, top, winless, alsoTied: all.slice(limit).filter((a) => a.count === top[top.length - 1]?.count).length };
+  // Most wins, then the fewest entries needed to get them. Artists level on both share a place.
+  const ahead = (a, b) => b.wins - a.wins || a.count - b.count;
+  const placed = all.filter((a) => a.wins).map((a, _, list) => ({ ...a, place: 1 + list.filter((o) => ahead(o, a) < 0).length }))
+    .sort((a, b) => ahead(a, b) || byName(a.artist, b.artist));
+  const winners = placed.filter((a) => a.place <= 5);
+  const winnersTied = placed.filter((a) => a.place > 5 && a.wins === winners[winners.length - 1].wins).length;
+  return { total: all.length, top, winless, winners, winnersTied, alsoTied: all.slice(limit).filter((a) => a.count === top[top.length - 1]?.count).length };
 }
 
 /** Every wipeout round, newest first, with the songs that were wiped out, and how often it's happened to each player. */
@@ -203,7 +231,14 @@ export function wipeouts(at) {
   const players = at.players.map((player) => ({
     player, played: rounds.filter((r) => r.played.includes(player)).length, out: rounds.filter((r) => r.out.some((e) => e.submitter === player)).length,
   })).filter((d) => d.played);
-  return { rounds, players };
+  // Votes with points in them that went to a song that had been wiped out.
+  const illicit = rounds.flatMap((r) => {
+    const { model } = at.editions.find((e) => e.season === r.season);
+    const out = new Set(r.out.map((e) => e.submitter));
+    return model.votes.filter((v) => v.round === r.round && out.has(v.submitter) && v.points > 0)
+      .map((v) => ({ season: r.season, round: r.round, voter: v.voter, player: v.submitter, points: v.points }));
+  });
+  return { rounds, players, illicit };
 }
 
 /** Longest unbroken run of league rounds where test(entry) holds, per player, best first. A round they sat out ends the run. */

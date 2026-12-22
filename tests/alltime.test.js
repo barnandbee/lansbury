@@ -4,7 +4,7 @@ import { modelFromTexts } from '../src/data/model.js';
 import { readSeasons } from '../src/data/seasons.js';
 import { computeAwards, deadHeats, deadHeatWins, heroesToZero, kissesOfDeath, zeroesToHero } from '../src/data/awards.js';
 import {
-  buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, records, matchKey, lifetimeAwards, lineUps, topArtists, wipeouts, closestRivalries, RIVAL_ROUNDS,
+  buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, turnarounds, records, matchKey, lifetimeAwards, lineUps, topArtists, wipeouts, closestRivalries, RIVAL_ROUNDS,
 } from '../src/data/alltime.js';
 
 /**
@@ -71,6 +71,22 @@ describe('all-time figures, on a made-up league', () => {
   it('spots repeats, and runs that carry over the new year', () => {
     expect(repeatSongs(at).map((g) => [g.track, g.entries.length, g.loyal])).toEqual([['One', 2, 'Ann']]);
     expect(records(at).winning[0]).toMatchObject({ player: 'Ann', length: 3, from: { season: '2001' }, to: { season: '2002' } });
+  });
+});
+
+describe('comebacks', () => {
+  const at = (...rounds) => buildAllTime([{ season: '2001', model: season(rounds) }]);
+  const win = [['Ann', 'One', 5], ['Bob', 'Two', 3], ['Cat', 'Three', 1]];
+  const swap = [['Ann', 'Three', 5], ['Bob', 'Four', 3], ['Cat', 'One', 1]];
+  it('spots last-then-first and first-then-last, in that order only', () => {
+    const { comebacks, falls } = turnarounds(at(win, swap));
+    expect(comebacks.map((d) => [d.track, d.from.round, d.to.round])).toEqual([['Three', 1, 2]]);
+    expect(falls.map((d) => [d.track, d.from.round, d.to.round])).toEqual([['One', 1, 2]]);
+  });
+  it('names the nearest miss when nothing has come all the way back', () => {
+    const { comebacks, nearly } = turnarounds(at(win, [['Ann', 'Five', 5], ['Bob', 'Three', 3], ['Cat', 'Six', 1]]));
+    expect(comebacks).toEqual([]);
+    expect(nearly.map((d) => [d.track, d.to.rank])).toEqual([['Three', 2]]);
   });
 });
 
@@ -164,16 +180,27 @@ describe('all-time figures, on the real seasons', () => {
   });
 
   it('marks every song named in wipeouts.csv, and only those', () => {
-    const { rounds, players } = wipeouts(at);
+    const { rounds, players, illicit } = wipeouts(at);
     const named = editions.flatMap(({ season, model }) => [...model.wipeouts.players].map((k) => `${season}|${k}`)).sort();
     expect(rounds.flatMap((r) => r.out.map((e) => `${r.season}|${r.round}|${e.submitter}`)).sort()).toEqual(named);
     expect(players.reduce((t, d) => t + d.out, 0)).toBe(named.length);
+    const points = rounds.flatMap((r) => r.out).reduce((t, e) => t + e.points, 0);
+    expect(illicit.reduce((t, v) => t + v.points, 0)).toBe(points);
   });
 
   it('lists winless artists by number of entries', () => {
     const { winless } = topArtists(at);
     for (const a of winless.slice(0, 5)) expect(at.entries.some((e) => matchKey(e.artist) === matchKey(a.artist) && e.rank === 1)).toBe(false);
     expect(winless[0].count).toBeGreaterThanOrEqual(winless[1].count);
+  });
+
+  it('ranks artists by wins, then by fewest entries', () => {
+    const { winners } = topArtists(at);
+    expect(winners.length).toBeGreaterThanOrEqual(5);
+    winners.forEach((a, i) => {
+      expect(a.won).toHaveLength(a.wins);
+      if (i) expect(winners[i - 1].wins > a.wins || (winners[i - 1].wins === a.wins && winners[i - 1].count <= a.count)).toBe(true);
+    });
   });
 
   it('gives everyone an archetype for each season they played', () => {

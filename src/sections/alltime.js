@@ -3,7 +3,7 @@ import { el, svg, clear, onResize } from '../util/dom.js';
 import { num, one, plural, ordinal, pct } from '../util/format.js';
 import {
   buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, topArtists, records,
-  lifetimeAwards, lineUps, mergedTitles, MIN_SONGS, RIVAL_ROUNDS, closestRivalries, wipeouts,
+  lifetimeAwards, lineUps, mergedTitles, MIN_SONGS, RIVAL_ROUNDS, closestRivalries, wipeouts, turnarounds,
 } from '../data/alltime.js';
 import { seasonHref } from '../data/seasons.js';
 import { applyPlayerColours, colourVar } from '../theme/colours.js';
@@ -370,12 +370,19 @@ function renderLifetime({ at, seasonLink, roundLink }) {
 
 /** Every wipeout round, and everybody who has been caught by one. */
 function wipeoutHall(at, roundLink) {
-  const { rounds, players } = wipeouts(at);
+  const { rounds, players, illicit } = wipeouts(at);
+  const culprits = [...new Set(illicit.map((v) => v.voter))].map((voter) => ({ voter, votes: illicit.filter((v) => v.voter === voter).length }))
+    .sort((a, b) => b.votes - a.votes);
   if (!rounds.length) return null;
   const caught = players.filter((d) => d.out);
   return el('section', { class: 'hall', 'aria-labelledby': 'hall-title' },
     el('h3', { class: 'lineup__title', id: 'hall-title' }, '🌊 The Wipeout Hall of Fame'),
-    el('p', { class: 'award__def' }, 'Rounds where one wrong choice was meant to cost you everything. The songs below broke the rule.'),
+    el('div', { class: 'hall__intro' },
+      el('p', { class: 'award__def' }, 'Rounds where one wrong choice was meant to cost you everything. The songs below broke the rule.'),
+      illicit.length ? el('div', { class: 'hall__circle' },
+        el('p', { class: 'hall__disc' }, el('strong', null, num(illicit.length)), ' ',
+          el('span', null, `illicit ${illicit.length === 1 ? 'vote' : 'votes'} to wiped-out songs`)),
+        el('p', { class: 'hall__culprits' }, `Worth ${plural(illicit.reduce((t, v) => t + v.points, 0), 'point')}. Cast by ${joinAnd(culprits.map((c) => `${at.displayName(c.voter)} (${c.votes})`))}.`)) : null),
     el('div', { class: 'lair' },
       el('div', { class: 'lair-card' }, el('h4', null, 'Wipeout rounds'),
         el('ul', { class: 'repeats' }, rounds.map((r) => el('li', null,
@@ -401,25 +408,46 @@ function renderRepeats({ at, roundLink }) {
     standfirst: 'Songs that have come back for another go, and the artists the league can’t leave alone.',
   });
   const groups = repeatSongs(at);
-  const item = (g) => el('li', null,
+  const item = (g, markLast = false) => el('li', null,
     el('p', null, el('strong', null, g.track), ' — ', g.artist, ' ', spotifyLink(g.spotifyLink)),
-    el('p', { class: 'meta' }, g.entries.map((e, i) => [i ? ' · ' : '', roundLink(e, `${e.season} R${e.round}`), ` ${at.displayName(e.submitter)}, ${ordinal(e.rank)}`]),
+    el('p', { class: 'meta' }, g.entries.map((e, i) => [i ? ' · ' : '', roundLink(e, `${e.season} R${e.round}`), ` ${at.displayName(e.submitter)}, ${ordinal(e.rank)}${markLast && e.last ? ' (last)' : ''}`]),
       g.loyal ? el('em', null, ` · All ${at.displayName(g.loyal)}.`) : null));
   const often = groups.filter((g) => g.entries.length > 2);
   const twice = groups.filter((g) => g.entries.length === 2);
 
   const songsCard = el('div', { class: 'lair-card' },
     el('h3', null, 'Three times or more'),
-    often.length ? el('ul', { class: 'repeats' }, often.map(item)) : el('p', { class: 'muted' }, 'No song has been in three times yet.'),
+    often.length ? el('ul', { class: 'repeats' }, often.map((g) => item(g))) : el('p', { class: 'muted' }, 'No song has been in three times yet.'),
     twice.length
-      ? el('details', { class: 'award__extra' }, el('summary', null, `Show the ${plural(twice.length, 'song')} entered twice`), el('ul', { class: 'repeats' }, twice.map(item)))
+      ? el('details', { class: 'award__extra' }, el('summary', null, `Show the ${plural(twice.length, 'song')} entered twice`), el('ul', { class: 'repeats' }, twice.map((g) => item(g))))
       : null,
     el('p', { class: 'lair-foot' }, 'Different versions of a song by the same artist count together.'));
+
+  const { comebacks, falls, nearly } = turnarounds(at);
+  const turnCard = el('div', { class: 'lair-card' },
+    el('h3', null, 'The Comeback'),
+    el('p', { class: 'lair-sub' }, 'Finished last, came back for another go, and won the round.'),
+    comebacks.length ? el('ul', { class: 'repeats' }, comebacks.map((g) => item(g, true))) : [
+      el('p', null, `No song has managed it yet.${nearly.length ? ` The closest went from last to ${ordinal(nearly[0].to.rank)}:` : ''}`),
+      nearly.length ? el('ul', { class: 'repeats' }, nearly.map((g) => item(g, true))) : null],
+    el('h3', { class: 'lair-second' }, 'Don’t Call It a Comeback'),
+    el('p', { class: 'lair-sub' }, 'Won a round, came back for another go, and finished last.'),
+    falls.length ? el('ul', { class: 'repeats' }, falls.map((g) => item(g, true))) : el('p', null, 'No song has fallen that far yet.'));
 
   const artists = topArtists(at);
   const WINLESS = 5;
   const winless = artists.winless.slice(0, WINLESS);
   const level = artists.winless.slice(WINLESS).filter((a) => a.count === winless[winless.length - 1].count);
+  const winsCard = el('div', { class: 'lair-card' },
+    el('h3', null, 'Always the Bride'),
+    el('p', { class: 'lair-sub' }, 'Artists with the most round wins. Level on wins, the fewest entries goes higher.'),
+    el('ol', { class: 'tally' }, artists.winners.map((a) => el('li', null,
+      el('span', { class: 'word-list__rank' }, `${a.place}${artists.winners.some((o) => o !== a && o.place === a.place) ? '=' : ''}`),
+      el('div', { class: 'tally__main' }, el('strong', null, a.artist),
+        el('div', { class: 'tally__detail' }, `from ${plural(a.count, 'entry', 'entries')}: `,
+          a.won.map((e, i) => [i ? ', ' : '', e.track, ' (', roundLink(e, `${e.season} R${e.round}`), ')']))),
+      el('span', { class: 'tally__figure' }, num(a.wins), el('span', { class: 'visually-hidden' }, a.wins === 1 ? ' win' : ' wins'))))),
+    artists.winnersTied ? el('p', { class: 'lair-foot' }, `${plural(artists.winnersTied, 'more artist')} also ${artists.winnersTied === 1 ? 'has' : 'have'} ${plural(artists.winners[artists.winners.length - 1].wins, 'win')}, from more entries.`) : null);
   const artistsCard = el('div', { class: 'lair-card' },
     el('h3', null, 'Most-entered artists'),
     el('ol', { class: 'tally' }, artists.top.map((a, i) => el('li', null,
@@ -439,7 +467,7 @@ function renderRepeats({ at, roundLink }) {
       el('span', { class: 'tally__figure' }, num(a.count), el('span', { class: 'visually-hidden' }, ' entries'))))) : null,
     level.length ? el('p', { class: 'lair-foot' }, `Also on ${winless[winless.length - 1].count}: ${joinAnd(level.map((a) => a.artist))}.`) : null);
 
-  body.append(el('div', { class: 'lair' }, songsCard, artistsCard));
+  body.append(el('div', { class: 'lair' }, songsCard, artistsCard, turnCard, winsCard));
   return { node };
 }
 

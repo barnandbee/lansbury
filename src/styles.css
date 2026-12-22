@@ -802,6 +802,16 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .lair-second { margin-top: 26px; }
 .hall { margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--ink); }
 .hall .lair { margin-top: 12px; }
+.hall__intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 32px; }
+.hall__intro > .award__def { flex: 1 1 260px; }
+.hall__circle { display: flex; align-items: center; gap: 16px; }
+.hall__disc {
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 148px; height: 148px; margin: 0; padding: 0 18px 8px; border-radius: 50%; background: var(--ink); color: var(--paper); text-align: center;
+}
+.hall__disc strong { font-family: var(--display); font-weight: 900; font-size: 3.4rem; line-height: 1; font-variant-numeric: lining-nums; margin-bottom: 4px; }
+.hall__disc span { font-family: var(--sans); font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+.hall__culprits { margin: 0; max-width: 11em; font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
 .hall h4 { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin: 0 0 4px; text-transform: none; letter-spacing: normal; color: var(--ink); }
 .hall .hall__song { font-size: 15px; margin: 6px 0 0; }
 .legend-heated { width: 16px; height: 16px; border-radius: 3px; background: var(--heated); margin-left: 12px; }
