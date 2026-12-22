@@ -2,7 +2,7 @@
 import { el, svg } from '../util/dom.js';
 import { computeAwards } from '../data/awards.js';
 import { archetypes } from '../data/archetypes.js';
-import { sectionShell, playerTag, spotifyLink, synchronicity, sprite, badge } from './common.js';
+import { sectionShell, playerTag, spotifyLink, synchronicity, sprite, badge, roundHref, roundName } from './common.js';
 import { colourVar } from '../theme/colours.js';
 
 export function renderAwards(model) {
@@ -18,6 +18,13 @@ export function renderAwards(model) {
     return { node };
   }
 
+  body.append(awardGrid(model, awards));
+  body.append(lineUp(model));
+  return { node };
+}
+
+/** The cards themselves, for a season or for the all-time page. */
+export function awardGrid(model, awards) {
   const grid = el('div', { class: 'awards' });
   for (const a of awards) {
     const card = el('article', { class: 'award', 'aria-labelledby': `award-${a.key}` },
@@ -42,11 +49,20 @@ export function renderAwards(model) {
           a.extra.map((e) => entry(model, e))));
       }
     }
+    if (a.note) card.append(awardNote(model, a.note));
     grid.append(card);
   }
-  body.append(grid);
-  body.append(lineUp(model));
-  return { node };
+  return grid;
+}
+
+/** A small award that belongs on another one's card, such as the Pressure Cooker under Photo Finish. */
+function awardNote(model, note) {
+  return el('div', { class: 'award__note' },
+    badge(note.key),
+    el('div', null,
+      el('h4', null, note.title),
+      el('p', { class: 'award__def' }, note.definition),
+      note.entries.map((e) => entry(model, e))));
 }
 
 /** Every player's archetype, in alphabetical order. Sits under the awards grid, full width. */
@@ -82,7 +98,7 @@ function entry(model, e) {
   const song = e.song
     ? el('p', { class: 'award__detail', style: 'color:var(--ink)' },
       el('strong', null, e.song.track), ' — ', e.song.artist, ' ', spotifyLink(e.song.spotifyLink),
-      el('br'), el('a', { href: `#rounds/${e.song.round}`, class: 'muted', style: 'font-size:13px' }, `Round ${e.song.round}: ${e.song.theme}`))
+      el('br'), el('a', { href: roundHref(model, e.song), class: 'muted', style: 'font-size:13px' }, `${roundName(model, e.song)}: ${e.song.theme}`))
     : null;
   const artist = e.artist ? el('p', { class: 'award__who' }, e.artist) : null;
   const songs = e.showSongs && e.songs?.length
@@ -90,9 +106,9 @@ function entry(model, e) {
       el('strong', null, sg.track), ' — ', sg.artist, ' ', spotifyLink(sg.spotifyLink),
       el('span', { class: 'meta' },
         `by ${model.displayName(sg.submitter)} · `,
-        el('a', { href: `#rounds/${sg.round}` }, `Round ${sg.round}: ${sg.theme}`)))))
+        el('a', { href: roundHref(model, sg) }, `${roundName(model, sg)}: ${sg.theme}`)))))
     : null;
-  const round = !e.song && e.round ? el('p', { class: 'award__detail' }, el('a', { href: `#rounds/${e.round}` }, `Round ${e.round}: ${e.theme}`)) : null;
+  const round = !e.song && e.round ? el('p', { class: 'award__detail' }, el('a', { href: roundHref(model, e) }, `${roundName(model, e)}: ${e.theme}`)) : null;
   return el('div', { class: 'award__entry' },
     el('p', { class: 'award__figure' }, e.figure),
     artist, who, song, round,
@@ -135,7 +151,7 @@ function absenceStrips(model, a) {
 
 /** A full ring per ever-present player: every round accounted for. */
 function attendanceRings(model, a) {
-  const { total, rows } = a.attendance;
+  const { total, rows, note } = a.attendance;
   const R = 26;
   const list = el('ul', { class: 'attendance' }, rows.map((d) => el('li', null,
     svg('svg', { viewBox: '0 0 64 64', class: 'attendance__ring', style: `color:${colourVar(model, d.player)}`, 'aria-hidden': 'true' },
@@ -146,7 +162,7 @@ function attendanceRings(model, a) {
     el('span', { class: 'attendance__who' }, playerTag(model, d.player)),
     el('span', { class: 'attendance__note' }, d.note))));
   return el('div', null, list,
-    el('p', { class: 'attendance__key' }, `Every ring is ${total} rounds out of ${total}${rows.some((d) => d.rounds < total) ? ', or every round since joining' : ''}. A shaded centre means they never missed a vote either.`));
+    el('p', { class: 'attendance__key' }, note || `Every ring is ${total} rounds out of ${total}${rows.some((d) => d.rounds < total) ? ', or every round since joining' : ''}. A shaded centre means they never missed a vote either.`));
 }
 
 const PLACE = ['1st', '2nd', '3rd'];
@@ -165,7 +181,7 @@ function podium(model, a) {
           ? el('p', { class: 'podium__song' }, el('strong', null, e.song.track), ' ', spotifyLink(e.song.spotifyLink))
           : null,
         e.player ? el('p', { class: 'podium__who' }, playerTag(model, e.player)) : null,
-        e.song ? el('p', { class: 'podium__meta' }, el('a', { href: `#rounds/${e.song.round}` }, `Round ${e.song.round}`)) : null))),
+        e.song ? el('p', { class: 'podium__meta' }, el('a', { href: roundHref(model, e.song) }, roundName(model, e.song))) : null))),
       el('p', { class: 'podium__figure' }, step.entries[0].figure),
       el('div', { class: 'podium__block', 'aria-hidden': 'true' }, `${joint ? '=' : ''}${a.medals ? MEDAL[step.place - 1] : step.place}`),
       el('span', { class: 'visually-hidden' }, a.medals

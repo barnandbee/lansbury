@@ -1,30 +1,29 @@
 // The all-time page (?season=all): every season added together. Reached from the seasons bar only.
-import { el, clear } from '../util/dom.js';
-import { num, plural, ordinal, pct } from '../util/format.js';
+import { el, svg, clear, onResize } from '../util/dom.js';
+import { num, one, plural, ordinal, pct } from '../util/format.js';
 import {
-  buildAllTime, allTimeTable, headToHead, bestSongs, bestOfEachSeason, repeatSongs, topArtists, records,
+  buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, topArtists, records,
+  lifetimeAwards, lineUps, mergedTitles, MIN_SONGS,
 } from '../data/alltime.js';
 import { seasonHref } from '../data/seasons.js';
 import { applyPlayerColours, colourVar } from '../theme/colours.js';
-import { sectionShell, playerTag, spotifyLink } from './common.js';
+import { sectionShell, playerTag, spotifyLink, sprite } from './common.js';
+import { awardGrid } from './awards.js';
+import { wordsCard, languagesCard } from './lair.js';
+import { renderScrabble } from './scrabble.js';
 
 const joinAnd = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
 const share = (x) => `${(x * 100).toFixed(1)}%`;
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-/** "four titles": small numbers in words, for headlines. */
-const inWords = (n, word) => `${WORDS[n] || num(n)} ${n === 1 ? word : `${word}s`}`;
-const capital = (s) => s[0].toUpperCase() + s.slice(1);
-const times = (x) => `${x.toFixed(2)}×`;
 
 export function renderAllTime({ seasons, editions, currentPlayers }) {
   const at = buildAllTime(editions);
   applyPlayerColours(at, currentPlayers);
+  at.roundHref = (e) => seasonHref(seasons, e.season, `rounds/${e.round}`);
   const ctx = {
     at,
-    table: allTimeTable(at),
     /** Link to a round in its own season. */
-    roundLink: (e, text = `${e.season} round ${e.round}`) => el('a', { href: seasonHref(seasons, e.season, `rounds/${e.round}`) }, text),
-    seasonLink: (season, text = season) => el('a', { href: seasonHref(seasons, season) }, text),
+    roundLink: (e, text = `${e.season} round ${e.round}`) => el('a', { href: at.roundHref(e) }, text),
+    seasonLink: (season, text = season, hash = '') => el('a', { href: seasonHref(seasons, season, hash) }, text),
   };
 
   const span = `${at.seasons[0]} to ${at.seasons[at.seasons.length - 1]}`;
@@ -34,8 +33,9 @@ export function renderAllTime({ seasons, editions, currentPlayers }) {
   document.querySelector('.colophon p').textContent = `Printed from the Music League results of ${plural(at.seasons.length, 'season')}. No Spotify API was harmed.`;
 
   const build = [
-    ['honours', 'Honours', renderHonours], ['table', 'The Table', renderTable], ['duels', 'Head to Head', renderDuels],
-    ['best', 'Best Songs', renderBest], ['repeats', 'Old Favourites', renderRepeats], ['records', 'Records', renderRecords],
+    ['honours', 'Season by Season', renderSeasons], ['table', 'The Numbers', renderNumbers], ['duels', 'Head to Head', renderDuels],
+    ['best', 'Best Songs', renderBest], ['lifetime', 'Awards', renderLifetime], ['repeats', 'Old Favourites', renderRepeats],
+    ['records', 'The Lair', renderRecords],
   ];
   clear(document.querySelector('.sitenav__list')).append(...build.map(([id, label]) => el('li', null, el('a', { href: `#${id}` }, label))));
 
@@ -43,97 +43,194 @@ export function renderAllTime({ seasons, editions, currentPlayers }) {
   return { nodes: [renderFront(ctx), ...build.map(([id]) => sections[id].node)], sections };
 }
 
-function renderFront({ at, table }) {
-  const finished = at.honours.filter((h) => h.complete);
-  const live = at.honours.filter((h) => !h.complete);
-  const most = Math.max(0, ...table.map((r) => r.titles));
-  const holders = table.filter((r) => most && r.titles === most).map((r) => at.displayName(r.player));
-  const wins = [...table].sort((a, b) => b.wins - a.wins)[0];
-
-  let headline = 'Every season, added together';
-  if (holders.length === 1 && most > 1 && most === finished.length) headline = `${capital(inWords(finished.length, 'finished season'))}, ${inWords(most, 'title')} for ${holders[0]}`;
-  else if (holders.length) headline = `${joinAnd(holders)} ${holders.length > 1 ? 'lead' : 'leads'} the way on ${inWords(most, 'title')}`;
-
-  const tile = (label, value, note, isName) => el('div', { class: 'tile', role: 'listitem' },
-    el('p', { class: 'tile__label' }, label),
-    el('p', { class: `tile__value${isName ? ' tile__value--name' : ''}` }, value),
-    el('p', { class: 'tile__note' }, note));
+function renderFront({ at }) {
   const artists = topArtists(at);
+  const top = artists.top[0];
+  const live = at.honours.filter((h) => !h.complete);
+  const winners = new Set(at.entries.filter((e) => e.rank === 1).map((e) => e.submitter));
+  const comments = at.entries.reduce((t, e) => t + e.comments, 0);
+  const everyone = winners.size === at.players.length;
+
+  // The most-entered act is the story, and a better one if they keep losing.
+  const the = top && /^the /i.test(top.artist);
+  const headline = !top ? 'Every season, added together'
+    : top.wins ? `${top.artist}: ${plural(top.count, 'song')}, ${plural(top.wins, 'win')}`
+      : `${top.artist} ${the ? 'have' : 'has'} never won a round`;
+  const standfirst = [
+    top && !top.wins ? `${plural(top.count, 'try', 'tries')} since ${at.seasons[0]}, ${top.count > (artists.top[1]?.count ?? 0) ? 'more than any other act, ' : ''}and nothing to show for it.` : '',
+    everyone ? `All ${num(at.players.length)} players have managed at least one.` : `${num(winners.size)} of ${num(at.players.length)} players have won at least one.`,
+    live.map((h) => `${h.season} counts up to round ${h.played} of ${h.totalRounds}.`).join(' '),
+  ].filter(Boolean).join(' ');
+
+  const tile = (label, value, note) => el('div', { class: 'tile', role: 'listitem' },
+    el('p', { class: 'tile__label' }, label), el('p', { class: 'tile__value' }, value), el('p', { class: 'tile__note' }, note));
   return el('section', { class: 'front', 'aria-labelledby': 'front-title' },
     el('h2', { class: 'front__headline', id: 'front-title' }, headline),
-    el('p', { class: 'front__standfirst' },
-      live.length
-        ? `${live.map((h) => `${h.season} counts up to round ${h.played} of ${h.totalRounds}`).join('; ')}, and its title is still to be won.`
-        : 'The whole archive, in one place.'),
+    el('p', { class: 'front__standfirst' }, standfirst),
     el('div', { class: 'tiles', role: 'list' },
-      tile('Seasons', num(at.seasons.length), `${num(finished.length)} finished`),
+      tile('Seasons', num(at.seasons.length), `${num(at.seasons.length - live.length)} finished`),
       tile('Rounds', num(at.rounds.length), 'with results in'),
       tile('Songs', num(at.entries.length), `by ${plural(at.players.length, 'player')}`),
-      tile('Artists', num(artists.total), artists.top[0] ? `${artists.top[0].artist} most often, ${artists.top[0].count} times` : ''),
-      tile('Most titles', holders.join(' & ') || '–', plural(most, 'title'), holders.join(' & ').length > 9),
-      tile('Most round wins', wins ? at.displayName(wins.player) : '–', wins ? `${num(wins.wins)} from ${plural(wins.rounds, 'round')}` : '', wins && at.displayName(wins.player).length > 9)));
+      tile('Artists', num(artists.total), top ? `${top.artist} most often` : ''),
+      tile('Round winners', `${num(winners.size)} of ${num(at.players.length)}`, everyone ? 'everyone has one' : 'so far'),
+      tile('Comments', num(comments), `${one(comments / Math.max(1, at.entries.length))} a song`)));
 }
 
-/* ----------------------------------------------------------------- honours */
+/* --------------------------------------------------------- season by season */
 
-function renderHonours({ at, table, seasonLink }) {
+function renderSeasons({ at, seasonLink }) {
   const { node, body } = sectionShell({
     id: 'honours',
-    kicker: 'All time · Roll of Honour',
-    title: 'Where everyone finished',
-    standfirst: 'Every final table side by side. Pick a year to read that season in full.',
+    kicker: 'All time · Season by Season',
+    title: 'How close did it get?',
+    standfirst: 'Each dot is a player’s final total, as a percentage of the winner’s. The box holds the middle half of the league, and the thick line is the median. Tap a dot to follow that player through the years.',
   });
-  const placeOf = (h, p) => h.table.find((r) => r.player === p);
-  const order = table.map((r) => r.player).sort((a, b) => {
-    const key = (p) => at.honours.map((h) => placeOf(h, p)?.place).filter(Boolean);
-    const [x, y] = [key(a), key(b)];
-    return y.length - x.length || x.reduce((t, d) => t + d, 0) / x.length - y.reduce((t, d) => t + d, 0) / y.length;
-  });
-  body.append(el('div', { class: 'table-scroll' }, el('table', { class: 'places' },
-    el('caption', { class: 'visually-hidden' }, 'Finishing position of each player in each season'),
-    el('thead', null, el('tr', null, el('th', { scope: 'col' }, 'Player'),
-      at.honours.map((h) => el('th', { scope: 'col' }, seasonLink(h.season), el('small', null, h.complete ? `of ${h.table.length}` : 'so far'))))),
-    el('tbody', null, order.map((p) => el('tr', null, el('th', { scope: 'row' }, playerTag(at, p)),
-      at.honours.map((h) => {
-        const r = placeOf(h, p);
-        return r
-          ? el('td', { class: `place--${r.place}${h.complete ? '' : ' place--live'}`, title: `${plural(r.total, 'point')}` }, ordinal(r.place))
-          : el('td', { class: 'place--none' }, el('span', { 'aria-hidden': 'true' }, '–'), el('span', { class: 'visually-hidden' }, 'Didn’t play'));
-      })))))));
-  const line = (h) => (h.complete
-    ? `${h.season}: ${joinAnd(h.champions.map(at.displayName))} by ${plural(h.gap, 'point')}`
-    : `${h.season}: ${joinAnd(h.leaders.map(at.displayName))} ${h.leaders.length > 1 ? 'level at the top' : `${h.gap} ahead`} with ${plural(h.totalRounds - h.played, 'round')} to go`);
-  body.append(el('p', { class: 'lair-note' }, `${at.honours.map(line).join('. ')}.`));
+  const name = at.displayName;
+  let followed = null;
+  const charts = [];
+  const follow = (p) => { followed = followed === p ? null : p; charts.forEach((draw) => draw()); };
+
+  for (const h of [...at.honours].reverse()) {
+    const [first] = h.table;
+    if (!first || !h.spread) continue;
+    const runnersUp = h.table.filter((r) => r.place === 2).map((r) => name(r.player));
+    const verb = h.complete ? '' : ' so far';
+    const host = el('div');
+    body.append(el('div', { class: 'spread' },
+      el('div', { class: 'spread__head' },
+        el('h3', { class: 'spread__year' }, seasonLink(h.season)),
+        el('p', { class: 'spread__who' }, playerTag(at, h.leaders[0]), ` ${num(first.total)} points${verb}`),
+        el('p', { class: 'spread__gap' }, h.leaders.length > 1
+          ? `${joinAnd(h.leaders.map(name))} level at the top`
+          : [el('strong', null, `${plural(h.gap, 'point')} (${share(h.gapShare)})`), ` ahead of ${joinAnd(runnersUp)}`])),
+      host));
+    let width = 0;
+    const draw = () => { if (width) clear(host).append(spreadChart(at, h, width, followed, follow)); };
+    charts.push(draw);
+    onResize(host, (w) => { width = w; draw(); });
+  }
+
+  body.append(el('details', { class: 'award__extra' },
+    el('summary', null, 'Show everyone’s final positions as a table'),
+    el('div', { class: 'table-scroll' }, el('table', { class: 'whatif alltime-table' },
+      el('thead', null, el('tr', null, el('th', { scope: 'col' }, 'Player'),
+        at.honours.map((h) => el('th', { scope: 'col', class: 'num' }, h.season, h.complete ? '' : ' so far')))),
+      el('tbody', null, playerNumbers(at).map(({ player }) => el('tr', null, el('th', { scope: 'row' }, playerTag(at, player)),
+        at.honours.map((h) => {
+          const r = h.table.find((x) => x.player === player);
+          return el('td', { class: 'num' }, r ? `${ordinal(r.place)} · ${num(r.total)}` : '–');
+        }))))))));
   return { node };
 }
 
-/* ------------------------------------------------------------------- table */
+/** One season: a box plot with every player's dot on it, and the gap at the top marked off. */
+function spreadChart(at, h, width, followed, follow) {
+  const M = { l: 10, r: 10 };
+  const H = 86;
+  const mid = 42;
+  const x = (t) => M.l + t * (width - M.l - M.r);
+  const best = h.table[0].total;
+  const f = h.spread;
+  const g = svg('svg', { viewBox: `0 0 ${width} ${H}`, height: H, role: 'group', 'aria-label': `${h.season}: ${h.table.map((r) => `${at.displayName(r.player)} ${r.total}`).join(', ')}` });
+  const line = (x1, y1, x2, y2, cls) => svg('line', { x1, y1, x2, y2, class: cls });
+  g.append(
+    line(x(f.min), mid, x(f.q1), mid, 'spread__whisker'), line(x(f.q3), mid, x(f.max), mid, 'spread__whisker'),
+    line(x(f.min), mid - 7, x(f.min), mid + 7, 'spread__whisker'), line(x(f.max), mid - 7, x(f.max), mid + 7, 'spread__whisker'),
+    svg('rect', { x: x(f.q1), y: mid - 15, width: Math.max(1, x(f.q3) - x(f.q1)), height: 30, rx: 3, class: 'spread__box' }),
+    line(x(f.median), mid - 15, x(f.median), mid + 15, 'spread__median'));
+  const second = h.table.find((r) => r.place === 2);
+  if (second && h.leaders.length === 1) {
+    g.append(svg('path', { class: 'spread__bracket', d: `M${x(second.total / best)} ${mid - 18}V${mid - 24}H${x(1)}V${mid - 18}` }));
+  }
+  g.append(svg('g', { class: 'spread__axis', 'aria-hidden': 'true' }, [0, 0.25, 0.5, 0.75, 1].map((t) => svg('text', {
+    x: x(t), y: H - 6, 'text-anchor': t === 0 ? 'start' : t === 1 ? 'end' : 'middle',
+  }, pct(t)))));
+  // Dots that would overlap step off the line: first above it, then below.
+  const placed = [];
+  const dodge = new Map(h.table.map((r) => {
+    const cx = x(r.total / best);
+    const cy = [0, -12, 12].map((d) => mid + d).find((y) => placed.every((p) => Math.hypot(p.cx - cx, p.cy - y) >= 12)) ?? mid;
+    placed.push({ cx, cy });
+    return [r.player, cy];
+  }));
+  // The followed player goes on last, so their dot is never hidden.
+  for (const r of [...h.table].reverse().sort((a, b) => (a.player === followed) - (b.player === followed))) {
+    const cx = x(r.total / best);
+    const cy = dodge.get(r.player);
+    const on = r.player === followed;
+    const pick = () => follow(r.player);
+    g.append(svg('g', {
+      role: 'button', tabindex: 0, 'aria-pressed': String(on), 'aria-label': `${at.displayName(r.player)}: ${ordinal(r.place)}, ${num(r.total)} points`,
+      onclick: pick, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } },
+    },
+    svg('title', null, `${at.displayName(r.player)}: ${ordinal(r.place)}, ${num(r.total)} points (${share(r.total / best)})`),
+    svg('circle', { cx, cy, r: 11, class: 'spread__hit' }),
+    svg('circle', { cx, cy, r: on ? 8 : 6, class: `spread__dot${followed && !on ? ' is-dim' : ''}`, fill: colourVar(at, r.player) })));
+    if (on) {
+      g.append(svg('text', {
+        x: Math.min(Math.max(cx, 4), width - 4), y: 12, class: 'spread__label', 'text-anchor': cx > width * 0.7 ? 'end' : cx < width * 0.3 ? 'start' : 'middle',
+      }, `${at.displayName(r.player)}: ${ordinal(r.place)}, ${num(r.total)}`));
+    }
+  }
+  return g;
+}
 
-function renderTable({ at, table }) {
+/* ----------------------------------------------------------------- numbers */
+
+function renderNumbers({ at }) {
   const { node, body } = sectionShell({
     id: 'table',
-    kicker: 'All time · The Table',
-    title: 'The all-time table',
-    standfirst: 'Voters have had 10, 15 or 20 points to hand out depending on the year, so points can’t simply be added up. This uses each song’s share of the points given out in its round.',
+    kicker: 'All time · The Numbers',
+    title: 'Everyone’s numbers',
+    standfirst: 'All the seasons together, or one at a time. Pick a heading to sort by it.',
   });
-  const head = (text, cls = 'num', title) => el('th', { scope: 'col', class: cls, title }, text);
-  body.append(el('div', { class: 'table-scroll' }, el('table', { class: 'whatif alltime-table' },
-    el('caption', { class: 'visually-hidden' }, 'All-time figures for every player, best first'),
-    el('thead', null, el('tr', null, head('Pos'), head('Player', null), head('v even split', 'num', 'Average share of a round’s points, against an even split between the songs in it'),
-      head('Avg share'), head('Titles'), head('Wins'), head('Win rate'), head('Top 3'), head('Rounds'), head('Seasons'))),
-    el('tbody', null, table.map((r, i) => el('tr', null,
-      el('td', { class: 'num whatif__pos' }, String(i + 1)),
-      el('th', { scope: 'row' }, playerTag(at, r.player)),
-      el('td', { class: 'num whatif__total' }, times(r.par)),
-      el('td', { class: 'num' }, share(r.share)),
-      el('td', { class: 'num' }, r.titles ? num(r.titles) : '–'),
-      el('td', { class: 'num' }, num(r.wins)),
-      el('td', { class: 'num' }, pct(r.wins / r.rounds)),
-      el('td', { class: 'num' }, num(r.podiums)),
-      el('td', { class: 'num' }, num(r.rounds)),
-      el('td', { class: 'num' }, num(r.seasons))))))),
-  el('p', { class: 'lair-foot' },
-    'In a ten-song round an even split is 10% each, so a song on 15% scores 1.50×. The table is in that order because average share flatters anyone who played in the early seasons, when there were fewer songs to share the points. Songs that lost their points to a missed vote count as zero.'));
+  let season = null;
+  let sort = { key: 'player', dir: 1 };
+  const COLUMNS = [
+    { key: 'player', label: 'Player' },
+    { key: 'place', label: 'Finished', best: 1, one: true, show: (r) => (r.place ? ordinal(r.place) : '–') },
+    { key: 'points', label: 'Points', one: true, show: (r) => num(r.points) },
+    { key: 'seasons', label: 'Seasons', all: true },
+    { key: 'rounds', label: 'Rounds' },
+    { key: 'wins', label: 'Wins' },
+    { key: 'winRate', label: 'Win rate', show: (r) => pct(r.winRate) },
+    { key: 'podiums', label: 'Top 3' },
+    { key: 'averageFinish', label: 'Avg finish', best: 1, show: (r) => one(r.averageFinish) },
+    { key: 'lasts', label: 'Last places' },
+    { key: 'missedVotes', label: 'Missed votes' },
+  ];
+  const chips = [null, ...[...at.seasons].reverse()].map((s) => ({
+    s, b: el('button', { type: 'button', class: 'chip', onclick: () => { season = s; if (!columns().some((c) => c.key === sort.key)) sort = { key: 'player', dir: 1 }; draw(); } }, s || 'All seasons'),
+  }));
+  const columns = () => COLUMNS.filter((c) => (season ? !c.all : !c.one));
+  const table = el('table', { class: 'whatif alltime-table' });
+  body.append(el('div', { class: 'chips', role: 'group', 'aria-label': 'Choose a season' }, chips.map((c) => c.b)),
+    el('div', { class: 'table-scroll' }, table),
+    el('p', { class: 'lair-foot' }, 'Seasons differ in size, so an average finish of third means more in a field of ten than in a field of five.'));
+
+  function draw(focus) {
+    for (const c of chips) c.b.setAttribute('aria-pressed', String(c.s === season));
+    const rows = playerNumbers(at, season);
+    if (sort.key !== 'player') rows.sort((a, b) => sort.dir * (a[sort.key] - b[sort.key])); // ties stay alphabetical
+    else if (sort.dir < 0) rows.reverse();
+    clear(table).append(
+      el('caption', { class: 'visually-hidden' }, `${season || 'All-time'} figures for every player`),
+      el('thead', null, el('tr', null, columns().map((c) => {
+        const on = c.key === sort.key;
+        const btn = el('button', {
+          type: 'button', onclick: () => {
+            sort = on ? { key: c.key, dir: -sort.dir } : { key: c.key, dir: c.key === 'player' || c.best ? 1 : -1 };
+            draw(c.key);
+          },
+        }, c.label);
+        if (focus === c.key) requestAnimationFrame(() => btn.focus());
+        return el('th', { scope: 'col', class: c.key === 'player' ? null : 'num', 'aria-sort': on ? (sort.dir > 0 ? 'ascending' : 'descending') : null }, btn);
+      }))),
+      el('tbody', null, rows.map((r) => el('tr', null, columns().map((c) => (c.key === 'player'
+        ? el('th', { scope: 'row' }, playerTag(at, r.player))
+        : el('td', { class: `num${c.key === sort.key ? ' whatif__total' : ''}` }, c.show ? c.show(r) : num(r[c.key]))))))));
+  }
+  draw();
   return { node };
 }
 
@@ -207,31 +304,46 @@ function renderBest({ at, roundLink }) {
   const { node, body } = sectionShell({
     id: 'best',
     kicker: 'All time · Best Songs',
-    title: 'The greatest songs ever entered',
-    standfirst: 'Ranked by share of the points given out in their round.',
+    title: 'Everyone’s finest hour',
+    standfirst: 'Ranked by share of the points given out in their round, because voters have had 10, 15 or 20 points to spend depending on the year.',
   });
-  const views = [
-    ['share', 'Share of points', () => bestSongs(at), 'The simplest measure, but it favours the early seasons, when a round sometimes had only three or four songs to share the points.'],
-    ['par', 'Against an even split', () => bestSongs(at, 'par'), 'How many times bigger than an even split the share was, so small and large rounds compete on level terms.'],
-    ['season', 'Best of each season', () => bestOfEachSeason(at), 'The biggest share of a round’s points in each season.'],
-  ];
+  const views = [['Each player’s best', bestOfEachPlayer], ['Each season’s best', bestOfEachSeason], ['Top 10', bestSongs]];
   const list = el('ol', { class: 'tally tally--songs' });
-  const note = el('p', { class: 'lair-foot' });
-  const btns = views.map((v) => el('button', { type: 'button', 'aria-pressed': 'false', onclick: () => draw(v) }, v[1]));
+  const btns = views.map((v) => el('button', { type: 'button', onclick: () => draw(v) }, v[0]));
   function draw(view) {
-    const [key, , songs, text] = view;
     btns.forEach((b, i) => b.setAttribute('aria-pressed', String(views[i] === view)));
-    note.textContent = text;
-    clear(list).append(...songs().map((e, i) => el('li', null,
+    clear(list).append(...view[1](at).map((e, i) => el('li', null,
       el('span', { class: 'word-list__rank' }, String(i + 1)),
       el('div', { class: 'tally__main' },
         el('span', { class: 'song-ref' }, el('span', { class: 't' }, e.track), ' — ', e.artist, ' ', spotifyLink(e.spotifyLink)),
         el('div', null, playerTag(at, e.submitter)),
-        el('div', { class: 'tally__detail' }, roundLink(e), ` · ${e.theme} · ${plural(e.points, 'point')}, ${plural(e.songs, 'song')} in, ${key === 'par' ? `${share(e.share)} of the points` : `${times(e.par)} an even split`}`)),
-      el('span', { class: 'tally__figure' }, key === 'par' ? times(e.par) : share(e.share)))));
+        el('div', { class: 'tally__detail' }, roundLink(e), ` · ${e.theme} · ${plural(e.points, 'point')}, ${plural(e.songs, 'song')} in`)),
+      el('span', { class: 'tally__figure' }, share(e.share)))));
   }
-  body.append(el('div', { class: 'controls' }, el('div', { class: 'segmented', role: 'group', 'aria-label': 'Rank by' }, btns)), list, note);
+  body.append(el('div', { class: 'controls' }, el('div', { class: 'segmented', role: 'group', 'aria-label': 'Show' }, btns)), list,
+    el('p', { class: 'lair-foot' }, `Only rounds with at least ${MIN_SONGS} songs. Bigger rounds spread the points thinner, so songs from the busier recent seasons have it harder.`));
   draw(views[0]);
+  return { node };
+}
+
+/* ------------------------------------------------------------------ awards */
+
+function renderLifetime({ at, seasonLink }) {
+  const { node, body } = sectionShell({
+    id: 'lifetime',
+    kicker: 'All time · The Lansburys',
+    title: 'Lifetime achievement awards',
+    standfirst: 'For services to the league, good and bad. Ties are shared.',
+  });
+  body.append(awardGrid(at, lifetimeAwards(at)),
+    el('section', { class: 'lineup', 'aria-labelledby': 'years-title' },
+      el('h3', { class: 'lineup__title', id: 'years-title' }, 'The Line-Up through the years'),
+      el('p', { class: 'award__def' }, 'Everyone’s archetype in each season they’ve played.'),
+      el('ul', { class: 'lineup__grid' }, lineUps(at).map(({ player, types }) => el('li', { class: 'lineup__card', style: `--who:${colourVar(at, player)}` },
+        el('div', null, el('p', { class: 'lineup__who' }, playerTag(at, player)),
+          el('ul', { class: 'years' }, [...types].reverse().map((t) => el('li', { title: t.reason },
+            sprite(t.key),
+            el('div', null, el('p', { class: 'years__name' }, t.name), seasonLink(t.season, t.season, `players/${encodeURIComponent(player)}`)))))))))));
   return { node };
 }
 
@@ -278,58 +390,27 @@ function renderRepeats({ at, roundLink }) {
   return { node };
 }
 
-/* ----------------------------------------------------------------- records */
+/* -------------------------------------------------------------------- lair */
 
-function renderRecords({ at, roundLink, seasonLink }) {
+function renderRecords({ at, roundLink }) {
   const { node, body } = sectionShell({
     id: 'records',
-    kicker: 'All time · The Record Book',
-    title: 'Records',
-    standfirst: 'Runs and waits carry straight on from one season to the next.',
+    kicker: 'All time · Even More Useless Statistics',
+    title: 'The Statistician’s Deeper Lair',
+    standfirst: 'Down another flight of stairs. Runs and waits carry straight on from one season to the next.',
   });
   const r = records(at);
-  const who = (p) => el('div', null, playerTag(at, p));
-  const card = (title, sub, rows) => el('div', { class: 'lair-card' },
+  const card = (title, sub, list, value, unit) => el('div', { class: 'lair-card' },
     el('h3', null, title), el('p', { class: 'lair-sub' }, sub),
-    rows.length
-      ? el('ol', { class: 'tally' }, rows.map(({ rank, main, detail, figure }) => el('li', null,
-        el('span', { class: 'word-list__rank' }, String(rank)),
-        el('div', { class: 'tally__main' }, main, detail ? el('div', { class: 'tally__detail' }, detail) : null),
-        el('span', { class: 'tally__figure' }, figure))))
-      : el('p', { class: 'muted' }, 'Nothing to report yet.'));
-  /** Everyone in the top `n` places, ties included, with shared places numbered the same. */
-  const top = (list, value, row, n = 3) => list
-    .map((d) => ({ d, rank: 1 + list.filter((o) => value(o) > value(d)).length }))
-    .filter((x) => x.rank <= n).map(({ d, rank }) => ({ rank, ...row(d) }));
-  const span = (d) => [roundLink(d.from), ' to ', roundLink(d.to)];
-
+    el('ol', { class: 'tally' }, list.map((d) => el('li', null,
+      el('span', { class: 'word-list__rank' }, String(1 + list.filter((o) => value(o) > value(d)).length)),
+      el('div', { class: 'tally__main' }, el('div', null, playerTag(at, d.player)),
+        el('div', { class: 'tally__detail' }, roundLink(d.from), ' to ', roundLink(d.to))),
+      el('span', { class: 'tally__figure' }, num(value(d)), el('span', { class: 'visually-hidden' }, ` ${unit}`))))));
+  const titles = mergedTitles(at);
   body.append(el('div', { class: 'lair' },
-    card('Longest Winning Run', 'Round wins in a row.',
-      top(r.winning, (d) => d.length, (d) => ({ main: who(d.player), detail: span(d), figure: num(d.length) }), 1)),
-    card('Longest Run in the Top Three', 'Rounds in a row finishing third or better.',
-      top(r.podium, (d) => d.length, (d) => ({ main: who(d.player), detail: span(d), figure: num(d.length) }))),
-    card('Biggest Wins', 'Gap between first and second, in share of the round’s points.',
-      top(r.margins, (d) => d.margin, (d) => ({
-        main: [el('strong', null, d.first.track), who(d.first.submitter)],
-        detail: [roundLink(d), ` · ${share(d.first.share)} to ${share(d.second.share)}`], figure: share(d.margin),
-      }))),
-    card('Longest Wait Between Wins', 'Rounds from one win to the next.',
-      top(r.waits, (d) => d.gap, (d) => ({ main: who(d.player), detail: span(d), figure: num(d.gap) }))),
-    card('Closest Title Races', 'Final gap as a share of all the points given out that season.',
-      r.titleRaces.slice(0, 3).map((h, i) => ({
-        rank: i + 1, main: [seasonLink(h.season), who(h.champions[0])],
-        detail: `${plural(h.gap, 'point')} ahead of ${at.displayName(h.table.find((t) => t.place === 2)?.player)}`, figure: `${(h.gapShare * 100).toFixed(1)}%`,
-      }))),
-    card('Best Season for Wins', 'Share of a season’s rounds won.',
-      top(r.seasonWins, (d) => d.rate, (d) => ({ main: who(d.player), detail: [seasonLink(d.season), ` · ${num(d.wins)} of ${plural(d.rounds, 'round')}`], figure: pct(d.rate) }))),
-    card('Never Off Duty', `Rounds entered and voted in, out of ${num(at.rounds.length)}.`,
-      top(r.everPresent, (d) => d.rounds, (d) => ({
-        main: who(d.player), figure: num(d.rounds),
-        detail: d.joinedAfter
-          ? [d.rounds + d.before === at.rounds.length ? 'every one since joining after ' : 'joined after ', roundLink(d.joinedAfter)]
-          : null,
-      }))),
-    card('The Dog’s Best Friend', 'Most rounds where a missed vote wiped out the points.',
-      top(r.missed, (d) => d.missedVotes, (d) => ({ main: who(d.player), detail: `in ${plural(d.rounds, 'round')}`, figure: num(d.missedVotes) })))));
+    card('Hot Streaks', 'Most round wins in a row. Only runs of two or more.', r.winning.filter((d) => d.length > 1), (d) => d.length, 'wins'),
+    card('Waiting for a Number Two', 'The longest wait each player has had between two wins, in rounds.', r.waits, (d) => d.gap, 'rounds'),
+    wordsCard(titles), titles.languages.length ? languagesCard(titles) : null, renderScrabble(titles)));
   return { node };
 }

@@ -2,8 +2,11 @@
 //
 // Raw points can't be compared between seasons: voters have had 10, 15 or 20 points to give, and
 // the number of voters changes from round to round. So a song is measured by its share of the
-// points given out in its round. Shares still run higher when fewer songs are in, so each one also
-// has a "par" figure: the share divided by an even split of that round (1 = exactly an even split).
+// points given out in its round. Rounds with only three or four songs give everyone a big share,
+// so the best-song lists leave them out.
+import { mean, quantileSorted } from 'd3-array';
+import { award, deadHeats, deadHeatWins, podiumAward, songRef, winners } from './awards.js';
+import { archetypes } from './archetypes.js';
 import { summary } from './stats.js';
 import { cleanTitle } from './trivia.js';
 
@@ -33,8 +36,11 @@ export function buildAllTime(editions) {
       const songs = model.subsByRound.get(round) || [];
       if (!given || !songs.length) continue;
       const list = songs.map((s) => ({
-        ...s, season, songs: songs.length, share: s.points / given, par: (s.points / given) * songs.length,
+        ...s, season, songs: songs.length, share: s.points / given, shareLost: (s.pointsBeforePenalty - s.points) / given,
+        comments: (model.votesBySub.get(s.id) || []).filter((v) => v.comment).length,
       }));
+      const lowest = Math.max(...list.map((e) => e.rank));
+      for (const e of list) e.last = e.rank === lowest && list.length > 1;
       rounds.push({ season, round, theme: songs[0].theme, entries: list, notYetJoined: model.players.filter((p) => !model.hadJoined(round, p)) });
       entries.push(...list);
     }
@@ -46,6 +52,7 @@ export function buildAllTime(editions) {
   const playerMeta = new Map(players.filter(meta).map((p) => [p, meta(p)]));
 
   return {
+    editions: seasons,
     seasons: seasons.map(({ season }) => season),
     honours: honours(seasons),
     rounds,
@@ -71,27 +78,40 @@ function honours(seasons) {
       champions: complete ? s.leaders.map((r) => r.player) : [],
       leaders: s.leaders.map((r) => r.player),
       gap: s.gap,
-      gapShare: s.pointsAwarded ? s.gap / s.pointsAwarded : 0,
+      gapShare: s.leaders[0]?.total ? s.gap / s.leaders[0].total : 0, // of the leader's total
+      spread: spread(s.table.map((r) => r.total)),
     };
   });
 }
 
-/** One row per player, best first by how they do against an even split of the points. */
-export function allTimeTable(at) {
+/** Box-plot figures as fractions of the leader's total: whiskers reach the lowest and highest player. */
+function spread(totals) {
+  const best = Math.max(0, ...totals);
+  if (!best) return null;
+  const v = totals.map((t) => t / best).sort((a, b) => a - b);
+  return { min: v[0], q1: quantileSorted(v, 0.25), median: quantileSorted(v, 0.5), q3: quantileSorted(v, 0.75), max: v[v.length - 1] };
+}
+
+/** Everyone's plain numbers, in alphabetical order, for one season or (with none given) all of them. */
+export function playerNumbers(at, season = null) {
+  const h = at.honours.find((x) => x.season === season);
   return at.players.map((player) => {
-    const own = at.entries.filter((e) => e.submitter === player);
+    const own = at.entries.filter((e) => e.submitter === player && (!season || e.season === season));
+    const row = h?.table.find((r) => r.player === player);
     return {
       player,
       seasons: new Set(own.map((e) => e.season)).size,
       rounds: own.length,
-      titles: at.honours.filter((h) => h.champions.includes(player)).length,
       wins: own.filter((e) => e.rank === 1).length,
+      winRate: own.length ? own.filter((e) => e.rank === 1).length / own.length : 0,
       podiums: own.filter((e) => e.rank <= 3).length,
+      averageFinish: mean(own, (e) => e.rank) ?? null,
+      lasts: own.filter((e) => e.last).length,
       missedVotes: own.filter((e) => e.didNotVote).length,
-      share: own.length ? sum(own, (e) => e.share) / own.length : 0,
-      par: own.length ? sum(own, (e) => e.par) / own.length : 0,
+      place: row?.place ?? null,
+      points: row?.total ?? null,
     };
-  }).filter((r) => r.rounds).sort((a, b) => b.par - a.par || b.wins - a.wins || byName(a.player, b.player));
+  }).filter((r) => r.rounds).sort((a, b) => byName(at.displayName(a.player), at.displayName(b.player)));
 }
 
 /**
@@ -120,18 +140,17 @@ export function headToHead(at) {
   return { cells: [...cells.values()], get: (a, b) => cells.get(`${a}|${b}`) || null };
 }
 
-/** Best songs, by share of their round's points or by how far they beat an even split. */
-export function bestSongs(at, by = 'share', limit = 10) {
-  const other = by === 'share' ? 'par' : 'share';
-  return [...at.entries].sort((a, b) => b[by] - a[by] || b[other] - a[other]).slice(0, limit);
-}
+/** Rounds smaller than this are left out of the best-song lists. */
+export const MIN_SONGS = 5;
+const byShare = (at) => at.entries.filter((e) => e.songs >= MIN_SONGS).sort((a, b) => b.share - a.share || b.songs - a.songs);
+const firstOfEach = (list, key) => [...new Map(list.map((e) => [e[key], e]).reverse()).values()].sort((a, b) => b.share - a.share);
 
-/** The best song of each season, by share, newest season first. */
-export function bestOfEachSeason(at) {
-  return [...at.seasons].reverse()
-    .map((season) => bestSongs({ entries: at.entries.filter((e) => e.season === season) }, 'share', 1)[0])
-    .filter(Boolean);
-}
+/** Best songs by share of their round's points. */
+export const bestSongs = (at, limit = 10) => byShare(at).slice(0, limit);
+/** Each player's best song, best first. */
+export const bestOfEachPlayer = (at) => firstOfEach(byShare(at), 'submitter');
+/** The best song of each season, newest season first. */
+export const bestOfEachSeason = (at) => firstOfEach(byShare(at), 'season').sort((a, b) => at.seasons.indexOf(b.season) - at.seasons.indexOf(a.season));
 
 /** Songs entered more than once, most often first. Different versions of a song count together. */
 export function repeatSongs(at) {
@@ -142,7 +161,7 @@ export function repeatSongs(at) {
       track: cleanTitle(g[0].track).replace(/\s*[([][^)\]]*remaster[^)\]]*[)\]]/gi, ''), artist: g[0].artist, spotifyLink: g[0].spotifyLink, entries: g,
       loyal: new Set(g.map((e) => e.submitter)).size === 1 ? g[0].submitter : null,
     }))
-    .sort((a, b) => b.entries.length - a.entries.length || sum(b.entries, (e) => e.par) - sum(a.entries, (e) => e.par));
+    .sort((a, b) => b.entries.length - a.entries.length || sum(b.entries, (e) => e.share) - sum(a.entries, (e) => e.share));
 }
 
 /** Artists entered most often, with ties at the cut-off counted rather than listed. */
@@ -178,10 +197,6 @@ function runs(at, test) {
 
 /** The record book. Seasons run on from one another, so a run can carry over the new year. */
 export function records(at) {
-  const margins = at.rounds.filter((r) => r.entries.length > 1)
-    .map((r) => ({ season: r.season, round: r.round, theme: r.theme, first: r.entries[0], second: r.entries[1], margin: r.entries[0].share - r.entries[1].share }))
-    .sort((a, b) => b.margin - a.margin);
-
   const waits = [];
   for (const player of at.players) {
     const wins = at.rounds.map((r, i) => ({ i, season: r.season, round: r.round, won: r.entries.some((e) => e.submitter === player && e.rank === 1) })).filter((w) => w.won);
@@ -194,25 +209,119 @@ export function records(at) {
   }
   waits.sort((a, b) => b.gap - a.gap || byName(a.player, b.player));
 
-  const seasonWins = at.honours.flatMap((h) => at.players.map((player) => {
-    const wins = at.entries.filter((e) => e.season === h.season && e.submitter === player && e.rank === 1).length;
-    return { player, season: h.season, wins, rounds: h.played, rate: h.played ? wins / h.played : 0 };
-  })).filter((d) => d.wins).sort((a, b) => b.rate - a.rate || b.wins - a.wins);
+  return { winning: runs(at, (e) => e.rank === 1), waits };
+}
 
-  return {
-    seasonWins,
-    winning: runs(at, (e) => e.rank === 1),
-    podium: runs(at, (e) => e.rank <= 3),
-    margins,
-    waits,
-    titleRaces: at.honours.filter((h) => h.complete && h.champions.length === 1).sort((a, b) => a.gapShare - b.gapShare),
-    missed: allTimeTable(at).filter((r) => r.missedVotes).sort((a, b) => b.missedVotes - a.missedVotes || byName(a.player, b.player)),
-    everPresent: at.players.map((player) => ({
-      player,
-      rounds: at.entries.filter((e) => e.submitter === player && !e.didNotVote).length,
-      before: at.rounds.filter((r) => r.notYetJoined.includes(player)).length,
-      joinedAfter: at.rounds.filter((r) => r.notYetJoined.includes(player)).at(-1) || null,
-    }))
-      .sort((a, b) => b.rounds - a.rounds || byName(a.player, b.player)),
-  };
+/** The archetype each player got in each season they played: [{ player, types: [{ season, ...archetype }] }]. */
+export function lineUps(at) {
+  const bySeason = at.editions.map(({ season, model }) => ({ season, types: archetypes(model) }));
+  return at.players.map((player) => ({
+    player,
+    types: bySeason.filter((s) => s.types.has(player)).map((s) => ({ season: s.season, ...s.types.get(player) })),
+  })).filter((d) => d.types.length).sort((a, b) => byName(at.displayName(a.player), at.displayName(b.player)));
+}
+
+/** Submissions and language tags from every season, for the title statistics in trivia.js and scrabble.js. */
+export function mergedTitles(at) {
+  const tags = new Map(at.editions.flatMap(({ model }) => model.languages).map((l) => [`${l.language}|${l.track}|${l.artist}`, l]));
+  return { submissions: at.entries, languages: [...tags.values()] };
+}
+
+/** The Lansburys, over every season. Same shape as computeAwards(), so the same cards can draw them. */
+export function lifetimeAwards(at) {
+  const n = (x, unit) => `${x.toLocaleString('en-GB')} ${unit}${x === 1 ? '' : 's'}`;
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const people = new Map(at.players.map((player) => [player, {
+    player, ballots: 0, allIn: 0, topShare: 0, songsSeen: 0, songsPointed: 0, comments: 0, open: 0, entered: 0, missedVotes: 0,
+    seconds: 0, late: null,
+  }]));
+  const topPicks = new Map(); // `${voter}|${submitter}` -> rounds in which it was the voter's (joint) top song
+
+  for (const { season, model } of at.editions) {
+    for (const r of model.scoredRounds) {
+      const songs = model.subsByRound.get(r) || [];
+      const ballots = new Map();
+      for (const v of model.votesByRound.get(r) || []) {
+        if (v.comment) people.get(v.voter).comments += 1;
+        if (v.points > 0) ballots.set(v.voter, [...(ballots.get(v.voter) || []), v]);
+      }
+      for (const [voter, votes] of ballots) {
+        const d = people.get(voter);
+        const best = Math.max(...votes.map((v) => v.points));
+        d.ballots += 1;
+        d.allIn += votes.length === 1 ? 1 : 0;
+        d.topShare += best / sum(votes, (v) => v.points);
+        d.songsSeen += songs.filter((s) => s.submitter !== voter).length;
+        d.songsPointed += votes.length;
+        for (const v of votes) {
+          if (v.points === best) topPicks.set(`${voter}|${v.submitter}`, (topPicks.get(`${voter}|${v.submitter}`) || 0) + 1);
+        }
+      }
+      for (const player of model.players) {
+        const d = people.get(player);
+        if (!model.hadJoined(r, player)) { d.late = { season, round: r }; continue; }
+        d.open += 1;
+        const s = songs.find((x) => x.submitter === player);
+        if (!s) continue;
+        d.entered += 1;
+        d.missedVotes += s.didNotVote ? 1 : 0;
+        d.seconds += s.rank === 2 ? 1 : 0;
+      }
+    }
+  }
+  const all = [...people.values()];
+  const voters = all.filter((d) => d.ballots >= 20);
+  const player = (figure, detail) => (d, v) => ({ player: d.player, figure: figure(v, d), detail: detail?.(d) });
+  const top = (key, title, definition, list, value, entry) => podiumAward(key, title, definition, list, value, entry, { minValue: 0 });
+
+  const heats = at.editions.flatMap(({ season, model }) => deadHeats(model).map((h) => ({ ...h, round: `${season} R${h.round}` })));
+  const pairs = at.players.flatMap((a, i) => at.players.slice(i + 1).map((b) => {
+    const [ab, ba] = [topPicks.get(`${a}|${b}`) || 0, topPicks.get(`${b}|${a}`) || 0];
+    return { players: [a, b], ab, ba, total: ab + ba };
+  }));
+  const bestPair = Math.max(0, ...pairs.map((p) => p.total));
+
+  const talked = winners(at.entries.map((e) => ({ e, comments: e.comments })), (d) => d.comments, { tiebreak: (a, b) => b.e.share - a.e.share });
+
+  const out = [
+    award('most-discussed', 'Most Talked About', 'Songs with the most comments from other players.', talked.top, ({ e }) => ({
+      song: songRef(e), player: e.submitter, figure: n(talked.value, 'comment'), detail: n(e.points, 'point'),
+    })),
+    top('biggest-vote', 'All Eggs in One Basket', 'Most rounds spent putting every point on a single song.', all, (d) => d.allIn, player((v) => (v === 1 ? 'once' : `${v} times`))),
+    top('spreader', 'The Philanthropist', 'Gives points to the most of what’s on offer.', voters, (d) => d.songsPointed / d.songsSeen, player((v) => `${pct(v)} of songs`)),
+    top('piler', 'Picks a Favourite', 'Gives the biggest share of their points to their top song, on average.', voters, (d) => d.topShare / d.ballots, player((v) => `${pct(v)} of points`)),
+    top('chattiest', 'Letters to the Editor', 'Most comments on other people’s songs.', all, (d) => d.comments, player((v) => n(v, 'comment'))),
+    top('pressure-cooker', 'Pressure Cooker', 'Most dead heats won, when songs finish level and it goes to a tiebreak.', deadHeatWins(heats), (d) => d.wins, player((v) => n(v, 'dead heat'))),
+    top('distant-second', 'The Distant Second', 'Most runner-up finishes. So close, so often.', all, (d) => d.seconds, player((v) => n(v, 'second place'))),
+    {
+      key: 'mutual', title: 'Mutual Appreciation Society', definition: 'The two players who have made each other’s song their top pick most often.',
+      entries: pairs.filter((p) => bestPair && p.total === bestPair).map((p) => ({
+        players: p.players, figure: n(p.total, 'top pick'),
+        detail: `${at.displayName(p.players[0])} → ${at.displayName(p.players[1])}: ${p.ab} · ${at.displayName(p.players[1])} → ${at.displayName(p.players[0])}: ${p.ba}. Joint top picks count.`,
+      })),
+      extra: [], more: 0,
+    },
+    podiumAward('wipeout', 'Biggest Wipeout', 'Largest share of a round’s points lost to a missed vote.', at.entries, (e) => e.shareLost, (e, v) => ({
+      song: songRef(e), player: e.submitter, figure: `${pct(v)} lost`,
+    }), { minValue: 0 }),
+    top('forgetful', 'Dog Ate My Ballot', 'Most songs scoring zero because their owner didn’t vote.', all, (d) => d.missedVotes, player((v) => n(v, 'ballot'))),
+    top('no-show', 'Dog Ate My Entire Music League App', 'Most rounds without a song, in seasons they played. Rounds before they joined don’t count.', all, (d) => d.open - d.entered, player((v) => n(v, 'week'))),
+  ];
+  const perfect = all.filter((d) => d.open > 0 && d.entered === d.open)
+    .sort((a, b) => b.open - a.open || byName(a.player, b.player));
+  if (perfect.length) {
+    out.push({
+      key: 'ever-present', title: 'Dog Ate Nothing O’ Mine', definition: 'A song in every single round of every season they’ve played.',
+      attendance: {
+        total: Math.max(...perfect.map((d) => d.open)),
+        note: 'A shaded centre means they never missed a vote either.',
+        rows: perfect.map((d) => ({
+          player: d.player, rounds: d.open, votedEvery: d.missedVotes === 0,
+          note: (d.late ? `Joined after ${d.late.season} round ${d.late.round}. ` : '') + (d.missedVotes ? `Missed ${n(d.missedVotes, 'vote')}` : 'Voted every round too'),
+        })),
+      },
+      entries: [], extra: [], more: 0,
+    });
+  }
+  return out.filter((a) => a.attendance || a.entries.length);
 }

@@ -21,23 +21,7 @@ export function renderLair(model) {
     return { node };
   }
 
-  const w = titleWords(model);
   const ini = initials(model);
-  const maxWord = Math.max(1, ...w.top.map((d) => d.count));
-
-  const wordsCard = el('div', { class: 'lair-card' },
-    el('h3', null, 'Top 10 words in song titles'),
-    el('ol', { class: 'word-list' }, w.top.map((d, i) => el('li', null,
-      el('span', { class: 'word-list__rank' }, String(i + 1)),
-      el('span', { class: 'word-list__word' }, d.word),
-      el('span', { class: 'word-list__bar', 'aria-hidden': 'true' }, el('span', { style: `width:${(d.count / maxWord) * 100}%` })),
-      el('span', { class: 'word-list__count' }, plural(d.count, 'title'))))),
-    w.alsoTied.length
-      ? el('p', { class: 'lair-note' }, `Also on ${w.top[w.top.length - 1].count}: ${joinAnd(w.alsoTied.map((d) => `“${d.word}”`))}.`)
-      : null,
-    el('p', { class: 'lair-foot' },
-      `Each word counts once per title. Version tags (“- Remastered 2011”) and “feat.” credits are ignored, as are filler words such as “the”, “I” and “you”.`,
-      w.filler[0] ? ` With filler words in, “${w.filler[0].word}” wins on ${plural(w.filler[0].count, 'title')}${w.filler[1] ? `, ahead of “${w.filler[1].word}” (${w.filler[1].count})` : ''}.` : ''));
 
   const songsCard = letterCard({
     title: 'Song titles start with…',
@@ -141,20 +125,8 @@ export function renderLair(model) {
       el('span', { class: 'tally__figure' }, d.average.toFixed(1), el('span', { class: 'visually-hidden' }, ' points per vote'))))),
     el('p', { class: 'lair-foot' }, `A vote is anyone who gave the song at least a point. Everyone has ${model.ballotPoints} to hand out each round.`));
 
-  const lang = titleLanguages(model);
-  const languagesCard = el('div', { class: 'lair-card' },
-    el('h3', null, 'Languages Covered'),
-    el('p', { class: 'lair-sub' }, `${num(lang.languages)} languages, going by song titles. English has ${plural(lang.english, 'title')}. The rest:`),
-    el('ul', { class: 'tally tally--languages' }, lang.others.map((d) => el('li', null,
-      el('span', { class: 'word-list__word' }, d.language),
-      el('span', { class: 'tally__detail' }, d.titles.join(' · ')),
-      el('span', { class: 'tally__figure' }, num(d.count), el('span', { class: 'visually-hidden' }, d.count === 1 ? ' title' : ' titles'))))),
-    el('p', { class: 'lair-foot' },
-      'Judged on the title, whatever the song is sung in. Mixed titles, names and places count as English.',
-      lang.doubles.length ? ` The exception is ${joinAnd(lang.doubles)}, counted twice because the lyrics mix both.` : ''));
-
-  body.append(el('div', { class: 'lair' }, wordsCard, zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard,
-    model.languages.length ? languagesCard : null, renderScrabble(model)));
+  body.append(el('div', { class: 'lair' }, wordsCard(model), zerosCard, songsCard, artistsCard, gapsCard, whatIfCard, dividedCard,
+    model.languages.length ? languagesCard(model) : null, renderScrabble(model)));
   return { node };
 }
 
@@ -176,4 +148,36 @@ function letterCard({ title, stats, unit, foot }) {
         el('span', { class: 'visually-hidden' }, `${l === '#' ? 'Numbers' : l}: ${c}`));
     }));
   return el('div', { class: 'lair-card' }, el('h3', null, title), facts, strip, el('p', { class: 'lair-foot' }, foot));
+}
+
+export function wordsCard(model) {
+  const w = titleWords(model);
+  const maxWord = Math.max(1, ...w.top.map((d) => d.count));
+  return el('div', { class: 'lair-card' },
+    el('h3', null, 'Top 10 words in song titles'),
+    el('ol', { class: 'word-list' }, w.top.map((d, i) => el('li', null,
+      el('span', { class: 'word-list__rank' }, String(i + 1)),
+      el('span', { class: 'word-list__word' }, d.word),
+      el('span', { class: 'word-list__bar', 'aria-hidden': 'true' }, el('span', { style: `width:${(d.count / maxWord) * 100}%` })),
+      el('span', { class: 'word-list__count' }, plural(d.count, 'title'))))),
+    w.alsoTied.length
+      ? el('p', { class: 'lair-note' }, `Also on ${w.top[w.top.length - 1].count}: ${joinAnd(w.alsoTied.map((d) => `“${d.word}”`))}.`)
+      : null,
+    el('p', { class: 'lair-foot' },
+      `Each word counts once per title. Version tags (“- Remastered 2011”) and “feat.” credits are ignored, as are filler words such as “the”, “I” and “you”.`,
+      w.filler[0] ? ` With filler words in, “${w.filler[0].word}” wins on ${plural(w.filler[0].count, 'title')}${w.filler[1] ? `, ahead of “${w.filler[1].word}” (${w.filler[1].count})` : ''}.` : ''));
+}
+
+export function languagesCard(model) {
+  const lang = titleLanguages(model);
+  return el('div', { class: 'lair-card' },
+    el('h3', null, 'Languages Covered'),
+    el('p', { class: 'lair-sub' }, `${num(lang.languages)} languages, going by song titles. English has ${plural(lang.english, 'title')}. The rest:`),
+    el('ul', { class: 'tally tally--languages' }, lang.others.map((d) => el('li', null,
+      el('span', { class: 'word-list__word' }, d.language),
+      el('span', { class: 'tally__detail' }, [...new Set(d.titles)].join(' · ')),
+      el('span', { class: 'tally__figure' }, num(d.count), el('span', { class: 'visually-hidden' }, d.count === 1 ? ' title' : ' titles'))))),
+    el('p', { class: 'lair-foot' },
+      'Judged on the title, whatever the song is sung in. Mixed titles, names and places count as English.',
+      lang.doubles.length ? ` The exception is ${joinAnd(lang.doubles)}, counted twice because the lyrics mix both.` : ''));
 }

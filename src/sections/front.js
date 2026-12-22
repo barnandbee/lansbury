@@ -26,6 +26,13 @@ export function renderFront(model, s) {
     ].filter(Boolean).join(' ');
   }
 
+  // A headline written for this season replaces the worked-out one; a round being voted on still gets a mention.
+  if (model.frontPage) {
+    const live = s.inProgress[0];
+    headline = model.frontPage.headline;
+    standfirst = [model.frontPage.standfirst, live ? `Round ${live.round}, “${live.theme}”, is being voted on now.` : ''].filter(Boolean).join(' ');
+  }
+
   const tile = (label, value, note, isName = false) => el('div', { class: 'tile' },
     el('p', { class: 'tile__label' }, label),
     el('p', { class: `tile__value${isName ? ' tile__value--name' : ''}` }, value),

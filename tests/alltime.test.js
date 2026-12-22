@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { loadRealModel, read } from './helpers.js';
 import { modelFromTexts } from '../src/data/model.js';
 import { readSeasons } from '../src/data/seasons.js';
+import { computeAwards, deadHeats, deadHeatWins } from '../src/data/awards.js';
 import {
-  buildAllTime, allTimeTable, headToHead, bestSongs, bestOfEachSeason, repeatSongs, topArtists, records, matchKey,
+  buildAllTime, playerNumbers, headToHead, bestSongs, bestOfEachPlayer, bestOfEachSeason, repeatSongs, records, matchKey, lifetimeAwards, lineUps,
 } from '../src/data/alltime.js';
 
 /**
@@ -43,20 +44,21 @@ describe('all-time figures, on a made-up league', () => {
     { season: '2001', model: season([[['Ann', 'One', 6], ['Bob', 'Five', 4]], [['Ann', 'Six', 7], ['Bob', 'Seven', 3, true]]]) },
   ]);
 
-  it('measures songs by share of their round and against an even split', () => {
-    const [first] = at.entries;
-    expect([first.season, first.share, first.par]).toEqual(['2001', 0.6, 1.2]);
-    const last = at.entries.find((e) => e.season === '2002' && e.submitter === 'Ann');
-    expect([last.share, last.par]).toEqual([0.6, 2.4]);
-    expect(bestSongs(at, 'share', 1)[0].track).toBe('Six');
-    expect(bestSongs(at, 'par', 1)[0].season).toBe('2002');
-    expect(bestOfEachSeason(at).map((e) => [e.season, e.track])).toEqual([['2002', 'One'], ['2001', 'Six']]);
+  it('measures songs by share of their round, whatever the points on offer', () => {
+    const shares = at.entries.filter((e) => e.submitter === 'Ann').map((e) => [e.season, e.points, e.share]);
+    expect(shares).toEqual([['2001', 6, 0.6], ['2001', 7, 0.7], ['2002', 12, 0.6]]);
   });
 
-  it('only gives a title for a finished season', () => {
-    expect(at.honours.map((h) => [h.season, h.complete, h.champions])).toEqual([['2001', true, ['Ann']], ['2002', false, []]]);
-    expect(allTimeTable(at)[0]).toMatchObject({ player: 'Ann', seasons: 2, rounds: 3, titles: 1, wins: 3 });
-    expect(allTimeTable(at).find((r) => r.player === 'Bob')).toMatchObject({ missedVotes: 1, rounds: 3 });
+  it('only gives a title for a finished season, and sizes the gap against the leader', () => {
+    expect(at.honours.map((h) => [h.season, h.complete, h.champions, h.gap])).toEqual([['2001', true, ['Ann'], 9], ['2002', false, [], 6]]);
+    expect(at.honours[0].gapShare).toBeCloseTo(9 / 13);
+    expect(at.honours[1].spread).toMatchObject({ min: 0, max: 1 });
+  });
+
+  it('counts plain numbers for all seasons or one', () => {
+    expect(playerNumbers(at).map((r) => r.player)).toEqual(['Ann', 'Bob', 'Cat', 'Dee']);
+    expect(playerNumbers(at)[1]).toMatchObject({ player: 'Bob', seasons: 2, rounds: 3, wins: 0, lasts: 2, missedVotes: 1, place: null });
+    expect(playerNumbers(at, '2002')[0]).toMatchObject({ player: 'Ann', rounds: 1, wins: 1, winRate: 1, place: 1, points: 12 });
   });
 
   it('counts head-to-heads from both sides', () => {
@@ -87,7 +89,7 @@ describe('all-time figures, on the real seasons', () => {
   it('has every song from every finished round', () => {
     const songs = editions.flatMap(({ model }) => model.submissions.filter((s) => model.standingsByRound.has(s.round)));
     expect(at.entries.length).toBe(songs.length);
-    expect(allTimeTable(at).reduce((t, r) => t + r.rounds, 0)).toBe(songs.length);
+    expect(playerNumbers(at).reduce((t, r) => t + r.rounds, 0)).toBe(songs.length);
   });
 
   it('never gives a round more than all of its points', () => {
@@ -102,5 +104,52 @@ describe('all-time figures, on the real seasons', () => {
       expect(c.above + c.level + c.below).toBe(c.met);
       expect(c.seasons.reduce((t, s) => t + s.above + s.level + s.below, 0)).toBe(c.met);
     }
+  });
+
+  it('lists one best song each, from rounds of a fair size', () => {
+    const best = bestOfEachPlayer(at);
+    expect(new Set(best.map((e) => e.submitter)).size).toBe(at.players.length);
+    expect(best[0]).toEqual(bestSongs(at, 1)[0]);
+    expect([...best, ...bestOfEachSeason(at)].every((e) => e.songs >= 5)).toBe(true);
+    expect(bestOfEachSeason(at).map((e) => e.season)).toEqual([...at.seasons].reverse());
+  });
+
+  it('matches the season awards where they count the same thing', () => {
+    const life = new Map(lifetimeAwards(at).map((a) => [a.key, a]));
+    expect(life.size % 3).toBe(0); // fills the three-column grid
+    const perSeason = (count) => {
+      const t = {};
+      for (const { model } of editions) for (const [p, n] of count(model)) t[p] = (t[p] || 0) + n;
+      return Math.max(...Object.values(t));
+    };
+    expect(life.get('forgetful').podium[0].value).toBe(perSeason((m) => m.players.map((p) => [p, m.submissions.filter((s) => s.submitter === p && s.didNotVote).length])));
+    expect(life.get('chattiest').podium[0].value).toBe(perSeason((m) => m.players.map((p) => [p, m.votes.filter((v) => v.voter === p && v.comment).length])));
+    expect(life.get('pressure-cooker').podium[0].value).toBe(perSeason((m) => deadHeatWins(deadHeats(m)).map((d) => [d.player, d.wins])));
+    expect(life.get('no-show').podium[0].value).toBe(perSeason((m) => computeAwards(m).find((a) => a.key === 'no-show').absences.rows.map((d) => [d.player, d.value])));
+  });
+
+  it('gives everyone an archetype for each season they played', () => {
+    for (const d of lineUps(at)) expect(d.types.length).toBe(playerNumbers(at).find((r) => r.player === d.player).seasons);
+  });
+});
+
+describe('pressure cooker', () => {
+  it('goes to whoever has won the most dead heats, on the Photo Finish card', () => {
+    const model = loadRealModel();
+    const photo = computeAwards(model).find((a) => a.key === 'closest-round');
+    const most = deadHeatWins(deadHeats(model));
+    expect(photo.note.entries.map((e) => e.player)).toEqual(most.filter((d) => d.wins === most[0].wins).map((d) => d.player));
+    for (const h of deadHeats(model)) expect(h.level).toEqual(expect.arrayContaining(h.winners));
+  });
+});
+
+describe('front pages', () => {
+  it('has a headline for every season, and drops one tied to an earlier round', () => {
+    for (const { path } of readSeasons(read('seasons.csv')).slice(1)) expect(loadRealModel(path).frontPage?.headline).toBeTruthy();
+    const texts = Object.fromEntries(['rounds', 'submissions', 'votes', 'standings'].map((f) => [f, read(`${f}.csv`)]));
+    const last = modelFromTexts(texts).lastScoredRound;
+    const page = (after) => modelFromTexts({ ...texts, season: `Setting,Value\nHeadline,Extra\nHeadline after round,${after}\n` }).frontPage;
+    expect(page(last)).toMatchObject({ headline: 'Extra' });
+    expect(page(last - 1)).toBeNull();
   });
 });

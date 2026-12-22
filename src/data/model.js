@@ -148,6 +148,9 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
       const id = spotifyPlaylistId(season['season playlist']);
       return id ? { id, url: `https://open.spotify.com/playlist/${id}`, embed: `https://open.spotify.com/embed/playlist/${id}` } : null;
     })(),
+    // A front page written for this season. If it's tied to a round, it only runs while that's the latest one.
+    frontPage: season.headline && (!season['headline after round'] || Number(season['headline after round']) === lastScoredRound)
+      ? { headline: season.headline, standfirst: season.standfirst || '' } : null,
     didVote: (round, player) => voted.get(round)?.has(player) ?? false,
     didSubmit: (round, player) => submittedIn.get(round)?.has(player) ?? false,
   };

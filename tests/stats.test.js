@@ -570,7 +570,7 @@ describe('scrabbling for statistics', () => {
 
 describe('award badges', () => {
   it('has a badge for every award, all different', () => {
-    const keys = computeAwards(loadRealModel()).map((a) => a.key);
+    const keys = computeAwards(loadRealModel()).flatMap((a) => [a.key, a.note?.key].filter(Boolean));
     expect(Object.keys(BADGES).sort()).toEqual([...keys].sort());
     expect(new Set(keys.map((k) => JSON.stringify(drawBadge(k)))).size).toBe(keys.length);
   });

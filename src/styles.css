@@ -744,26 +744,45 @@ table.archive { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 /* Section D sub-headers share the section-label face */
 #players .stat__label, #players h4, #players .archetype__label { font-family: var(--label); font-weight: 500; font-size: 13.5px; letter-spacing: 0.05em; line-height: 1.3; }
 
+/* A small award sharing another one's card. */
+.award__note { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.award__note .award__badge svg { width: 48px; height: 60px; }
+.award__note h4 { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin: 0; text-transform: none; letter-spacing: normal; color: var(--ink); }
+.award__note .award__def { margin-bottom: 6px; }
+
 /* ------------------------------------------------------------ all time */
-.places { border-collapse: separate; border-spacing: 3px; font-family: var(--sans); font-size: 13.5px; }
-.places th { font-weight: 600; text-align: left; padding: 4px 10px 4px 0; white-space: nowrap; }
-.places thead th { font-size: 12.5px; vertical-align: bottom; text-align: center; padding: 0 0 4px; }
-.places thead th:first-child { text-align: left; }
-.places thead small { display: block; font-weight: 400; font-size: 11px; color: var(--ink-2); }
-.places td { width: 76px; height: 36px; padding: 0; text-align: center; font-variant-numeric: tabular-nums; background: var(--paper-2); border-radius: 3px; }
-.places .place--none { background: none; color: var(--ink-3); }
-.places :is(.place--1, .place--2, .place--3) { color: #1a1a1a; font-weight: 700; }
-.places .place--1 { background: linear-gradient(#e6c65c, #cfa93a); }
-.places .place--2 { background: linear-gradient(#dcdee2, #b9bcc3); }
-.places .place--3 { background: linear-gradient(#dfab78, #c4895a); }
-/* A season still being played: outlined, because nothing has been won yet. */
-.places .place--live { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); }
-@media (max-width: 560px) { .places { border-spacing: 2px; font-size: 12.5px; } .places td { width: 46px; } .places th { padding-right: 6px; } .places .name { max-width: 6.6em; } }
+.spread { padding: 14px 0 12px; border-top: 1px solid var(--hair); }
+.spread:first-child { border-top: 2px solid var(--ink); }
+.spread__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0 0 2px; }
+.spread__year { font-family: var(--display); font-weight: 900; font-size: 1.5rem; margin: 0; }
+.spread__who { font-family: var(--sans); font-size: 14px; margin: 0; }
+.spread__gap { font-family: var(--sans); font-size: 14px; margin: 0 0 0 auto; }
+@media (max-width: 560px) { .spread__gap { margin-left: 0; flex-basis: 100%; } }
+.spread svg { display: block; width: 100%; overflow: visible; }
+.spread__whisker { stroke: var(--ink-2); stroke-width: 1.5; }
+.spread__box { fill: var(--paper-2); stroke: var(--ink-2); stroke-width: 1.5; }
+.spread__median { stroke: var(--ink); stroke-width: 3; }
+.spread__dot { stroke: var(--paper); stroke-width: 2; cursor: pointer; transition: opacity 0.15s; }
+.spread__dot.is-dim { opacity: 0.2; }
+.spread__hit { fill: transparent; cursor: pointer; }
+.spread__bracket { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.spread text { font-family: var(--sans); font-size: 12px; fill: var(--ink); }
+.spread__label { font-weight: 700; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.spread__axis text { fill: var(--ink-2); font-size: 11.5px; }
 .alltime-table { font-size: 14px; }
 .alltime-table td, .alltime-table th { white-space: nowrap; }
+.alltime-table thead button { background: none; border: 0; padding: 4px 0; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+.alltime-table thead th[aria-sort="ascending"] button::after { content: ' ▲'; }
+.alltime-table thead th[aria-sort="descending"] button::after { content: ' ▼'; }
+.alltime-table thead th[aria-sort] { color: var(--ink); }
 .tally--songs { border-top: 2px solid var(--ink); }
 .tally--songs li { padding: 10px 0; }
 .tally--songs .who { font-family: var(--sans); font-size: 13.5px; font-weight: 600; }
+.years { list-style: none; margin: 6px 0 0; padding: 0; }
+.years li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 5px 0; }
+.years .sprite svg { width: 32px; height: 32px; border-width: 3px; }
+.years__name { font-family: var(--display); font-weight: 700; font-size: 1.05rem; line-height: 1.2; margin: 0; }
+.years a { font-family: var(--sans); font-size: 12px; color: var(--ink-2); }
 .repeats { list-style: none; margin: 0; padding: 0; }
 .repeats li { padding: 10px 0; border-bottom: 1px dotted var(--hair); }
 .repeats p { margin: 0; }

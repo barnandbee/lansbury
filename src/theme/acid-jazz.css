@@ -44,10 +44,9 @@
 [data-theme="acid"] :is(#rounds, #table)   { --spin: 80deg; --above: #07403d; --paper: #5a0f2b; --pop: #ffd21a; --extrude: #f04a00; }
 [data-theme="acid"] :is(#votes, #duels)    { --spin: 160deg; --above: #5a0f2b; --paper: #23167a; --pop: #ff9ad2; --extrude: #d0320a; }
 [data-theme="acid"] :is(#players, #best)  { --spin: 20deg; --above: #23167a; --paper: #33400a; --pop: #ffd21a; --extrude: #c2185b; }
-[data-theme="acid"] :is(#awards, #repeats)   { --spin: 100deg; --above: #33400a; --paper: #5c2206; --pop: #5ff0da; --extrude: #a3126a; }
-[data-theme="acid"] #archive  { --spin: 200deg; --above: #5c2206; --paper: #4c0f57; --pop: #d4f534; --extrude: #e23d00; }
-[data-theme="acid"] #lair     { --spin: 60deg; --above: #4c0f57; --paper: #053b57; --pop: #ffb35c; --extrude: #b3126f; }
-[data-theme="acid"] #records { --spin: 60deg; --above: #5c2206; --paper: #053b57; --pop: #ffb35c; --extrude: #b3126f; }
+[data-theme="acid"] :is(#awards, #lifetime)   { --spin: 100deg; --above: #33400a; --paper: #5c2206; --pop: #5ff0da; --extrude: #a3126a; }
+[data-theme="acid"] :is(#archive, #repeats)  { --spin: 200deg; --above: #5c2206; --paper: #4c0f57; --pop: #d4f534; --extrude: #e23d00; }
+[data-theme="acid"] :is(#lair, #records)     { --spin: 60deg; --above: #4c0f57; --paper: #053b57; --pop: #ffb35c; --extrude: #b3126f; }
 [data-theme="acid"] .colophon { --above: #053b57; --paper: #ff7ab8; --ink: #2f0a45; --pop: #2f0a45; --focus: #2f0a45; }
 
 [data-theme="acid"], [data-theme="acid"] body { overflow-x: clip; }

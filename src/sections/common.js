@@ -28,6 +28,10 @@ export function spotifyLink(url, label = 'Spotify') {
     label, el('span', { class: 'visually-hidden' }, ' (opens in a new tab)'));
 }
 
+/** A round's address and name. The all-time page supplies its own, because its rounds are in different seasons. */
+export const roundHref = (model, e) => (model.roundHref ? model.roundHref(e) : `#rounds/${e.round}`);
+export const roundName = (model, e) => (model.roundHref ? `${e.season} round ${e.round}` : `Round ${e.round}`);
+
 /** "Track — Artist" with round and a Spotify link. */
 export function songRef(model, s, { showSubmitter = false, showRound = true } = {}) {
   const meta = [];

@@ -4,7 +4,7 @@ import { voteMatrix, allProfiles } from './stats.js';
 const MAX_SHOWN = 3;
 
 /** Pick every item sharing the best value. `better(a, b)` > 0 means a beats b. */
-function winners(items, value, { lowest = false, tiebreak } = {}) {
+export function winners(items, value, { lowest = false, tiebreak } = {}) {
   const valid = items.filter((d) => Number.isFinite(value(d)));
   if (!valid.length) return { top: [], value: null };
   const best = lowest ? Math.min(...valid.map(value)) : Math.max(...valid.map(value));
@@ -14,7 +14,7 @@ function winners(items, value, { lowest = false, tiebreak } = {}) {
 }
 
 /** A shared-winner award: the first few ties are `entries`, the rest go in `extra` (shown on demand). */
-function award(key, title, definition, top, toEntry) {
+export function award(key, title, definition, top, toEntry) {
   const all = top.map(toEntry);
   return {
     key, title, definition,
@@ -28,7 +28,7 @@ function award(key, title, definition, top, toEntry) {
  * A top-three award. Places use the three best distinct values, so ties share a step
  * (e.g. 25, 18, 18, 16 → gold, two silvers, bronze). `entries` holds the winners.
  */
-function podiumAward(key, title, definition, items, value, toEntry, { minValue = -Infinity, medals = false } = {}) {
+export function podiumAward(key, title, definition, items, value, toEntry, { minValue = -Infinity, medals = false } = {}) {
   const valid = items.filter((d) => Number.isFinite(value(d)) && value(d) > minValue);
   const values = [...new Set(valid.map(value))].sort((a, b) => b - a).slice(0, 3);
   const podium = values.map((v, i) => ({
@@ -50,9 +50,33 @@ function spells(rounds, allRounds) {
   return out;
 }
 
-const songRef = (s) => ({
-  round: s.round, theme: s.theme, track: s.track, artist: s.artist, submitter: s.submitter, spotifyLink: s.spotifyLink, id: s.id,
+export const songRef = (s) => ({
+  season: s.season, round: s.round, theme: s.theme, track: s.track, artist: s.artist, submitter: s.submitter, spotifyLink: s.spotifyLink, id: s.id,
 });
+
+/** Rounds where two or more songs finished level on the winning score. `winners` came first on Music League's tiebreak. */
+export function deadHeats(model) {
+  return model.scoredRounds.map((round) => {
+    const songs = model.subsByRound.get(round) || [];
+    const best = Math.max(0, ...songs.map((s) => s.points));
+    const level = songs.filter((s) => best > 0 && s.points === best);
+    return { round, points: best, level: level.map((s) => s.submitter), winners: level.filter((s) => s.rank === 1).map((s) => s.submitter) };
+  }).filter((d) => d.level.length > 1);
+}
+
+/** Dead heats won and entered, per player who has won at least one, best first. */
+export function deadHeatWins(heats) {
+  const by = new Map();
+  for (const h of heats) {
+    for (const p of h.level) {
+      const d = by.get(p) || { player: p, wins: 0, entered: 0, rounds: [] };
+      d.entered += 1;
+      if (h.winners.includes(p)) { d.wins += 1; d.rounds.push(h.round); }
+      by.set(p, d);
+    }
+  }
+  return [...by.values()].filter((d) => d.wins).sort((a, b) => b.wins - a.wins || a.entered - b.entered || a.player.localeCompare(b.player));
+}
 
 export function computeAwards(model) {
   const out = [];
@@ -164,6 +188,18 @@ export function computeAwards(model) {
         ? `level on ${d.first.points} with “${d.second.track}”, first on Music League’s tiebreak`
         : `${d.first.points}–${d.second.points} over “${d.second.track}”`,
     })));
+
+    // 9a. Pressure Cooker: a note on the same card for whoever wins the dead heats
+    const cooker = winners(deadHeatWins(deadHeats(model)), (d) => d.wins);
+    if (cooker.top.length) {
+      out[out.length - 1].note = {
+        key: 'pressure-cooker', title: 'Pressure Cooker', definition: 'Most dead heats won.',
+        entries: cooker.top.map((d) => ({
+          player: d.player, figure: `${n(d.wins, 'dead heat')} won`,
+          detail: `of ${d.entered} they were in: ${d.rounds.length === 1 ? 'round' : 'rounds'} ${d.rounds.join(', ')}`,
+        })),
+      };
+    }
   }
 
   // 10. Landslide

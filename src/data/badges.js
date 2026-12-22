@@ -253,6 +253,19 @@ GkGkkkkkkGkG
 .GGGGGGGGGG.
 ............
 ............`) },
+  'pressure-cooker': { frame: 'shield', ribbon: 'ro', emblem: grid(`
+...w..w..w..
+..w..w..w...
+.....yy.....
+....rrrr....
+..GGGGGGGG..
+.gggggggggg.
+.gwggggggGg.
+TTgggyygggTT
+.gggyrryggG.
+.ggggyyggGG.
+.gGGGGGGGGG.
+..oyoyoyoy..`) },
   'landslide': { frame: 'shield', ribbon: 'tT', emblem: grid(`
 ............
 .....ww.....
