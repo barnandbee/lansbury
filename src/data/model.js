@@ -46,6 +46,8 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
   const playerList = [...names].filter(Boolean).sort(byName);
 
   const playerMeta = new Map(players.map((p) => [p.player, p]));
+  /** The last round played before this player joined; 0 for anyone there from the start. */
+  const joinedAfter = (p) => playerMeta.get(p)?.joinedAfter || 0;
   const displayName = (p) => playerMeta.get(p)?.displayName || p;
 
   // Rounds: rounds.csv is the master list. Fall back to rounds seen in other files.
@@ -119,6 +121,8 @@ export function buildModel({ rounds, submissions, votes, standings, players = []
     players: playerList,
     playerMeta,
     displayName,
+    joinedAfter,
+    hadJoined: (round, player) => round > joinedAfter(player),
     subsByRound,
     subById,
     votesBySub,

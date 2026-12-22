@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { loadRealModel } from './helpers.js';
 import { modelFromTexts } from '../src/data/model.js';
 import {
-  summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows, uniqueLinks,
+  summary, raceSeries, roundDetail, voteMatrix, allProfiles, archiveRows, uniqueLinks, playerProfile,
 } from '../src/data/stats.js';
 import { computeAwards } from '../src/data/awards.js';
 import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
@@ -300,6 +300,12 @@ describe('season playlist', () => {
     expect(model.seasonPlaylist.embed).toBe('https://open.spotify.com/embed/playlist/2P4L30ruzC4vxRjtoxBuon');
   });
 
+  it('gives every season its own', () => {
+    const ids = ['', '2025/', '2024/', '2023/', '2022/'].map((path) => loadRealModel(path).seasonPlaylist?.id);
+    expect(ids.every(Boolean)).toBe(true);
+    expect(new Set(ids).size).toBe(5);
+  });
+
   it('is simply absent without season.csv', () => {
     const model = modelFromTexts({ rounds: 'ID,Created,Name,Description,Playlist URL\n', submissions: '', votes: '', standings: '' });
     expect(model.seasonPlaylist).toBeNull();
@@ -410,6 +416,22 @@ describe('varied fareed and dog ate my ballot', () => {
     expect(get('forgetful').podium.map((p) => [p.value, p.entries.map((e) => e.player).sort()])).toEqual([
       [5, ['Sean']], [4, ['coultoncm']], [3, ['Daniel Anselm', 'Olivia']],
     ]);
+  });
+});
+
+describe('joining after the first round', () => {
+  const model = loadRealModel('2022/');
+  it('is not counted as a miss', () => {
+    expect(playerProfile(model, 'Alex')).toMatchObject({ joinedAfter: 1, missedRounds: [], roundsPlayed: 19, roundsAvailable: 20 });
+    expect(roundDetail(model, 1).absent).not.toContain('Alex');
+    expect(roundDetail(model, 1).notYetJoined).toEqual(['Alex']);
+    const awards = computeAwards(model);
+    expect(awards.find((a) => a.key === 'no-show').absences.rows.map((d) => d.player)).not.toContain('Alex');
+    expect(awards.find((a) => a.key === 'ever-present').attendance.rows.find((d) => d.player === 'Alex'))
+      .toMatchObject({ rounds: 19, note: 'Joined after round 1. Voted every round too' });
+  });
+  it('changes nothing for a season without players.csv', () => {
+    expect(loadRealModel().players.every((p) => loadRealModel().joinedAfter(p) === 0)).toBe(true);
   });
 });
 

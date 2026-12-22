@@ -286,8 +286,7 @@ export function computeAwards(model) {
   {
     const rounds = model.scoredRounds;
     const rows = model.players.map((player) => {
-      const missed = rounds.filter((r) => model.standingsByRound.get(r).get(player)?.submitted === false
-        || !model.standingsByRound.get(r).has(player));
+      const missed = rounds.filter((r) => model.hadJoined(r, player) && !model.standingsByRound.get(r).get(player)?.submitted);
       return { player, missed, value: missed.length };
     }).sort((a, b) => b.value - a.value || model.displayName(a.player).localeCompare(model.displayName(b.player), 'en', { sensitivity: 'base' }));
     const missers = rows.filter((d) => d.value > 0);
@@ -297,7 +296,7 @@ export function computeAwards(model) {
         definition: 'Rounds without a song submitted. Each square is a round; the filled ones got away.',
         absences: {
           rounds,
-          rows: missers.map((d) => ({ ...d, figure: `${d.value} ${d.value === 1 ? 'week' : 'weeks'} missed` })),
+          rows: missers.map((d) => ({ ...d, joinedAfter: model.joinedAfter(d.player), figure: `${d.value} ${d.value === 1 ? 'week' : 'weeks'} missed` })),
         },
         entries: [], extra: [], more: 0,
       });
@@ -314,9 +313,11 @@ export function computeAwards(model) {
           total: rounds.length,
           rows: perfect.map((d) => {
             const missedVotes = byPlayer.get(d.player)?.penalties.length ?? 0;
+            const late = model.joinedAfter(d.player);
             return {
               player: d.player,
-              note: missedVotes ? `Missed ${missedVotes === 1 ? 'one vote' : `${missedVotes} votes`}` : 'Voted every round too',
+              rounds: rounds.filter((r) => r > late).length,
+              note: (late ? `Joined after round ${late}. ` : '') + (missedVotes ? `Missed ${missedVotes === 1 ? 'one vote' : `${missedVotes} votes`}` : 'Voted every round too'),
               votedEvery: missedVotes === 0,
             };
           }),

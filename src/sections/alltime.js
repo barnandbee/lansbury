@@ -323,7 +323,12 @@ function renderRecords({ at, roundLink, seasonLink }) {
     card('Best Season for Wins', 'Share of a season’s rounds won.',
       top(r.seasonWins, (d) => d.rate, (d) => ({ main: who(d.player), detail: [seasonLink(d.season), ` · ${num(d.wins)} of ${plural(d.rounds, 'round')}`], figure: pct(d.rate) }))),
     card('Never Off Duty', `Rounds entered and voted in, out of ${num(at.rounds.length)}.`,
-      top(r.everPresent, (d) => d.rounds, (d) => ({ main: who(d.player), figure: num(d.rounds) }))),
+      top(r.everPresent, (d) => d.rounds, (d) => ({
+        main: who(d.player), figure: num(d.rounds),
+        detail: d.joinedAfter
+          ? [d.rounds + d.before === at.rounds.length ? 'every one since joining after ' : 'joined after ', roundLink(d.joinedAfter)]
+          : null,
+      }))),
     card('The Dog’s Best Friend', 'Most rounds where a missed vote wiped out the points.',
       top(r.missed, (d) => d.missedVotes, (d) => ({ main: who(d.player), detail: `in ${plural(d.rounds, 'round')}`, figure: num(d.missedVotes) })))));
   return { node };

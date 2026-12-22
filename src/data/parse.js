@@ -93,6 +93,7 @@ export function typePlayers(rows) {
       player: str(r['Player']),
       displayName: str(r['Display name']),
       colour: str(r['Colour'] ?? r['Color']),
+      joinedAfter: Math.max(0, int(r['Joined after round']) || 0),
     }))
     .filter((p) => p.player);
 }

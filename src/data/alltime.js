@@ -35,7 +35,7 @@ export function buildAllTime(editions) {
       const list = songs.map((s) => ({
         ...s, season, songs: songs.length, share: s.points / given, par: (s.points / given) * songs.length,
       }));
-      rounds.push({ season, round, theme: songs[0].theme, entries: list });
+      rounds.push({ season, round, theme: songs[0].theme, entries: list, notYetJoined: model.players.filter((p) => !model.hadJoined(round, p)) });
       entries.push(...list);
     }
   }
@@ -207,7 +207,12 @@ export function records(at) {
     waits,
     titleRaces: at.honours.filter((h) => h.complete && h.champions.length === 1).sort((a, b) => a.gapShare - b.gapShare),
     missed: allTimeTable(at).filter((r) => r.missedVotes).sort((a, b) => b.missedVotes - a.missedVotes || byName(a.player, b.player)),
-    everPresent: at.players.map((player) => ({ player, rounds: at.entries.filter((e) => e.submitter === player && !e.didNotVote).length }))
+    everPresent: at.players.map((player) => ({
+      player,
+      rounds: at.entries.filter((e) => e.submitter === player && !e.didNotVote).length,
+      before: at.rounds.filter((r) => r.notYetJoined.includes(player)).length,
+      joinedAfter: at.rounds.filter((r) => r.notYetJoined.includes(player)).at(-1) || null,
+    }))
       .sort((a, b) => b.rounds - a.rounds || byName(a.player, b.player)),
   };
 }

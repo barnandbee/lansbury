@@ -107,7 +107,8 @@ export function renderRace(model) {
       if (state.mode === 'gap') value = d.gap === 0 ? 'leads' : `−${num(d.gap)}`;
       else value = num(d.total);
       let delta;
-      if (!d.submitted) delta = el('span', { class: 'badge', title: 'Did not submit a song' }, 'no song');
+      if (!model.hadJoined(r, p)) delta = el('span', { class: 'badge', title: 'Not in the league yet' }, 'yet to join');
+      else if (!d.submitted) delta = el('span', { class: 'badge', title: 'Did not submit a song' }, 'no song');
       else if (d.didNotVote) delta = el('span', { class: 'badge badge--alert', title: 'Did not vote, so scored 0' }, '⚠ no vote');
       else delta = `+${d.roundPoints}`;
       const move = prev ? prev.position - d.position : 0;

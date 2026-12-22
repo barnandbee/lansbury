@@ -92,7 +92,7 @@ export function renderPlayers(model) {
     const stat = (label, value, noteText) => el('div', { class: 'stat' },
       el('p', { class: 'stat__label' }, label), el('p', { class: 'stat__value' }, value), noteText ? el('p', { class: 'stat__note' }, noteText) : null);
     view.append(el('div', { class: 'stats' },
-      stat('Rounds played', `${p.roundsPlayed}`, `of ${p.roundsAvailable}${p.missedRounds.length ? ` · missed ${p.missedRounds.length}` : ''}`),
+      stat('Rounds played', `${p.roundsPlayed}`, `of ${p.roundsAvailable}${p.joinedAfter ? ` · joined after round ${p.joinedAfter}` : ''}${p.missedRounds.length ? ` · missed ${p.missedRounds.length}` : ''}`),
       stat('Round wins', `${p.wins.length}`, p.wins.length ? `round${p.wins.length > 1 ? 's' : ''} ${p.wins.map((s) => s.round).join(', ')}` : 'not yet'),
       stat('Podiums', `${p.podiums.length}`, 'top-three finishes'),
       stat('Average finish', one(p.averageFinish), p.averageField ? `in fields of ~${Math.round(p.averageField)}` : ''),

@@ -96,6 +96,7 @@ jonnyleslie89,Another Name,
 
 - `Player` must match the username in the other files exactly.
 - `Display name` is shown everywhere instead of the username. Leave it blank to keep the username.
+- `Joined after round` is optional: for someone who joined partway through, the last round played before they did. Rounds up to then aren't counted as missed, and their profile says when they joined. `data/2022/players.csv` has an example.
 - `Colour` is optional: a hex colour such as `#1f6fd1` used in every theme. Leave it blank to keep the default palette.
 
 Anyone not listed keeps their username.

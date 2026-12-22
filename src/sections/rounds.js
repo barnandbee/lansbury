@@ -93,6 +93,11 @@ export function renderRounds(model) {
         `Sat this one out: ${d.absent.map((p) => model.displayName(p)).join(', ')}.`));
     }
 
+    if (d.notYetJoined.length && d.hasData) {
+      view.append(el('p', { class: 'muted', style: 'font-size:14px;margin:0 0 12px' },
+        `Not in the league yet: ${d.notYetJoined.map((p) => model.displayName(p)).join(', ')}.`));
+    }
+
     if (!d.hasData) {
       view.append(el('div', { class: 'callout' }, el('p', null, d.completed
         ? 'No songs recorded for this round.'

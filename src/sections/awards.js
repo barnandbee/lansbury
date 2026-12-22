@@ -123,7 +123,10 @@ function absenceStrips(model, a) {
         class: 'absences__strip', style: `color:${colourVar(model, d.player)};grid-template-columns:repeat(${rounds.length}, minmax(0, 1fr))`,
         role: 'img',
         'aria-label': d.value ? `Missed rounds ${d.missed.join(', ')}` : `Submitted in all ${rounds.length} rounds`,
-      }, rounds.map((r) => el('span', { class: missed.has(r) ? 'is-missed' : '', title: `Round ${r}${missed.has(r) ? ': no song' : ''}` }))));
+      }, rounds.map((r) => el('span', { 
+        class: missed.has(r) ? 'is-missed' : r <= d.joinedAfter ? 'is-before' : '',
+        title: `Round ${r}${missed.has(r) ? ': no song' : r <= d.joinedAfter ? ': not in the league yet' : ''}`,
+      }))));
   }));
   const axis = el('div', { class: 'absences__axis', 'aria-hidden': 'true' },
     el('span', null, `Round ${rounds[0]}`), el('span', null, `Round ${rounds[rounds.length - 1]}`));
@@ -138,12 +141,12 @@ function attendanceRings(model, a) {
     svg('svg', { viewBox: '0 0 64 64', class: 'attendance__ring', style: `color:${colourVar(model, d.player)}`, 'aria-hidden': 'true' },
       svg('circle', { cx: 32, cy: 32, r: R, fill: 'none', stroke: 'currentColor', 'stroke-width': 7 }),
       d.votedEvery ? svg('circle', { cx: 32, cy: 32, r: R - 7, fill: 'currentColor', opacity: 0.16 }) : null,
-      svg('text', { x: 32, y: 31, 'text-anchor': 'middle', class: 'attendance__num' }, String(total)),
-      svg('text', { x: 32, y: 43, 'text-anchor': 'middle', class: 'attendance__of' }, `of ${total}`)),
+      svg('text', { x: 32, y: 31, 'text-anchor': 'middle', class: 'attendance__num' }, String(d.rounds)),
+      svg('text', { x: 32, y: 43, 'text-anchor': 'middle', class: 'attendance__of' }, `of ${d.rounds}`)),
     el('span', { class: 'attendance__who' }, playerTag(model, d.player)),
     el('span', { class: 'attendance__note' }, d.note))));
   return el('div', null, list,
-    el('p', { class: 'attendance__key' }, `Every ring is ${total} rounds out of ${total}. A shaded centre means they never missed a vote either.`));
+    el('p', { class: 'attendance__key' }, `Every ring is ${total} rounds out of ${total}${rows.some((d) => d.rounds < total) ? ', or every round since joining' : ''}. A shaded centre means they never missed a vote either.`));
 }
 
 const PLACE = ['1st', '2nd', '3rd'];

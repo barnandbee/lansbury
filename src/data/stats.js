@@ -89,12 +89,14 @@ export function roundDetail(model, roundNumber) {
   const absent = model.standingsByRound.get(roundNumber)
     ? [...model.standingsByRound.get(roundNumber).values()].filter((r) => !r.submitted).map((r) => r.player)
     : [];
+  const hadJoined = (p) => model.hadJoined(roundNumber, p);
   return {
     ...round,
     songs,
     margin,
     penalties,
-    absent,
+    absent: absent.filter(hadJoined),
+    notYetJoined: absent.filter((p) => !hadJoined(p)),
     notes: model.notes.get(roundNumber) || [],
     commentary: model.commentary.get(roundNumber) || null,
     hasData: songs.length > 0,
@@ -234,7 +236,9 @@ export function playerProfile(model, player, matrix = voteMatrix(model)) {
     artists,
     penalties: penalties.map((r) => r.round),
     penaltyPointsLost: sum(penaltySongs, (s) => s.pointsBeforePenalty - s.points),
-    missedRounds: model.scoredRounds.filter((r) => !model.didSubmit(r, player)),
+    joinedAfter: model.joinedAfter(player),
+    // Rounds from before they joined aren't misses.
+    missedRounds: model.scoredRounds.filter((r) => model.hadJoined(r, player) && !model.didSubmit(r, player)),
     commentsReceived: received.filter((v) => v.comment).length,
     commentsGiven: given.filter((v) => v.comment).length,
     songs: subs,
