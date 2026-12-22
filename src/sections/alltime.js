@@ -301,7 +301,7 @@ function renderDuels({ at, seasonLink }) {
     el('div', { class: 'legend-ramp', 'aria-hidden': 'true' }, el('span', null, pct(lo)), el('span', { class: 'ramp' }), el('span', null, `${pct(hi)} of rounds finished higher`),
       heated.length ? [el('span', { class: 'legend-heated' }), el('span', null, 'Closest rivalries')] : null),
     heated.length ? el('div', { class: 'heated' },
-      el('h3', null, '🔥 Too close to call'),
+      el('h3', null, 'Too close to call'),
       el('ol', { class: 'tally' }, heated.map((c) => el('li', null,
         el('span', { class: 'word-list__rank' }, `${c.place}${heated.some((o) => o !== c && o.place === c.place) ? '=' : ''}`),
         el('div', { class: 'tally__main' }, el('div', { class: 'heated__pair' }, playerTag(at, c.player), ' v ', playerTag(at, c.rival)),
