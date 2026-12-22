@@ -67,6 +67,8 @@ Scoring always uses the `Points` column in `submissions.csv`, which is already z
 
 `data/seasons.csv` lists the seasons (`Season,Folder`). The first row is the current one, whose files sit in `data/` itself. To add a past season, put its CSVs (same names and columns as above) in a folder such as `data/2025/` and add a row, `2025,2025`. Season tabs appear at the top of the page once there's more than one, and `?season=2025` links straight to a season. Players who are also in the current season keep their colour.
 
+The last tab, **All time** (`?season=all`), adds every season together: final positions, an all-time table, head-to-heads, best songs, repeat entries and records. It needs no files of its own and includes the current season's finished rounds. Voters have had 10, 15 or 20 points to give over the years, so it never adds up raw points. It uses each song's share of the points given out in its round, and compares that share with an even split between the songs in the round (`src/data/alltime.js`).
+
 ### Updating after round 50 (or for next year's league)
 
 1. Export the four CSVs from Music League again, with the same file names and columns.

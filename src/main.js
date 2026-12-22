@@ -28,6 +28,8 @@ import { renderPlayers } from './sections/players.js';
 import { renderAwards } from './sections/awards.js';
 import { renderArchive } from './sections/archive.js';
 import { renderLair } from './sections/lair.js';
+import { renderAllTime } from './sections/alltime.js';
+import { seasonHref } from './data/seasons.js';
 
 initThemeToggle(document.getElementById('theme-toggle'));
 
@@ -43,6 +45,15 @@ async function start() {
       el('h2', { class: 'section__title' }, 'Stop the presses'),
       el('p', null, 'The league data couldn’t be loaded. Check that the CSV files are in the data/ folder.'),
       el('pre', null, String(err?.message || err))));
+    return;
+  }
+
+  if (edition.allTime) {
+    seasonTabs(edition);
+    const page = renderAllTime(edition);
+    clear(main).append(...page.nodes);
+    setupRouting(page.sections);
+    setupNavHighlight();
     return;
   }
 
@@ -88,20 +99,27 @@ async function start() {
   setupNavHighlight();
 }
 
-/** Season tabs (once there's more than one), and the parts of the page shell that change with the season. */
-function setUpMasthead({ seasons, season, past }, model, year) {
+/** The parts of the page shell that change with the season. */
+function setUpMasthead(edition, model, year) {
+  const { season, past } = edition;
   document.title = `The Lansbury Gazette · Lansbury League ${roman(year)}`;
   const first = model.rounds.find((r) => r.date)?.date;
   if (past) document.getElementById('est').textContent = first ? `From the archives: ${first.getUTCFullYear()}` : 'From the archives';
   for (const a of document.querySelectorAll('.colophon a[href^="data/"]')) {
     a.setAttribute('href', a.getAttribute('href').replace('data/', `data/${season.path}`));
   }
+  seasonTabs(edition);
+}
+
+/** The bar along the top: one tab per season, then the all-time page. Hidden when there's only one season. */
+function seasonTabs({ seasons, season, allTime }) {
   if (seasons.length < 2) return;
   const tabs = document.getElementById('seasons');
   tabs.hidden = false;
   clear(tabs.querySelector('ul')).append(...seasons.map((s, i) => el('li', null,
-    el('a', { href: i ? `?season=${encodeURIComponent(s.season)}` : './', 'aria-current': s === season ? 'page' : null },
-      s.season, i ? null : el('span', { class: 'seasons__now' }, ' this year')))));
+    el('a', { href: seasonHref(seasons, s.season), 'aria-current': s === season ? 'page' : null },
+      s.season, i ? null : el('span', { class: 'seasons__now' }, ' this year')))),
+  el('li', { class: 'seasons__all' }, el('a', { href: '?season=all', 'aria-current': allTime ? 'page' : null }, 'All time')));
 }
 
 function parseHash() {

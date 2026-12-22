@@ -15,6 +15,17 @@ export function pickSeason(seasons, search = '') {
   return seasons.find((s) => s.season === wanted) || seasons[0] || { season: '', folder: '', path: '' };
 }
 
+/** Whether the address asks for the all-time page (?season=all). It needs more than one season to add up. */
+export function wantsAllTime(seasons, search = '') {
+  return seasons.length > 1 && new URLSearchParams(search).get('season') === 'all';
+}
+
+/** Address of a season's page, with an optional part of it such as "rounds/19". */
+export function seasonHref(seasons, season, hash = '') {
+  const page = season === seasons[0]?.season ? './' : `?season=${encodeURIComponent(season)}`;
+  return hash ? `${page}#${hash}` : page;
+}
+
 /**
  * Palette slot for each player in a season. Anyone in the current season keeps their slot from it;
  * everyone else takes the free slots in order. Slots past the end of the palette fall back to grey.

@@ -1,7 +1,7 @@
 // Browser-only: fetch the CSVs at runtime. Everything else in src/data is DOM-free.
 import { modelFromTexts } from './model.js';
 import { parseCsv, typeStandings } from './parse.js';
-import { readSeasons, pickSeason } from './seasons.js';
+import { readSeasons, pickSeason, wantsAllTime } from './seasons.js';
 
 const REQUIRED = ['rounds', 'submissions', 'votes', 'standings'];
 const OPTIONAL = { players: 'players', notes: 'round-notes', season: 'season', commentary: 'round-commentary', wipeouts: 'wipeouts', languages: 'languages' };
@@ -23,9 +23,14 @@ const DATA = `${import.meta.env.BASE_URL}data/`;
 /**
  * Load the season named in the address (or the current one), along with the list of seasons and,
  * for a past season, who plays in the current one, so that returning players keep their colour.
+ * ?season=all loads every season instead, as `editions`.
  */
 export async function loadSeason(search = location.search) {
   const seasons = readSeasons(await fetchText(`${DATA}seasons.csv`, true).catch(() => ''));
+  if (wantsAllTime(seasons, search)) {
+    const editions = await Promise.all(seasons.map(async (s) => ({ season: s.season, model: await loadModel(`${DATA}${s.path}`) })));
+    return { seasons, allTime: true, editions, currentPlayers: editions[0].model.players };
+  }
   const season = pickSeason(seasons, search);
   const past = seasons.length > 0 && season !== seasons[0];
   const [model, current] = await Promise.all([
