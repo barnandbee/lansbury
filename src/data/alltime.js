@@ -141,7 +141,7 @@ export function headToHead(at) {
 }
 
 /** Pairs need this many rounds together before they count as rivals. */
-export const RIVAL_ROUNDS = 100;
+export const RIVAL_ROUNDS = 25;
 /** The closest head-to-heads: smallest gap in finishes above each other, as a share of rounds together. */
 export function closestRivalries(at, limit = 3) {
   const gap = (c) => Math.abs(c.above - c.below) / c.met;
