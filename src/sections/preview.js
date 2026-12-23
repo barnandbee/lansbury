@@ -7,7 +7,7 @@ import { racecard, FORM } from '../data/preview.js';
 import { QUESTION } from '../data/quiz-sprites.js';
 import { seasonHref } from '../data/seasons.js';
 import { applyPlayerColours, colourVar } from '../theme/colours.js';
-import { sectionShell, playerTag, sprite, pixels, mastheadBlock } from './common.js';
+import { sectionShell, playerTag, microphone, sprite, pixels, mastheadBlock } from './common.js';
 
 export function renderPreview({ seasons, upcoming, preview, editions, currentPlayers }) {
   const at = buildAllTime(editions);
@@ -59,7 +59,7 @@ function renderFront({ at, year, lastYear, runners, settings }) {
 
 /** Same voice as the round-by-round commentary, before there are any rounds. */
 function renderCommentary({ settings, year, trends }, letter) {
-  const { node, body } = sectionShell({ id: 'commentary', kicker: `${letter} · The Commentary Box`, title: '🎙️ Chat JohnPT Motson looks ahead' });
+  const { node, body } = sectionShell({ id: 'commentary', kicker: `${letter} · The Commentary Box`, title: [microphone(), 'Chat JohnPT Motson looks ahead'] });
   body.append(el('div', { class: 'preview-talk' }, settings.commentary.split(/\n\s*\n/).map((p) => el('p', null, p.trim()))),
     trends.length ? el('div', { class: 'trends' },
       el('h3', null, `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][trends.length] || trends.length} key ${trends.length === 1 ? 'trend' : 'trends'}`),

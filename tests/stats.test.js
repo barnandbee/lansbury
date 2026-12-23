@@ -11,7 +11,7 @@ import { archetypes, CATALOGUE, FALLBACK } from '../src/data/archetypes.js';
 import { CHARACTERS } from '../src/data/lansbury.js';
 import { scoreText, scrabbleTops, layOut, VALUES } from '../src/data/scrabble.js';
 import { BADGES, FRAMES, drawBadge } from '../src/data/badges.js';
-import { SPRITES, PIXELS } from '../src/data/sprites.js';
+import { SPRITES, PIXELS, MICROPHONE } from '../src/data/sprites.js';
 import { legible, parseCsv, spotifyPlaylistId } from '../src/data/parse.js';
 import { titleWords, initials, cleanTitle, firstChar, zerosGiven, winGaps, withoutPenalties, fullAttendance, pointsPerVote, titleLanguages, INVENTED, NO_WORDS } from '../src/data/trivia.js';
 
@@ -497,6 +497,10 @@ describe('archetypes', () => {
         for (const c of r) expect(c === '.' || c in PIXELS, `${key} row ${y}: ${c}`).toBe(true);
       });
     }
+  });
+  it('has an even-edged microphone for the commentator', () => {
+    expect(new Set(MICROPHONE.map((r) => r.length))).toEqual(new Set([13]));
+    for (const c of MICROPHONE.join('')) expect(c === '.' || c === '#' || c in PIXELS, c).toBe(true);
   });
   it('has a different Angela Lansbury character for every archetype', () => {
     expect(Object.keys(CHARACTERS).sort()).toEqual([...CATALOGUE, FALLBACK].map((a) => a.key).sort());

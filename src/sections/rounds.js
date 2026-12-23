@@ -3,7 +3,7 @@ import { el, clear, nextId } from '../util/dom.js';
 import { plural, date, dateTime, num } from '../util/format.js';
 import { roundDetail } from '../data/stats.js';
 import { colourVar } from '../theme/colours.js';
-import { sectionShell, playerTag, spotifyLink, setHash } from './common.js';
+import { sectionShell, playerTag, spotifyLink, microphone, setHash } from './common.js';
 
 const COMMENTARY_KEY = 'lansbury-commentary';
 function commentaryOpen() {
@@ -125,7 +125,7 @@ export function renderRounds(model) {
     if (!text) return null;
     // A collapsible panel. Open or closed carries over between rounds and visits.
     const box = el('details', { class: 'commentary', open: commentaryOpen() },
-      el('summary', { class: 'commentary__head' }, '🎙️ Chat JohnPT Motson’s Commentary'),
+      el('summary', { class: 'commentary__head' }, microphone(), 'Chat JohnPT Motson’s Commentary'),
       el('p', { class: 'commentary__text' }, text),
       d.commentary ? el('p', { class: 'commentary__credit' }, 'Written by AI from the round’s results and comments.') : null);
     box.addEventListener('toggle', () => {

@@ -1,6 +1,6 @@
 // Small building blocks shared by the sections.
 import { el, svg } from '../util/dom.js';
-import { SPRITES, PIXELS } from '../data/sprites.js';
+import { SPRITES, PIXELS, MICROPHONE } from '../data/sprites.js';
 import { drawBadge, drawMedal } from '../data/badges.js';
 import { colourVar } from '../theme/colours.js';
 
@@ -84,6 +84,9 @@ export function sprite(key) {
   const rows = SPRITES[key];
   return rows ? el('span', { class: 'sprite', 'aria-hidden': 'true' }, pixels(rows)) : null;
 }
+
+/** The commentator's microphone, to go before a heading. Decorative. */
+export const microphone = () => el('span', { class: 'microphone', 'aria-hidden': 'true' }, pixels(MICROPHONE, { '#': 'currentColor' }));
 
 /** An award's pixel badge. Decorative too. */
 export function badge(key) {
