@@ -16,7 +16,7 @@ export function renderPreview({ seasons, upcoming, preview, editions, currentPla
   const lastYear = at.honours[at.honours.length - 1];
   const runners = racecard(at, preview.runners);
   const ctx = {
-    at, year, lastYear, seasons, runners, settings: preview.settings,
+    at, year, lastYear, seasons, runners, settings: preview.settings, trends: preview.trends.filter((t) => t.Trend && t.Detail),
     types: archetypes(at.editions[at.editions.length - 1].model),
   };
 
@@ -40,7 +40,7 @@ export function renderPreview({ seasons, upcoming, preview, editions, currentPla
 function renderFront({ at, year, lastYear, runners, settings }) {
   const name = (p) => at.displayName(p);
   const sure = runners.filter((r) => !r.unconfirmed && !r.mystery).length;
-  const maybe = [...runners.filter((r) => r.unconfirmed).map((r) => `maybe ${name(r.player)}`), ...(runners.some((r) => r.mystery) ? ['maybe someone new'] : [])];
+  const more = runners.length > sure;
   const tile = (label, value, note, isName = false) => el('div', { class: 'tile', role: 'listitem' },
     el('p', { class: 'tile__label' }, label),
     el('p', { class: `tile__value${isName ? ' tile__value--name' : ''}` }, value),
@@ -51,16 +51,19 @@ function renderFront({ at, year, lastYear, runners, settings }) {
     el('div', { class: 'tiles', role: 'list' },
       settings.starts ? tile('First round', settings.starts, settings['starts note']) : null,
       tile('Defending champion', lastYear.champions.map(name).join(' & '), `won ${lastYear.season} by ${plural(lastYear.gap, 'point')}`, true),
-      tile('Players', maybe.length ? `${sure}+` : String(sure), maybe.length ? maybe.join(', ') : 'all expected back'),
+      tile('Players', more ? `${sure}+` : String(sure), runners.some((r) => r.mystery) ? 'and maybe someone new' : more ? 'and maybe more' : 'all expected back'),
       tile('Leader', 'Everyone', 'level on 0 points', true),
       tile('Rounds', `0 of ${lastYear.totalRounds}`, 'going by last season'),
       tile('Songs to find', num(sure * lastYear.totalRounds), 'at least, so start thinking')));
 }
 
 /** Same voice as the round-by-round commentary, before there are any rounds. */
-function renderCommentary({ settings, year }, letter) {
+function renderCommentary({ settings, year, trends }, letter) {
   const { node, body } = sectionShell({ id: 'commentary', kicker: `${letter} · The Commentary Box`, title: '🎙️ Chat JohnPT Motson looks ahead' });
   body.append(el('div', { class: 'preview-talk' }, settings.commentary.split(/\n\s*\n/).map((p) => el('p', null, p.trim()))),
+    trends.length ? el('div', { class: 'trends' },
+      el('h3', null, `${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][trends.length] || trends.length} key ${trends.length === 1 ? 'trend' : 'trends'}`),
+      el('ol', null, trends.map((t) => el('li', null, el('h4', null, t.Trend), el('p', null, t.Detail))))) : '',
     el('p', { class: 'commentary__credit' }, `Written by AI from the results of the seasons before ${year}.`));
   return { node };
 }
@@ -90,7 +93,7 @@ function renderTable({ at, year, lastYear, runners: all }, letter) {
 function renderRunners({ at, lastYear, runners, types, seasons }, letter) {
   const { node, body } = sectionShell({
     id: 'runners', kicker: `${letter} · The Form Guide`, title: 'Runners and riders',
-    standfirst: [`Form shows where each player finished in the last ${FORM} rounds of ${lastYear.season}, newest on the right. A dash means no song. The “if everyone had played” places are estimates from `,
+    standfirst: [`Wins and podium finishes (top three, wins included) are from ${lastYear.season}. Form shows where each player finished in its last ${FORM} rounds, newest on the right. A dash means no song. The “if everyone had played” places are estimates from `,
       el('a', { href: seasonHref(seasons, lastYear.season, 'lair') }, 'the Statistician’s Lair'), '.'],
   });
   const fact = (label, value) => el('div', null, el('dt', null, label), el('dd', null, value));
@@ -104,6 +107,7 @@ function renderRunners({ at, lastYear, runners, types, seasons }, letter) {
     r.mystery ? null : el('dl', { class: 'runner__facts' },
       fact(`In ${lastYear.season}`, r.place ? ordinal(r.place) : 'New'),
       fact('Wins', String(r.wins)),
+      fact('Podiums', String(r.podiums)),
       fact('Best year', Number.isFinite(r.best) ? ordinal(r.best) : '–'),
       fact('Form', r.form.some(Boolean) ? r.form.map((f) => f ?? '–').join(' ') : 'None'))))));
   return { node };

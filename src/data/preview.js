@@ -24,6 +24,7 @@ export function racecard(at, rows) {
       place: n?.place ?? null,
       points: n?.points ?? null,
       wins: n?.wins ?? 0,
+      podiums: n?.podiums ?? 0,
       best: Math.min(Infinity, ...at.honours.flatMap((h) => h.table.filter((t) => t.player === player).map((t) => t.place))),
       /** Finishing position in each of last season's closing rounds, oldest first; null for no song. */
       form: recent.map((round) => round.entries.find((e) => e.submitter === player)?.rank ?? null),

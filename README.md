@@ -74,6 +74,7 @@ Scoring always uses the `Points` column in `submissions.csv`, which is already z
 A row in `data/seasons.csv` with `Status` set to `Preview`, such as `2027,2027,,Preview`, adds a tab and a preview page (`?season=2027`) for a season with no results yet. The site still opens on the current season. The words are in that folder:
 
 - `preview.csv` (`Setting,Value`): `Headline`, `Standfirst`, `Starts`, `Starts note` and `Commentary` (a blank line starts a new paragraph).
+- `trends.csv` (`Trend,Detail`): the numbered list under the commentary.
 - `runners.csv` (`Player,Status,Verdict`): one row per expected player. `Status` set to `Unconfirmed` marks someone who may not return, and `New` adds a card for an unknown newcomer. Finishing places, round wins and form are worked out from earlier seasons.
 
 When the season starts, move the CSVs in `data/` into a folder for the finished season (`data/2026/`), put the new ones in `data/`, and change the top rows to `2027,,,` and `2026,2026,,`. The preview folder can then go.

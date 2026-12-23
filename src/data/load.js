@@ -33,8 +33,8 @@ export async function loadSeason(search = location.search) {
   const everySeason = () => Promise.all(seasons.map(async (s) => ({ season: s.season, model: await loadModel(`${DATA}${s.path}`) })));
   if (wantsPreview(upcoming, search)) {
     const rows = async (name) => parseCsv(await fetchText(`${DATA}${upcoming.path}${name}.csv`, true).catch(() => ''));
-    const [editions, settings, runners] = await Promise.all([everySeason(), rows('preview'), rows('runners')]);
-    return { seasons, upcoming, preview: { settings: typeSeason(settings), runners }, editions, currentPlayers: editions[0].model.players };
+    const [editions, settings, runners, trends] = await Promise.all([everySeason(), rows('preview'), rows('runners'), rows('trends')]);
+    return { seasons, upcoming, preview: { settings: typeSeason(settings), runners, trends }, editions, currentPlayers: editions[0].model.players };
   }
   if (wantsAllTime(seasons, search)) {
     const editions = await everySeason();
